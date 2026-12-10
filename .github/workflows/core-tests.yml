@@ -1,0 +1,21 @@
+name: Core tests
+
+on:
+  push:
+    paths:
+      - "Assets/IdleAGI/Scripts/Core/**"
+      - "Assets/IdleAGI/Tests/**"
+      - "Tools/CoreTests/**"
+      - ".github/workflows/core-tests.yml"
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Run IdleAGI.Core tests
+        run: dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj --logger "console;verbosity=normal"

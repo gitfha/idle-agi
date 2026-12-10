@@ -1,0 +1,85 @@
+# Idle AGI — Roadmap
+
+Built from the [Game Design Document](GameDesignDocument.pdf) (GDD). The milestones follow the GDD's
+own milestones, split into steps that can each be built, tested and played on their own.
+How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Legend: ✅ done · 🔜 next · ⬜ planned
+
+---
+
+## Milestone 1 — Prototype *(GDD: ~4 weeks)*
+**Goal:** answer "is tapping and buying fun on its own?" with placeholder art.
+
+| # | Step | Status |
+|---|------|--------|
+| 1.1 | **Foundation.** Project layout and assemblies, pure-C# simulation core, cost curve, number formatting (SI FLOP units, scientific toggle), Capability and eras, offline progress, save/load with backup, unit tests, CI, temporary debug HUD | ✅ |
+| 1.2 | **Verify in Unity.** Open the project, run the EditMode tests in Test Runner, press Play, commit Unity's generated files | 🔜 *(you)* |
+| 1.3 | **Real UI shell.** `Main` scene, portrait 360×640 pixel-perfect camera, the 5 layout zones from the GDD (top bar, diorama placeholder, model, bottom sheet, tab bar), Hardware and Research tabs, buy ×1/×10/×max. Replaces `DebugHud` | ⬜ |
+| 1.4 | **Game feel.** Tap pixel burst, counter tick, haptics, long-press tooltips, purchase chirp. Adds a presentation event channel (Core raises events, Runtime reacts) | ⬜ |
+| 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses | ⬜ |
+| 1.6 | **Prototype playtest** on a real phone (Android dev build first) | ⬜ |
+
+## Milestone 2 — Vertical slice: Eras 0–2 *(GDD: ~8 weeks)*
+| # | Step |
+|---|------|
+| 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. Upgrades, breakthroughs, arXiv drops and Legacy perks all build on it |
+| 2.2 | **Upgrades** (CUDA, Mixed Precision, …) with long-press explainers |
+| 2.3 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" animation, breakthrough card (REAL/SPECULATIVE tag), saved to the Codex |
+| 2.4 | **Era transitions.** Lab look, model sprite and unlocks change per era |
+| 2.5 | **arXiv drops.** Timed spawns, 8 s tap window, weighted random table, temporary buffs, AI Winter event |
+| 2.6 | **Real-world milestone toasts** ("more compute than the GPT-3 run") |
+| 2.7 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German |
+| 2.8 | **Final art and audio layer 1** for Eras 0–2 |
+
+## Milestone 3 — Alpha: the whole game *(GDD: ~12 weeks)*
+| # | Step |
+|---|------|
+| 3.1 | Eras 3–6 content: generators, researchers, upgrades, breakthroughs |
+| 3.2 | **Alignment and the Gap meter.** Hidden or fuzzy until Interpretability; green/amber/red |
+| 3.3 | **Safety tab.** Projects and the Safety Allocation slider |
+| 3.4 | **Incidents.** Timed rolls on amber/red, pay-or-ignore choices, capped at ~2 min of lost income |
+| 3.5 | **AI researchers and RSI.** Output scales with Capability / Capability² |
+| 3.6 | **Auto-buy agent.** Model purchase log, Human-in-the-loop toggle, Pause button, "Human contribution: 0.0003%" |
+| 3.7 | **Rival lab** progress bar and Coordination Treaty |
+| 3.8 | **Endings and postcards** (Flourishing, Optimizer, Second Place, The Pause) |
+| 3.9 | **Prestige.** Legacy, perk tree, Alignment Head Start, challenge runs |
+| 3.10 | **Codex tab and glossary** |
+
+## Milestone 4 — Beta / soft launch *(GDD: ~6 weeks)*
+- Balancing with the simulator plus analytics (privacy-respecting)
+- Expert fact-check of every card and Codex entry
+- Accessibility: reduced flicker/glitch option, colorblind icons on the Gap meter
+- Cloud save (Game Center / Google Play Games), opt-in notifications (max 1/day)
+- Ethical monetisation: rewarded ads with daily caps, Supporter Pack, cosmetics. Never selling Alignment
+- Achievements (~80), daily arXiv digest, weekly challenge seed
+- Performance: 30 fps background cap, low-power mode, <150 MB install
+- Soft launch in 1–2 markets
+
+## Milestone 5 — Launch
+Global release on iOS and Android.
+
+---
+
+## Decisions log
+| Decision | Why |
+|---|---|
+| **Unity 6 (6000.6) instead of Godot** (the GDD suggests Godot) | The team's chosen engine. Pixel-perfect scaling comes from URP's Pixel Perfect Camera |
+| **Game rules in a pure C# assembly** (`IdleAGI.Core`, no UnityEngine) | Testable in milliseconds, runs in CI without a Unity license, enables the headless balance simulator, and keeps rules out of MonoBehaviours |
+| **`double` for all currencies** | Max ≈ 1.8×10³⁰⁸. The GDD's largest named unit (Matrioshka) is far below that. Revisit only if prestige multipliers push past ~10³⁰⁰ |
+| **Content defined in C# catalogs** (for now) | Diffable, reviewable in PRs, validated by tests, and editable without the Unity editor. Revisit ScriptableObjects or JSON if a non-programmer needs to edit balance in-editor |
+| **Saves are versioned JSON DTOs** with temp-file write plus backup | Survives crashes mid-write. Old saves are migrated forward, never broken |
+| **Values display truncated, never rounded up** | The player never sees "2.00k" while holding 1,999 |
+
+## Open questions
+From the GDD (still open) plus ones found while building:
+- [ ] **Researcher costs** are not in the GDD. Assumed: paid in **Compute**, with placeholder prices. Confirm currency and numbers
+- [ ] **Capability scale k** is set to 2.5 (Era 1 ≈ 10⁴ FLOP, Era 2 ≈ 10¹⁰ FLOP). Needs the balance simulator
+- [ ] **Perceptron breakthrough "unlocks taps ×2"**: tapping currently works from the start. Is that the intent?
+- [ ] Should the Alignment Gap stay hidden until Interpretability?
+- [ ] How punishing should incidents be?
+- [ ] One rival lab or several with personalities?
+- [ ] Is auto-buy fun or frustrating? (playtest)
+- [ ] Who reviews the breakthrough and incident texts?
+- [ ] Naming real models and labs in the Codex (legal check)
+- [ ] Steam/web port: does the portrait layout adapt?
