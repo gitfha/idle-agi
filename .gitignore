@@ -45,3 +45,9 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# .NET build output for Tools/ (Core tests run outside Unity)
+/Tools/**/bin/
+/Tools/**/obj/
+/Tools/**/TestResults/
+!/Tools/**/*.csproj

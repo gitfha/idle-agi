@@ -1,6 +1,10 @@
 # idle-agi
 
-Unity project (empty starter).
+A portrait pixel-art idle clicker about growing an AI lab. Unity 6000.6.11f1.
+
+- Design: [docs/GameDesignDocument.pdf](docs/GameDesignDocument.pdf)
+- Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Opening it in Unity
 1. Install [Git LFS](https://git-lfs.com) once: `git lfs install`
