@@ -9,8 +9,8 @@ namespace IdleAGI.Core.Content
         /// <summary>Each extra unit costs this much more than the last (GDD: 15%).</summary>
         public double CostGrowth { get; set; } = 1.15;
 
-        /// <summary>k in Intelligence = k * log10(total FLOP) * multipliers. Tune.</summary>
-        public double IntelligenceScale { get; set; } = 2.5;
+        /// <summary>k in Intelligence = k * log10(total FLOP). Provisional (see docs/balance/REPORT.md).</summary>
+        public double IntelligenceScale { get; set; } = 3.5;
 
         /// <summary>Compute earned per tap before upgrades. Tune.</summary>
         public double BaseComputePerTap { get; set; } = 1.0;

@@ -15,6 +15,8 @@ Idle AGI: a portrait pixel-art idle clicker for mobile, built in **Unity 6000.6.
 - After changing Runtime code, also run both builds of `Tools/RuntimeCompileCheck` (see its csproj).
   It is approximate (Unity 2021.3 desktop API, members may appear public that are protected in Unity,
   mobile-only APIs need stubs in its `Stubs/`); the user's Unity is the final check.
+- After changing balance numbers or content, regenerate `docs/balance/REPORT.md` with `Tools/BalanceSim`
+  (see its README) and compare it with the previous version.
 - UI: UI Toolkit. Layout in `Assets/IdleAGI/UI/Resources/IdleAGI/*.uxml|uss`, views in
   `Scripts/Runtime/UI`. Display rules that can be tested (labels, states) go in `Core/Presentation`.
 - Git LFS cannot be pushed from cloud sessions: don't commit or re-stage binary assets here.

@@ -65,7 +65,10 @@ namespace IdleAGI.Core.Tests
         [Test]
         public void Explainer_StatesTheScalingFactor()
         {
-            var sim = TestFactory.CreateSimulation();
+            // Pin k so the test does not change with balancing: 10^(1/2.5) = 2.51.
+            var balance = Content.BalanceConfig.CreateDefault();
+            balance.IntelligenceScale = 2.5;
+            var sim = new Simulation.GameSimulation(Content.PrototypeContent.Create(), balance);
 
             var progress = IntelligenceProgress.Create(sim, false);
 

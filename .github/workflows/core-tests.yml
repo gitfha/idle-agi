@@ -24,3 +24,5 @@ jobs:
           dotnet build Tools/RuntimeCompileCheck
           dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false
           dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false -p:UnityAndroid=true
+      - name: Run the balance simulator (smoke test)
+        run: dotnet run -c Release --project Tools/BalanceSim > /dev/null

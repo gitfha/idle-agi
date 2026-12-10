@@ -22,6 +22,7 @@ Assets/IdleAGI/
     └── EditMode/  IdleAGI.Core.Tests  NUnit tests for Core (run in Unity AND in .NET)
 Tools/CoreTests/           .NET project that runs the Core tests for CI and Unity-less sessions
 Tools/RuntimeCompileCheck/ Compiles all scripts against UnityEngine reference DLLs (smoke check)
+Tools/BalanceSim/          Bot plays the real Core rules for 3 player profiles → docs/balance/REPORT.md
 ```
 
 **Dependency rule:** `Runtime → Core`, never the other way. `IdleAGI.Core.asmdef` sets

@@ -1,0 +1,19 @@
+# Balance simulator
+
+Plays the real `IdleAGI.Core` rules with a greedy bot for three player profiles
+(active 2 h sitting, engaged 10 sessions/day, casual 6 sessions/day, with real offline rules)
+and reports when eras are reached, Intelligence over time and how much income comes from taps.
+
+```bash
+# All profiles, report to the console
+dotnet run -c Release --project Tools/BalanceSim
+
+# Write the committed report
+dotnet run -c Release --project Tools/BalanceSim -- --report docs/balance/REPORT.md
+
+# Try other numbers without changing the game
+dotnet run -c Release --project Tools/BalanceSim -- --k 3 --tap 2 --profile casual
+```
+
+Options: `--k` (Intelligence scale), `--growth` (cost growth per unit), `--tap` (compute per tap),
+`--profile active|engaged|casual`, `--report <path>`.
