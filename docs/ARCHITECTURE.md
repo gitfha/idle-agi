@@ -10,12 +10,16 @@ Assets/IdleAGI/
 │   │   ├── Economy/      Currencies, cost curve
 │   │   ├── Numbers/      Number formatting
 │   │   ├── Persistence/  SaveData DTO, mapper (validation + migrations), ISaveStore
+│   │   ├── Presentation/ Testable display rules (e.g. GeneratorRowState for a shop row)
 │   │   ├── Simulation/   GameSimulation (the rules), offline progress, tap limiter
 │   │   └── State/        GameState: mutable run data, no logic
-│   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves, UI
+│   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves
+│       └── UI/           GameUI (panel host), MainScreenPresenter, one small View per screen zone
+├── UI/Resources/IdleAGI/ MainScreen.uxml (layout), MainScreen.uss (styles), RuntimeTheme.tss
 └── Tests/
     └── EditMode/  IdleAGI.Core.Tests  NUnit tests for Core (run in Unity AND in .NET)
-Tools/CoreTests/   .NET project that compiles Core + tests for CI and Unity-less sessions
+Tools/CoreTests/           .NET project that runs the Core tests for CI and Unity-less sessions
+Tools/RuntimeCompileCheck/ Compiles all scripts against UnityEngine reference DLLs (smoke check)
 ```
 
 **Dependency rule:** `Runtime → Core`, never the other way. `IdleAGI.Core.asmdef` sets
@@ -33,6 +37,14 @@ Tools/CoreTests/   .NET project that compiles Core + tests for CI and Unity-less
 5. **Tunable numbers live in `BalanceConfig` or content catalogs,** never inline in logic.
 6. **Every Core change comes with tests.** CI runs them on every push.
 
+## UI (Model-View-Presenter)
+- **Views** (`TopBarView`, `ShopSheetView`, …) find their elements by name, render what they are
+  given, and raise C# events for player intent (`BuyRequested`, `Tapped`). They never touch the simulation.
+- **`MainScreenPresenter`** handles those events by calling `GameSimulation`, then redraws.
+- **`GameUI`** creates the panel, applies whole-number scaling (360×640 × 1, 2, 3…), and refreshes
+  10×/s. Player actions refresh immediately.
+- Text and state rules that can be tested (what a row says, when it is locked) live in `Core/Presentation`.
+
 ## Running the tests
 - **In Unity:** Window → General → Test Runner → EditMode → Run All.
 - **Without Unity:**
@@ -41,8 +53,7 @@ Tools/CoreTests/   .NET project that compiles Core + tests for CI and Unity-less
   ```
 
 ## Runtime flow
-1. `GameBootstrap` is created on Play. For now it is auto-spawned in any scene; a proper
-   `Main` scene comes in step 1.3.
+1. `GameBootstrap` and `GameUI` spawn themselves on Play, in any scene.
 2. It loads `save.json` (or the `.bak`), rebuilds `GameState`, and applies offline progress.
 3. Each frame: `Simulation.Tick(dt)`, with dt clamped to 1 s. It autosaves every 30 s and on
    pause and quit. On resume, the time away is credited through the offline rules.

@@ -14,8 +14,8 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 | # | Step | Status |
 |---|------|--------|
 | 1.1 | **Foundation.** Project layout and assemblies, pure-C# simulation core, cost curve, number formatting (SI FLOP units, scientific toggle), Capability and eras, offline progress, save/load with backup, unit tests, CI, temporary debug HUD | ✅ |
-| 1.2 | **Verify in Unity.** Open the project, run the EditMode tests in Test Runner, press Play, commit Unity's generated files | 🔜 *(you)* |
-| 1.3 | **Real UI shell.** `Main` scene, portrait 360×640 pixel-perfect camera, the 5 layout zones from the GDD (top bar, diorama placeholder, model, bottom sheet, tab bar), Hardware and Research tabs, buy ×1/×10/×max. Replaces `DebugHud` | ⬜ |
+| 1.2 | **Verify in Unity.** Project recreated from the Universal 2D template; tests pass and Play works in Unity | ✅ |
+| 1.3 | **Real UI shell.** UI Toolkit screen on a 360×640 canvas with whole-number scaling, the 5 layout zones from the GDD (top bar, diorama placeholder, model, bottom sheet that expands, tab bar), Hardware and Research tabs, buy ×1/×10/×max, offline popup, menu with scientific toggle and dev tools. Replaced `DebugHud` | ✅ *(awaiting check in Unity)* |
 | 1.4 | **Game feel.** Tap pixel burst, counter tick, haptics, long-press tooltips, purchase chirp. Adds a presentation event channel (Core raises events, Runtime reacts) | ⬜ |
 | 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses | ⬜ |
 | 1.6 | **Prototype playtest** on a real phone (Android dev build first) | ⬜ |
@@ -70,6 +70,10 @@ Global release on iOS and Android.
 | **Content defined in C# catalogs** (for now) | Diffable, reviewable in PRs, validated by tests, and editable without the Unity editor. Revisit ScriptableObjects or JSON if a non-programmer needs to edit balance in-editor |
 | **Saves are versioned JSON DTOs** with temp-file write plus backup | Survives crashes mid-write. Old saves are migrated forward, never broken |
 | **Values display truncated, never rounded up** | The player never sees "2.00k" while holding 1,999 |
+| **UI Toolkit** (not uGUI) for all UI | Flexbox layout and USS styling suit a list-heavy idle game. UXML can be edited in UI Builder. Updates are cheap (labels change only when the text changes) |
+| **UI built at runtime**: PanelSettings created in code, layout loaded from `Resources` | No scene or prefab wiring, so it works in any scene and can be edited from cloud sessions. Revisit Addressables if asset count grows |
+| **No scene required**: `GameBootstrap` spawns itself | Fewer hand-edited YAML scenes. A real scene comes when the pixel-art diorama needs a camera setup |
+| **Display preferences in PlayerPrefs**, not the save | They belong to the device and must survive resets and prestige |
 
 ## Open questions
 From the GDD (still open) plus ones found while building:

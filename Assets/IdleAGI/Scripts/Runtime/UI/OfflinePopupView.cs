@@ -1,0 +1,43 @@
+using System;
+using IdleAGI.Core.Economy;
+using IdleAGI.Core.Numbers;
+using IdleAGI.Core.Simulation;
+using UnityEngine.UIElements;
+
+namespace IdleAGI.Runtime.UI
+{
+    /// <summary>"While you were away" summary (GDD: Session, step 1).</summary>
+    public sealed class OfflinePopupView
+    {
+        private readonly VisualElement _overlay;
+        private readonly Label _text;
+        private readonly Label _compute;
+        private readonly Label _research;
+
+        public OfflinePopupView(VisualElement root)
+        {
+            _overlay = root.Q<VisualElement>("offline-popup");
+            _text = root.Q<Label>("offline-text");
+            _compute = root.Q<Label>("offline-compute");
+            _research = root.Q<Label>("offline-research");
+            root.Q<Button>("offline-collect").clicked += () => Collected?.Invoke();
+        }
+
+        public event Action Collected;
+
+        public void Show(OfflineReport report, bool scientific)
+        {
+            _text.text = "While you were away (" + NumberFormatter.FormatDuration(report.AwaySeconds)
+                + "), your cluster trained for " + NumberFormatter.FormatDuration(report.EffectiveSeconds) + ".";
+            _compute.text = "+" + CurrencyFormatter.Format(Currency.Compute, report.ComputeGained, scientific);
+            _research.text = "+" + CurrencyFormatter.Format(Currency.Research, report.ResearchGained, scientific);
+            _research.style.display = report.ResearchGained > 0d ? DisplayStyle.Flex : DisplayStyle.None;
+            _overlay.RemoveFromClassList("hidden");
+        }
+
+        public void Hide()
+        {
+            _overlay.AddToClassList("hidden");
+        }
+    }
+}

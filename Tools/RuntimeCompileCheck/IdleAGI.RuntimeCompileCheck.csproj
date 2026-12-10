@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Smoke check: compiles ALL game scripts (Core + Runtime) against UnityEngine reference
+    assemblies from NuGet, to catch compile errors without a Unity install.
+    Approximate: the NuGet package is the Unity 2021.3 API, older than our Unity 6. Code using
+    newer APIs may fail here but work in Unity (then note it); the real check is Unity itself.
+    Build twice to cover both paths:
+      dotnet build Tools/RuntimeCompileCheck
+      dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UnityEditorDefine Condition="'$(UnityEditorDefine)' == ''">true</UnityEditorDefine>
+    <DefineConstants Condition="'$(UnityEditorDefine)' == 'true'">$(DefineConstants);UNITY_EDITOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/IdleAGI/Scripts/**/*.cs" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
+  </ItemGroup>
+</Project>

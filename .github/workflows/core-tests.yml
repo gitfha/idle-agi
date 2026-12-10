@@ -1,11 +1,11 @@
-name: Core tests
+name: Tests
 
 on:
   push:
     paths:
-      - "Assets/IdleAGI/Scripts/Core/**"
+      - "Assets/IdleAGI/Scripts/**"
       - "Assets/IdleAGI/Tests/**"
-      - "Tools/CoreTests/**"
+      - "Tools/**"
       - ".github/workflows/core-tests.yml"
   pull_request:
 
@@ -19,3 +19,7 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Run IdleAGI.Core tests
         run: dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj --logger "console;verbosity=normal"
+      - name: Compile all scripts against UnityEngine (editor + player defines)
+        run: |
+          dotnet build Tools/RuntimeCompileCheck
+          dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false

@@ -3,6 +3,7 @@ using System.IO;
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Persistence;
 using IdleAGI.Core.Simulation;
+using IdleAGI.Runtime.UI;
 using UnityEngine;
 
 namespace IdleAGI.Runtime
@@ -29,7 +30,7 @@ namespace IdleAGI.Runtime
         /// <summary>Set when the player returns after a meaningful absence; the UI shows and clears it.</summary>
         public OfflineReport? PendingOfflineReport { get; set; }
 
-        // Until the real scene exists (Milestone 1, step 3), spawn the game in whatever scene is open.
+        // The game builds itself in code, so it runs in any scene with no setup.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureExists()
         {
@@ -37,7 +38,7 @@ namespace IdleAGI.Runtime
             {
                 var root = new GameObject("IdleAGI");
                 root.AddComponent<GameBootstrap>();
-                root.AddComponent<DebugHud>();
+                root.AddComponent<GameUI>();
             }
         }
 

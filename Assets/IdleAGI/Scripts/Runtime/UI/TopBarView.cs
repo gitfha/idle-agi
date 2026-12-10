@@ -1,0 +1,44 @@
+using System;
+using System.Globalization;
+using IdleAGI.Core.Economy;
+using IdleAGI.Core.Numbers;
+using IdleAGI.Core.Simulation;
+using UnityEngine.UIElements;
+
+namespace IdleAGI.Runtime.UI
+{
+    public sealed class TopBarView
+    {
+        private readonly Label _computeValue;
+        private readonly Label _computeRate;
+        private readonly Label _researchValue;
+        private readonly Label _researchRate;
+        private readonly Label _capabilityValue;
+        private readonly Label _eraName;
+
+        public TopBarView(VisualElement root)
+        {
+            _computeValue = root.Q<Label>("compute-value");
+            _computeRate = root.Q<Label>("compute-rate");
+            _researchValue = root.Q<Label>("research-value");
+            _researchRate = root.Q<Label>("research-rate");
+            _capabilityValue = root.Q<Label>("capability-value");
+            _eraName = root.Q<Label>("era-name");
+            root.Q<Button>("menu-button").clicked += () => MenuRequested?.Invoke();
+        }
+
+        public event Action MenuRequested;
+
+        public void Render(GameSimulation sim, bool scientific)
+        {
+            _computeValue.text = CurrencyFormatter.Format(Currency.Compute, sim.State.Compute, scientific);
+            _computeRate.text = "+" + CurrencyFormatter.FormatRate(Currency.Compute, sim.ComputePerSecond, scientific);
+            _researchValue.text = CurrencyFormatter.Format(Currency.Research, sim.State.Research, scientific);
+            _researchRate.text = "+" + CurrencyFormatter.FormatRate(Currency.Research, sim.ResearchPerSecond, scientific);
+            _capabilityValue.text = sim.Capability.ToString("F1", CultureInfo.InvariantCulture);
+
+            int era = sim.CurrentEra;
+            _eraName.text = "Era " + era + ": " + sim.Content.Eras[era].DisplayName;
+        }
+    }
+}

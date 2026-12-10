@@ -11,6 +11,12 @@ Idle AGI: a portrait pixel-art idle clicker for mobile, built in **Unity 6000.6.
 - Every Core change needs NUnit tests in `Assets/IdleAGI/Tests/EditMode`. Before committing, run:
   `dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj` (warnings are errors).
   If `dotnet` is missing in a cloud session: `apt-get install -y dotnet-sdk-8.0`.
+- After changing Runtime code, also run both builds of `Tools/RuntimeCompileCheck` (see its csproj).
+  It is approximate (Unity 2021.3 API); the user's Unity is the final check.
+- UI: UI Toolkit. Layout in `Assets/IdleAGI/UI/Resources/IdleAGI/*.uxml|uss`, views in
+  `Scripts/Runtime/UI`. Display rules that can be tested (labels, states) go in `Core/Presentation`.
+- Git LFS cannot be pushed from cloud sessions: don't commit or re-stage binary assets here.
+- Work directly on `main` (the user approved this); the user pulls with GitHub Desktop.
 - Content ids (e.g. `hw.gaming_gpu`) are stored in saves: never rename them without a save migration
   (`SaveData.CurrentVersion` + `SaveMapper`).
 - Never edit or commit `Library/`, `Temp/`, `Logs/`, `UserSettings/`.

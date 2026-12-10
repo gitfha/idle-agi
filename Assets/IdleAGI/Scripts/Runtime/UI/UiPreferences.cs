@@ -1,0 +1,32 @@
+using IdleAGI.Core.Simulation;
+using UnityEngine;
+
+namespace IdleAGI.Runtime.UI
+{
+    /// <summary>
+    /// Display preferences. Stored in PlayerPrefs, not in the game save: they belong to the
+    /// device, not the run, and must survive prestige and save resets.
+    /// </summary>
+    public sealed class UiPreferences
+    {
+        private const string ScientificKey = "ui.scientific";
+        private const string BuyModeKey = "ui.buy_mode";
+
+        public bool Scientific
+        {
+            get => PlayerPrefs.GetInt(ScientificKey, 0) == 1;
+            set => PlayerPrefs.SetInt(ScientificKey, value ? 1 : 0);
+        }
+
+        public BuyMode BuyMode
+        {
+            get
+            {
+                int stored = PlayerPrefs.GetInt(BuyModeKey, (int)BuyMode.One);
+                return System.Enum.IsDefined(typeof(BuyMode), stored) ? (BuyMode)stored : BuyMode.One;
+            }
+
+            set => PlayerPrefs.SetInt(BuyModeKey, (int)value);
+        }
+    }
+}

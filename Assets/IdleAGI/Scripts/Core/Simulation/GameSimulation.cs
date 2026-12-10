@@ -93,6 +93,15 @@ namespace IdleAGI.Core.Simulation
             return new OfflineReport(Math.Max(0d, awaySeconds), effective, compute, research);
         }
 
+        /// <summary>
+        /// Adds currency from outside the normal loop: arXiv drops, rewards and debug tools.
+        /// Compute granted this way counts toward Capability like any other compute.
+        /// </summary>
+        public void Grant(Currency currency, double amount)
+        {
+            Earn(currency, amount);
+        }
+
         public bool IsUnlocked(GeneratorDefinition generator)
         {
             return generator.Era <= CurrentEra;
