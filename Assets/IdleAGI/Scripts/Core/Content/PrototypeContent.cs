@@ -6,6 +6,8 @@ namespace IdleAGI.Core.Content
     /// Content for Milestone 1 (Prototype): 6 hardware tiers and 3 researchers.
     /// Hardware numbers come straight from the GDD tables. Researcher costs and outputs are
     /// not in the GDD yet: they are placeholders (paid in Compute) to be balanced.
+    /// Display names avoid real brands (see the roadmap's naming rule); ids never change once
+    /// shipped, which is why "Tensor Pod" keeps the id hw.tpu_pod.
     /// </summary>
     public static class PrototypeContent
     {
@@ -22,8 +24,8 @@ namespace IdleAGI.Core.Content
                 Hardware("hw.beige_desktop", "Beige Desktop", "Runs backprop overnight. Loudly.", 0, 100, 1),
                 Hardware("hw.gaming_gpu", "Gaming GPU", "Built for games, perfect for matrix math.", 1, 1_100, 8),
                 Hardware("hw.gpu_rig", "GPU Rig", "Two cards, one dorm room, AlexNet vibes.", 1, 12_000, 47),
-                Hardware("hw.server_rack", "Server Rack", "Now with NVLink and a real cooling bill.", 2, 130_000, 260),
-                Hardware("hw.tpu_pod", "TPU Pod", "Chips designed only for neural nets.", 2, 1_400_000, 1_400),
+                Hardware("hw.server_rack", "Server Rack", "Now with fast interconnects and a real cooling bill.", 2, 130_000, 260),
+                Hardware("hw.tpu_pod", "Tensor Pod", "Chips designed only for neural nets.", 2, 1_400_000, 1_400),
 
                 Researcher("rs.grad_student", "Grad Student", "Paid in pizza and citations.", 0, 50, 0.2),
                 Researcher("rs.postdoc", "Postdoc", "Has read every paper. Twice.", 1, 3_000, 2),

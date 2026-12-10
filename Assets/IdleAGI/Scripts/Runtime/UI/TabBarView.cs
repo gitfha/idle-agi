@@ -16,7 +16,7 @@ namespace IdleAGI.Runtime.UI
             Bind(root, "tab-research", ShopTab.Research);
             Bind(root, "tab-safety", ShopTab.Safety);
             Bind(root, "tab-lab", ShopTab.Lab);
-            Bind(root, "tab-codex", ShopTab.Codex);
+            Bind(root, "tab-archive", ShopTab.Archive);
         }
 
         public event Action<ShopTab> TabSelected;

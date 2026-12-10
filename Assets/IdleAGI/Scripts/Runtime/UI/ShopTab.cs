@@ -7,6 +7,6 @@ namespace IdleAGI.Runtime.UI
         Research = 1,
         Safety = 2,
         Lab = 3,
-        Codex = 4,
+        Archive = 4,
     }
 }

@@ -19,6 +19,8 @@ Idle AGI: a portrait pixel-art idle clicker for mobile, built in **Unity 6000.6.
   `Scripts/Runtime/UI`. Display rules that can be tested (labels, states) go in `Core/Presentation`.
 - Git LFS cannot be pushed from cloud sessions: don't commit or re-stage binary assets here.
 - Work directly on `main` (the user approved this); the user pulls with GitHub Desktop.
+- No brand or product names in game text (companies' products, trademarks, real labs). Use the
+  replacements in the roadmap's naming table; add new ones there. Technique and paper names are OK.
 - Content ids (e.g. `hw.gaming_gpu`) are stored in saves: never rename them without a save migration
   (`SaveData.CurrentVersion` + `SaveMapper`).
 - Never edit or commit `Library/`, `Temp/`, `Logs/`, `UserSettings/`.

@@ -25,7 +25,7 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 |---|------|
 | 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. Upgrades, breakthroughs, arXiv drops and Legacy perks all build on it |
 | 2.2 | **Upgrades** (CUDA, Mixed Precision, …) with long-press explainers |
-| 2.3 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" animation, breakthrough card (REAL/SPECULATIVE tag), saved to the Codex |
+| 2.3 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" animation, breakthrough card (REAL/SPECULATIVE tag), saved to the Archive |
 | 2.4 | **Era transitions.** Lab look, model sprite and unlocks change per era |
 | 2.5 | **arXiv drops.** Timed spawns, 8 s tap window, weighted random table, temporary buffs, AI Winter event |
 | 2.6 | **Real-world milestone toasts** ("more compute than the GPT-3 run") |
@@ -44,11 +44,12 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 | 3.7 | **Rival lab** progress bar and Coordination Treaty |
 | 3.8 | **Endings and postcards** (Flourishing, Optimizer, Second Place, The Pause) |
 | 3.9 | **Prestige.** Legacy, perk tree, Alignment Head Start, challenge runs |
-| 3.10 | **Codex tab and glossary** |
+| 3.10 | **Archive tab and glossary** (GDD: Codex) |
 
 ## Milestone 4 — Beta / soft launch *(GDD: ~6 weeks)*
 - Balancing with the simulator plus analytics (privacy-respecting)
-- Expert fact-check of every card and Codex entry
+- Expert fact-check of every card and Archive entry
+- Legal review of all names and real-world references (see naming rule)
 - Accessibility: reduced flicker/glitch option, colorblind icons on the Gap meter
 - Cloud save (Game Center / Google Play Games), opt-in notifications (max 1/day)
 - Ethical monetisation: rewarded ads with daily caps, Supporter Pack, cosmetics. Never selling Alignment
@@ -65,6 +66,7 @@ Global release on iOS and Android.
 ## Decisions log
 | Decision | Why |
 |---|---|
+| **No brand or product names in game text.** The GDD's "Codex" tab is the **Archive**. Technique and paper names (backpropagation, transformers, AlexNet, FlashAttention) are fine pending the legal review | Avoids trademark trouble. See the naming table below for replacements |
 | **"Capability" is called Intelligence** and sits at the centre of the screen, with a bar to the next era and the compute needed for the next point. The GDD's "Capability" means Intelligence everywhere | The game is about making the AI smarter. Compute is the means, Intelligence the goal, so the goal should be the most prominent number. Showing "next point needs X more training" makes the scaling law tangible |
 | **Unity 6 (6000.6) instead of Godot** (the GDD suggests Godot) | The team's chosen engine. Pixel-perfect scaling comes from URP's Pixel Perfect Camera |
 | **Game rules in a pure C# assembly** (`IdleAGI.Core`, no UnityEngine) | Testable in milliseconds, runs in CI without a Unity license, enables the headless balance simulator, and keeps rules out of MonoBehaviours |
@@ -78,6 +80,21 @@ Global release on iOS and Android.
 | **Sound effects generated in code** (`SfxSynth`) for now | Instant placeholders with no binary assets; swapped for the composer's sounds with the final audio pass |
 | **Display preferences in PlayerPrefs**, not the save | They belong to the device and must survive resets and prestige |
 
+## Naming rule: replacements for brand names in the GDD
+Planned content that uses a company's product or trademark gets a generic name. Proposals, to confirm when each item is built:
+
+| GDD name | Owner | Use instead | Built |
+|---|---|---|---|
+| Codex (tab) | OpenAI product | **Archive** | ✅ |
+| TPU Pod | Google | **Tensor Pod** (id stays `hw.tpu_pod`) | ✅ |
+| NVLink (flavour text) | NVIDIA | "fast interconnects" | ✅ |
+| CUDA (upgrade) | NVIDIA | **GPU Programming** | ⬜ |
+| Tensor Cores (upgrade) | NVIDIA | **Matrix Units** | ⬜ |
+| AlphaGo (breakthrough) | Google DeepMind | **Superhuman Go** | ⬜ |
+| AlphaFold (breakthrough) | Google DeepMind | **Protein Folding** | ⬜ |
+| Constitutional AI (breakthrough) | Anthropic term | **Principle-Based Training** | ⬜ |
+| GPT-3 (milestone toast) | OpenAI | "a famous 2020 language model's training run" | ⬜ |
+
 ## Open questions
 From the GDD (still open) plus ones found while building:
 - [ ] **Researcher costs** are not in the GDD. Assumed: paid in **Compute**, with placeholder prices. Confirm currency and numbers
@@ -88,5 +105,5 @@ From the GDD (still open) plus ones found while building:
 - [ ] One rival lab or several with personalities?
 - [ ] Is auto-buy fun or frustrating? (playtest)
 - [ ] Who reviews the breakthrough and incident texts?
-- [ ] Naming real models and labs in the Codex (legal check)
+- [ ] Can the Archive mention real models and labs in historical text (e.g. "a 2020 language model" vs. naming it)? Legal check
 - [ ] Steam/web port: does the portrait layout adapt?

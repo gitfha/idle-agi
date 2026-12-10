@@ -33,7 +33,7 @@ namespace IdleAGI.Core.Tests
 
             Assert.That(progress.Value, Is.EqualTo("0.0"));
             Assert.That(progress.EraProgress, Is.EqualTo(0f));
-            Assert.That(progress.NextEraLabel, Is.EqualTo("Next era: Deep Learning Spark at 10"));
+            Assert.That(progress.NextEraLabel, Is.EqualTo("Next: Deep Learning Spark at 10"));
         }
 
         [Test]
@@ -46,7 +46,7 @@ namespace IdleAGI.Core.Tests
 
             Assert.That(progress.Value, Is.EqualTo("17.5"));
             Assert.That(progress.EraProgress, Is.EqualTo(0.5f).Within(1e-4));
-            Assert.That(progress.NextEraLabel, Is.EqualTo("Next era: Transformer Era at 25"));
+            Assert.That(progress.NextEraLabel, Is.EqualTo("Next: Transformer Era at 25"));
         }
 
         [Test]
@@ -60,6 +60,17 @@ namespace IdleAGI.Core.Tests
 
             Assert.That(progress.NextPointLabel, Is.EqualTo(
                 "Next point: " + Numbers.NumberFormatter.FormatFlop(expected) + " more training"));
+        }
+
+        [Test]
+        public void Explainer_StatesTheScalingFactor()
+        {
+            var sim = TestFactory.CreateSimulation();
+
+            var progress = IntelligenceProgress.Create(sim, false);
+
+            Assert.That(progress.Explainer, Is.EqualTo(
+                "Every point of Intelligence needs about 2.5x more total training compute than the last."));
         }
 
         [Test]

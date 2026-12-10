@@ -1,6 +1,7 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
 using IdleAGI.Core.Numbers;
+using IdleAGI.Core.Presentation;
 using IdleAGI.Core.Simulation;
 using IdleAGI.Runtime.Feedback;
 using UnityEngine;
@@ -59,6 +60,8 @@ namespace IdleAGI.Runtime.UI
             _sheet.BuyModeChanged += OnBuyModeChanged;
             _sheet.RowLongPressed += OnRowLongPressed;
             _sheet.RowLongPressReleased += _tooltip.Hide;
+            _intelligence.DetailsRequested += OnIntelligenceDetails;
+            _intelligence.DetailsReleased += _tooltip.Hide;
             _tabs.TabSelected += OnTabSelected;
             _topBar.MenuRequested += () => _menu.Show(_preferences);
             _offlinePopup.Collected += OnOfflineCollected;
@@ -159,6 +162,12 @@ namespace IdleAGI.Runtime.UI
             GeneratorDefinition generator = row.Generator;
             string output = CurrencyFormatter.FormatRate(generator.Produces, generator.BaseOutputPerSecond, _preferences.Scientific);
             _tooltip.Show(row.Root, generator.DisplayName, "\"" + generator.Flavor + "\"\n" + output + " each");
+        }
+
+        private void OnIntelligenceDetails(VisualElement anchor)
+        {
+            IntelligenceProgress progress = IntelligenceProgress.Create(Sim, _preferences.Scientific);
+            _tooltip.Show(anchor, "Intelligence " + progress.Value, progress.NextPointLabel + "\n" + progress.Explainer);
         }
 
         private void OnBuyModeChanged(BuyMode mode)

@@ -127,7 +127,7 @@ namespace IdleAGI.Runtime.UI
                     return "Safety research opens in the Assistant Era.";
                 case ShopTab.Lab:
                     return "Lab upgrades and prestige arrive later.";
-                case ShopTab.Codex:
+                case ShopTab.Archive:
                     return "Breakthroughs you discover will be collected here.";
                 default:
                     return string.Empty;

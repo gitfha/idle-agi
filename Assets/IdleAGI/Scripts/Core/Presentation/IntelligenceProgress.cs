@@ -13,12 +13,13 @@ namespace IdleAGI.Core.Presentation
     /// </summary>
     public readonly struct IntelligenceProgress
     {
-        private IntelligenceProgress(string value, float eraProgress, string nextEraLabel, string nextPointLabel)
+        private IntelligenceProgress(string value, float eraProgress, string nextEraLabel, string nextPointLabel, string explainer)
         {
             Value = value;
             EraProgress = eraProgress;
             NextEraLabel = nextEraLabel;
             NextPointLabel = nextPointLabel;
+            Explainer = explainer;
         }
 
         /// <summary>Intelligence with one decimal, truncated (e.g. "12.1").</summary>
@@ -30,6 +31,9 @@ namespace IdleAGI.Core.Presentation
         public string NextEraLabel { get; }
 
         public string NextPointLabel { get; }
+
+        /// <summary>Long-press text: the scaling law in one line.</summary>
+        public string Explainer { get; }
 
         public static IntelligenceProgress Create(GameSimulation sim, bool scientific)
         {
@@ -45,7 +49,7 @@ namespace IdleAGI.Core.Presentation
                 EraDefinition next = sim.Content.Eras[era + 1];
                 double span = next.IntelligenceThreshold - current.IntelligenceThreshold;
                 progress = (float)Math.Max(0d, Math.Min(1d, (intelligence - current.IntelligenceThreshold) / span));
-                nextEra = "Next era: " + next.DisplayName + " at "
+                nextEra = "Next: " + next.DisplayName + " at "
                     + next.IntelligenceThreshold.ToString("0.#", CultureInfo.InvariantCulture);
             }
             else
@@ -57,8 +61,11 @@ namespace IdleAGI.Core.Presentation
             double nextPoint = Math.Floor(intelligence) + 1d;
             double remaining = Math.Max(0d, sim.LifetimeComputeForIntelligence(nextPoint) - sim.State.LifetimeCompute);
             string nextPointLabel = "Next point: " + CurrencyFormatter.Format(Currency.Compute, remaining, scientific) + " more training";
+            double factor = Math.Pow(10d, 1d / sim.Balance.IntelligenceScale);
+            string explainer = "Every point of Intelligence needs about "
+                + factor.ToString("0.#", CultureInfo.InvariantCulture) + "x more total training compute than the last.";
 
-            return new IntelligenceProgress(value, progress, nextEra, nextPointLabel);
+            return new IntelligenceProgress(value, progress, nextEra, nextPointLabel, explainer);
         }
     }
 }

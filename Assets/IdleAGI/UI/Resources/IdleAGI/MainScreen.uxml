@@ -31,9 +31,9 @@
             <!-- Model zone (~30%): Intelligence is the heart of the game, so it sits with the model.
                  (The Alignment Gap meter joins it in Milestone 3.) -->
             <ui:VisualElement name="model-zone" class="model-zone">
-                <ui:VisualElement class="intel">
-                    <ui:Label text="INTELLIGENCE" class="intel__label" />
-                    <ui:Label name="intelligence-value" text="0.0" class="intel__value" />
+                <ui:VisualElement name="intelligence" class="intel">
+                    <ui:Label text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
+                    <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement name="model" class="model">
                     <ui:Label text="TAP" class="model__label" picking-mode="Ignore" />
@@ -43,7 +43,6 @@
                     <ui:VisualElement name="intelligence-fill" class="intel-bar__fill" />
                 </ui:VisualElement>
                 <ui:Label name="next-era" text="" class="intel__next" />
-                <ui:Label name="next-point" text="" class="intel__next intel__next--muted" />
             </ui:VisualElement>
 
             <!-- Bottom sheet (~22%): active tab's list. Expands over the lab for longer browsing. -->
@@ -57,7 +56,7 @@
                         <ui:Button name="buy-max" text="Max" class="buy-mode" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:ScrollView name="sheet-list" class="sheet__list" />
+                <ui:ScrollView name="sheet-list" class="sheet__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
             </ui:VisualElement>
 
             <!-- Tab bar (~8%). -->
@@ -66,7 +65,7 @@
                 <ui:Button name="tab-research" text="Research" class="tab" />
                 <ui:Button name="tab-safety" text="Safety" class="tab" />
                 <ui:Button name="tab-lab" text="Lab" class="tab" />
-                <ui:Button name="tab-codex" text="Codex" class="tab" />
+                <ui:Button name="tab-archive" text="Archive" class="tab" />
             </ui:VisualElement>
 
             <!-- Click-through effects layer: floating numbers, pixel bursts. -->
