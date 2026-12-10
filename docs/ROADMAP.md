@@ -16,8 +16,8 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 | 1.1 | **Foundation.** Project layout and assemblies, pure-C# simulation core, cost curve, number formatting (SI FLOP units, scientific toggle), Capability and eras, offline progress, save/load with backup, unit tests, CI, temporary debug HUD | ✅ |
 | 1.2 | **Verify in Unity.** Project recreated from the Universal 2D template; tests pass and Play works in Unity | ✅ |
 | 1.3 | **Real UI shell.** UI Toolkit screen on a 360×640 canvas with whole-number scaling, the 5 layout zones from the GDD (top bar, diorama placeholder, model, bottom sheet that expands, tab bar), Hardware and Research tabs, buy ×1/×10/×max, offline popup, menu with scientific toggle and dev tools. Replaced `DebugHud` | ✅ |
-| 1.4 | **Game feel.** Floating "+FLOP" numbers, pixel burst on tap, counter punch, purchase flash, new-era banner, long-press tooltips, generated placeholder sounds, Android haptics, sound and vibration toggles. Core raises `Purchased` / `EraReached` events | ✅ *(awaiting check in Unity)* |
-| 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses | ⬜ |
+| 1.4 | **Game feel.** Floating "+FLOP" numbers, pixel burst on tap, counter punch, purchase flash, new-era banner, long-press tooltips, generated placeholder sounds, Android haptics, sound and vibration toggles. Core raises `Purchased` / `EraReached` events | ✅ |
+| 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses | 🔜 |
 | 1.6 | **Prototype playtest** on a real phone (Android dev build first) | ⬜ |
 
 ## Milestone 2 — Vertical slice: Eras 0–2 *(GDD: ~8 weeks)*
