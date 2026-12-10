@@ -180,7 +180,7 @@ namespace IdleAGI.Core.Tests
             {
                 if (generator.Track == GeneratorTrack.Hardware)
                 {
-                    Assert.That(tiers, Does.Contain(generator.Id));
+                    Assert.That(tiers, Has.Member(generator.Id));
                 }
             }
         }
@@ -248,8 +248,8 @@ namespace IdleAGI.Core.Tests
             Assert.That(row.Effect, Is.EqualTo("Beige Desktop ×2"));
             Assert.That(row.CostLabel, Is.EqualTo("1.00 kFLOP"));
             Assert.That(row.CanBuy, Is.False);
-            Assert.That(UpgradeRowState.Available(sim, Currency.Compute), Does.Contain(up));
-            Assert.That(UpgradeRowState.Available(sim, Currency.Research), Does.Not.Contain(up));
+            Assert.That(UpgradeRowState.Available(sim, Currency.Compute), Has.Member(up));
+            Assert.That(UpgradeRowState.Available(sim, Currency.Research), Has.No.Member(up));
         }
     }
 }

@@ -17,6 +17,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - name: Check tests only use NUnit API that Unity's NUnit has
+        # Unity ships a trimmed NUnit where Does.Contain takes only strings. Use Has.Member for
+        # collections and Contains.Substring for strings.
+        run: |
+          if grep -rnE 'Does\.(Not\.)?Contain\(' Assets/IdleAGI/Tests; then
+            echo "Use Has.Member / Contains.Substring instead of Does.Contain (not in Unity's NUnit)."
+            exit 1
+          fi
       - name: Run IdleAGI.Core tests
         run: dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj --logger "console;verbosity=normal"
       - name: Compile all scripts against UnityEngine (editor, player, Android player)

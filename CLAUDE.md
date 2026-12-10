@@ -12,6 +12,8 @@ Idle AGI: a portrait pixel-art idle clicker for mobile, built in **Unity 6000.6.
 - Every Core change needs NUnit tests in `Assets/IdleAGI/Tests/EditMode`. Before committing, run:
   `dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj` (warnings are errors).
   If `dotnet` is missing in a cloud session: `apt-get install -y dotnet-sdk-8.0`.
+  Unity's NUnit is older than the .NET one: in tests use `Has.Member` (collections) and
+  `Contains.Substring` (strings), never `Does.Contain` (CI rejects it).
 - After changing Runtime code, also run both builds of `Tools/RuntimeCompileCheck` (see its csproj).
   It is approximate (Unity 2021.3 desktop API, members may appear public that are protected in Unity,
   mobile-only APIs need stubs in its `Stubs/`); the user's Unity is the final check.
