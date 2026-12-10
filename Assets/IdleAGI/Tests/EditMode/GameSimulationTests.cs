@@ -113,20 +113,20 @@ namespace IdleAGI.Core.Tests
         }
 
         [Test]
-        public void Capability_FollowsLogOfLifetimeCompute()
+        public void Intelligence_FollowsLogOfLifetimeCompute()
         {
             var sim = TestFactory.CreateSimulation();
             sim.State.LifetimeCompute = 1e6 - 1; // log10(1 + x) = 6
 
-            Assert.That(sim.Capability, Is.EqualTo(sim.Balance.CapabilityScale * 6).Within(1e-9));
+            Assert.That(sim.Intelligence, Is.EqualTo(sim.Balance.IntelligenceScale * 6).Within(1e-9));
         }
 
         [Test]
-        public void Era_AdvancesWhenCapabilityPassesThreshold()
+        public void Era_AdvancesWhenIntelligencePassesThreshold()
         {
             var sim = TestFactory.CreateSimulation();
-            double era1Threshold = sim.Content.Eras[1].CapabilityThreshold;
-            sim.State.LifetimeCompute = System.Math.Pow(10, era1Threshold / sim.Balance.CapabilityScale);
+            double era1Threshold = sim.Content.Eras[1].IntelligenceThreshold;
+            sim.State.LifetimeCompute = System.Math.Pow(10, era1Threshold / sim.Balance.IntelligenceScale);
 
             Assert.That(sim.CurrentEra, Is.EqualTo(1));
             Assert.That(sim.IsUnlocked(sim.Content.GetGenerator("hw.gaming_gpu")), Is.True);

@@ -4,7 +4,7 @@
     <ui:VisualElement name="screen" class="screen">
         <ui:VisualElement name="app" class="app">
 
-            <!-- Top bar (~8%): Compute, Research, Capability. -->
+            <!-- Top bar (~8%): the two spendable currencies. -->
             <ui:VisualElement name="top-bar" class="top-bar">
                 <ui:VisualElement class="stat stat--compute">
                     <ui:Label text="COMPUTE" class="stat__label" />
@@ -16,9 +16,7 @@
                     <ui:Label name="research-value" text="0 RP" class="stat__value" />
                     <ui:Label name="research-rate" text="+0 RP/s" class="stat__rate" />
                 </ui:VisualElement>
-                <ui:VisualElement class="stat stat--capability">
-                    <ui:Label text="CAPABILITY" class="stat__label" />
-                    <ui:Label name="capability-value" text="0.0" class="stat__value" />
+                <ui:VisualElement class="top-bar__menu">
                     <ui:Button name="menu-button" text="MENU" class="menu-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -30,12 +28,22 @@
                 <ui:Label name="toast" text="" class="toast" />
             </ui:VisualElement>
 
-            <!-- Model + gap meter (~30%): the big tap target. -->
+            <!-- Model zone (~30%): Intelligence is the heart of the game, so it sits with the model.
+                 (The Alignment Gap meter joins it in Milestone 3.) -->
             <ui:VisualElement name="model-zone" class="model-zone">
+                <ui:VisualElement class="intel">
+                    <ui:Label text="INTELLIGENCE" class="intel__label" />
+                    <ui:Label name="intelligence-value" text="0.0" class="intel__value" />
+                </ui:VisualElement>
                 <ui:VisualElement name="model" class="model">
                     <ui:Label text="TAP" class="model__label" picking-mode="Ignore" />
+                    <ui:Label name="tap-value" text="+1 FLOP" class="model__tap" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:Label name="tap-value" text="+1 FLOP per tap" class="model-zone__hint" />
+                <ui:VisualElement class="intel-bar">
+                    <ui:VisualElement name="intelligence-fill" class="intel-bar__fill" />
+                </ui:VisualElement>
+                <ui:Label name="next-era" text="" class="intel__next" />
+                <ui:Label name="next-point" text="" class="intel__next intel__next--muted" />
             </ui:VisualElement>
 
             <!-- Bottom sheet (~22%): active tab's list. Expands over the lab for longer browsing. -->

@@ -9,7 +9,7 @@
     --c-muted: #8a93c0;
     --c-compute: #ffcc4d;
     --c-research: #7fd4ff;
-    --c-capability: #c59bff;
+    --c-intelligence: #c59bff;
     --c-ok: #5be37d;
     --c-danger: #ff6b6b;
     --c-disabled: #4a5070;
@@ -72,11 +72,10 @@
 .stat__rate { font-size: 9px; color: var(--c-muted); }
 .stat--compute .stat__value { color: var(--c-compute); }
 .stat--research .stat__value { color: var(--c-research); }
-.stat--capability .stat__value { color: var(--c-capability); }
 .stat--compute .stat__value { transition-property: scale; transition-duration: 0.08s; transform-origin: left; }
 .stat--compute .stat__value--punch { scale: 1.12 1.12; }
-.stat--capability { flex-grow: 0.8; align-items: flex-end; }
-.menu-button { font-size: 8px; padding: 0 4px; margin-top: 1px; }
+.top-bar__menu { justify-content: center; }
+.menu-button { font-size: 9px; padding: 2px 6px; }
 
 /* Lab diorama (205px ~ 32%) */
 .lab {
@@ -112,17 +111,34 @@
 
 .toast--visible { opacity: 1; translate: 0 0; }
 
-/* Model zone (192px ~ 30%) */
+/* Model zone (192px ~ 30%): Intelligence + tap target */
 .model-zone {
     height: 192px;
     align-items: center;
     justify-content: center;
 }
 
+.intel { flex-direction: row; align-items: flex-end; margin-bottom: 4px; }
+.intel__label { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; margin-right: 6px; margin-bottom: 3px; }
+.intel__value { font-size: 20px; color: var(--c-intelligence); -unity-font-style: bold; }
+
+.intel-bar {
+    width: 220px;
+    height: 6px;
+    margin-top: 6px;
+    background-color: var(--c-panel-2);
+    border-width: 1px;
+    border-color: var(--c-line);
+}
+
+.intel-bar__fill { height: 100%; width: 0; background-color: var(--c-intelligence); }
+.intel__next { margin-top: 2px; font-size: 9px; color: var(--c-text); }
+.intel__next--muted { margin-top: 0; color: var(--c-muted); }
+
 .model {
-    width: 112px;
-    height: 112px;
-    border-radius: 56px;
+    width: 96px;
+    height: 96px;
+    border-radius: 48px;
     border-width: 4px;
     border-color: var(--c-compute);
     background-color: #3a2f12;
@@ -134,7 +150,7 @@
 
 .model--pressed { scale: 0.92 0.92; }
 .model__label { font-size: 18px; -unity-font-style: bold; color: var(--c-compute); }
-.model-zone__hint { margin-top: 8px; font-size: 9px; color: var(--c-muted); }
+.model__tap { font-size: 9px; color: var(--c-compute); }
 
 /* Bottom sheet (141px ~ 22%), expands to cover the lab + model zone */
 .sheet {

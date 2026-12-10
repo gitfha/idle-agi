@@ -2,6 +2,7 @@
 
 Idle AGI: a portrait pixel-art idle clicker for mobile, built in **Unity 6000.6.11f1**.
 - Design: `docs/GameDesignDocument.pdf` · Plan: `docs/ROADMAP.md` (update step status when finishing one)
+- Where the roadmap's decisions log differs from the GDD, the log wins (e.g. GDD "Capability" = Intelligence).
 - Code structure and rules: `docs/ARCHITECTURE.md`. Read it before changing code.
 
 ## Hard rules

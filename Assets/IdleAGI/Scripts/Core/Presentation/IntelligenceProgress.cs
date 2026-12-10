@@ -1,0 +1,64 @@
+using System;
+using System.Globalization;
+using IdleAGI.Core.Content;
+using IdleAGI.Core.Economy;
+using IdleAGI.Core.Numbers;
+using IdleAGI.Core.Simulation;
+
+namespace IdleAGI.Core.Presentation
+{
+    /// <summary>
+    /// The centre panel: how smart the model is, how close the next era is, and how much
+    /// training (compute) the next point of Intelligence takes.
+    /// </summary>
+    public readonly struct IntelligenceProgress
+    {
+        private IntelligenceProgress(string value, float eraProgress, string nextEraLabel, string nextPointLabel)
+        {
+            Value = value;
+            EraProgress = eraProgress;
+            NextEraLabel = nextEraLabel;
+            NextPointLabel = nextPointLabel;
+        }
+
+        /// <summary>Intelligence with one decimal, truncated (e.g. "12.1").</summary>
+        public string Value { get; }
+
+        /// <summary>0..1 progress from the current era's threshold to the next one; 1 in the final era.</summary>
+        public float EraProgress { get; }
+
+        public string NextEraLabel { get; }
+
+        public string NextPointLabel { get; }
+
+        public static IntelligenceProgress Create(GameSimulation sim, bool scientific)
+        {
+            double intelligence = sim.Intelligence;
+            string value = (Math.Floor(intelligence * 10d) / 10d).ToString("F1", CultureInfo.InvariantCulture);
+
+            int era = sim.CurrentEra;
+            float progress;
+            string nextEra;
+            if (era + 1 < sim.Content.Eras.Count)
+            {
+                EraDefinition current = sim.Content.Eras[era];
+                EraDefinition next = sim.Content.Eras[era + 1];
+                double span = next.IntelligenceThreshold - current.IntelligenceThreshold;
+                progress = (float)Math.Max(0d, Math.Min(1d, (intelligence - current.IntelligenceThreshold) / span));
+                nextEra = "Next era: " + next.DisplayName + " at "
+                    + next.IntelligenceThreshold.ToString("0.#", CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                progress = 1f;
+                nextEra = "Final era reached";
+            }
+
+            double nextPoint = Math.Floor(intelligence) + 1d;
+            double remaining = Math.Max(0d, sim.LifetimeComputeForIntelligence(nextPoint) - sim.State.LifetimeCompute);
+            string nextPointLabel = "Next point: " + CurrencyFormatter.Format(Currency.Compute, remaining, scientific) + " more training";
+
+            return new IntelligenceProgress(value, progress, nextEra, nextPointLabel);
+        }
+    }
+}

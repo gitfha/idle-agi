@@ -44,7 +44,7 @@ namespace IdleAGI.Core.Tests
             sim.EraReached += eras.Add;
 
             // Enough compute to jump straight past Era 1 into Era 2.
-            sim.Grant(Currency.Compute, ComputeForCapability(sim, sim.Content.Eras[2].CapabilityThreshold));
+            sim.Grant(Currency.Compute, ComputeForIntelligence(sim, sim.Content.Eras[2].IntelligenceThreshold));
             sim.Grant(Currency.Compute, 1);
 
             Assert.That(eras, Is.EqualTo(new[] { 1, 2 }));
@@ -55,7 +55,7 @@ namespace IdleAGI.Core.Tests
         {
             var state = new GameState();
             var probe = TestFactory.CreateSimulation();
-            state.LifetimeCompute = ComputeForCapability(probe, probe.Content.Eras[1].CapabilityThreshold);
+            state.LifetimeCompute = ComputeForIntelligence(probe, probe.Content.Eras[1].IntelligenceThreshold);
             var sim = TestFactory.CreateSimulation(state);
             var eras = new List<int>();
             sim.EraReached += eras.Add;
@@ -65,9 +65,9 @@ namespace IdleAGI.Core.Tests
             Assert.That(eras, Is.Empty);
         }
 
-        private static double ComputeForCapability(Simulation.GameSimulation sim, double capability)
+        private static double ComputeForIntelligence(Simulation.GameSimulation sim, double intelligence)
         {
-            return System.Math.Pow(10, capability / sim.Balance.CapabilityScale) * 1.01;
+            return System.Math.Pow(10, intelligence / sim.Balance.IntelligenceScale) * 1.01;
         }
     }
 }

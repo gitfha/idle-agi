@@ -23,6 +23,7 @@ namespace IdleAGI.Runtime.UI
 
         private readonly TopBarView _topBar;
         private readonly ModelView _model;
+        private readonly IntelligenceView _intelligence;
         private readonly ShopSheetView _sheet;
         private readonly TabBarView _tabs;
         private readonly OfflinePopupView _offlinePopup;
@@ -44,6 +45,7 @@ namespace IdleAGI.Runtime.UI
 
             _topBar = new TopBarView(root);
             _model = new ModelView(root);
+            _intelligence = new IntelligenceView(root);
             _sheet = new ShopSheetView(root, game.Simulation.Content);
             _tabs = new TabBarView(root);
             _offlinePopup = new OfflinePopupView(root);
@@ -87,6 +89,7 @@ namespace IdleAGI.Runtime.UI
             bool scientific = _preferences.Scientific;
             _topBar.Render(Sim, scientific);
             _model.Render(Sim, scientific);
+            _intelligence.Render(Sim, scientific);
             _sheet.Render(Sim, _preferences.BuyMode, scientific);
 
             if (_game.PendingOfflineReport.HasValue)

@@ -13,11 +13,11 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 
 | # | Step | Status |
 |---|------|--------|
-| 1.1 | **Foundation.** Project layout and assemblies, pure-C# simulation core, cost curve, number formatting (SI FLOP units, scientific toggle), Capability and eras, offline progress, save/load with backup, unit tests, CI, temporary debug HUD | ✅ |
+| 1.1 | **Foundation.** Project layout and assemblies, pure-C# simulation core, cost curve, number formatting (SI FLOP units, scientific toggle), Intelligence (GDD: Capability) and eras, offline progress, save/load with backup, unit tests, CI, temporary debug HUD | ✅ |
 | 1.2 | **Verify in Unity.** Project recreated from the Universal 2D template; tests pass and Play works in Unity | ✅ |
 | 1.3 | **Real UI shell.** UI Toolkit screen on a 360×640 canvas with whole-number scaling, the 5 layout zones from the GDD (top bar, diorama placeholder, model, bottom sheet that expands, tab bar), Hardware and Research tabs, buy ×1/×10/×max, offline popup, menu with scientific toggle and dev tools. Replaced `DebugHud` | ✅ |
 | 1.4 | **Game feel.** Floating "+FLOP" numbers, pixel burst on tap, counter punch, purchase flash, new-era banner, long-press tooltips, generated placeholder sounds, Android haptics, sound and vibration toggles. Core raises `Purchased` / `EraReached` events | ✅ |
-| 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses | 🔜 |
+| 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses. Also decide whether Intelligence should feed back early (e.g. boost research or taps) or only from Era 4 as in the GDD | 🔜 |
 | 1.6 | **Prototype playtest** on a real phone (Android dev build first) | ⬜ |
 
 ## Milestone 2 — Vertical slice: Eras 0–2 *(GDD: ~8 weeks)*
@@ -39,7 +39,7 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 | 3.2 | **Alignment and the Gap meter.** Hidden or fuzzy until Interpretability; green/amber/red |
 | 3.3 | **Safety tab.** Projects and the Safety Allocation slider |
 | 3.4 | **Incidents.** Timed rolls on amber/red, pay-or-ignore choices, capped at ~2 min of lost income |
-| 3.5 | **AI researchers and RSI.** Output scales with Capability / Capability² |
+| 3.5 | **AI researchers and RSI.** Output scales with Intelligence / Intelligence² |
 | 3.6 | **Auto-buy agent.** Model purchase log, Human-in-the-loop toggle, Pause button, "Human contribution: 0.0003%" |
 | 3.7 | **Rival lab** progress bar and Coordination Treaty |
 | 3.8 | **Endings and postcards** (Flourishing, Optimizer, Second Place, The Pause) |
@@ -65,6 +65,7 @@ Global release on iOS and Android.
 ## Decisions log
 | Decision | Why |
 |---|---|
+| **"Capability" is called Intelligence** and sits at the centre of the screen, with a bar to the next era and the compute needed for the next point. The GDD's "Capability" means Intelligence everywhere | The game is about making the AI smarter. Compute is the means, Intelligence the goal, so the goal should be the most prominent number. Showing "next point needs X more training" makes the scaling law tangible |
 | **Unity 6 (6000.6) instead of Godot** (the GDD suggests Godot) | The team's chosen engine. Pixel-perfect scaling comes from URP's Pixel Perfect Camera |
 | **Game rules in a pure C# assembly** (`IdleAGI.Core`, no UnityEngine) | Testable in milliseconds, runs in CI without a Unity license, enables the headless balance simulator, and keeps rules out of MonoBehaviours |
 | **`double` for all currencies** | Max ≈ 1.8×10³⁰⁸. The GDD's largest named unit (Matrioshka) is far below that. Revisit only if prestige multipliers push past ~10³⁰⁰ |
@@ -80,7 +81,7 @@ Global release on iOS and Android.
 ## Open questions
 From the GDD (still open) plus ones found while building:
 - [ ] **Researcher costs** are not in the GDD. Assumed: paid in **Compute**, with placeholder prices. Confirm currency and numbers
-- [ ] **Capability scale k** is set to 2.5 (Era 1 ≈ 10⁴ FLOP, Era 2 ≈ 10¹⁰ FLOP). Needs the balance simulator
+- [ ] **Intelligence scale k** is set to 2.5 (Era 1 ≈ 10⁴ FLOP, Era 2 ≈ 10¹⁰ FLOP). Needs the balance simulator
 - [ ] **Perceptron breakthrough "unlocks taps ×2"**: tapping currently works from the start. Is that the intent?
 - [ ] Should the Alignment Gap stay hidden until Interpretability?
 - [ ] How punishing should incidents be?

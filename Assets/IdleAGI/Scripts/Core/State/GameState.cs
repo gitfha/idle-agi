@@ -15,7 +15,7 @@ namespace IdleAGI.Core.State
 
         public double Research { get; set; }
 
-        /// <summary>All compute earned this run, spent or not. Drives Capability.</summary>
+        /// <summary>All compute earned this run, spent or not. Drives Intelligence.</summary>
         public double LifetimeCompute { get; set; }
 
         public long TotalTaps { get; set; }

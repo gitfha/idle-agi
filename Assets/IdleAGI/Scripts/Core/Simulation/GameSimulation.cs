@@ -42,18 +42,27 @@ namespace IdleAGI.Core.Simulation
 
         public double ComputePerTap => Balance.BaseComputePerTap;
 
-        /// <summary>Capability = k * log10(total FLOP). Breakthrough multipliers arrive in Milestone 2.</summary>
-        public double Capability => Balance.CapabilityScale * Math.Log10(1d + State.LifetimeCompute);
+        /// <summary>Intelligence = k * log10(total FLOP). Breakthrough multipliers arrive in Milestone 2.</summary>
+        public double Intelligence => Balance.IntelligenceScale * Math.Log10(1d + State.LifetimeCompute);
+
+        /// <summary>
+        /// Inverse of <see cref="Intelligence"/>: the lifetime compute at which a given Intelligence is reached.
+        /// Each extra point needs 10^(1/k) times more total compute (about 2.5x at k = 2.5): the scaling law.
+        /// </summary>
+        public double LifetimeComputeForIntelligence(double intelligence)
+        {
+            return Math.Max(0d, Math.Pow(10d, intelligence / Balance.IntelligenceScale) - 1d);
+        }
 
         public int CurrentEra
         {
             get
             {
-                double capability = Capability;
+                double intelligence = Intelligence;
                 int era = 0;
                 for (int i = 0; i < Content.Eras.Count; i++)
                 {
-                    if (capability >= Content.Eras[i].CapabilityThreshold)
+                    if (intelligence >= Content.Eras[i].IntelligenceThreshold)
                     {
                         era = i;
                     }
@@ -103,7 +112,7 @@ namespace IdleAGI.Core.Simulation
 
         /// <summary>
         /// Adds currency from outside the normal loop: arXiv drops, rewards and debug tools.
-        /// Compute granted this way counts toward Capability like any other compute.
+        /// Compute granted this way counts toward Intelligence like any other compute.
         /// </summary>
         public void Grant(Currency currency, double amount)
         {

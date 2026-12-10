@@ -30,9 +30,9 @@ namespace IdleAGI.Core.Content
                 _generatorsById.Add(generator.Id, generator);
             }
 
-            if (Eras.Count == 0 || Eras[0].CapabilityThreshold > 0d)
+            if (Eras.Count == 0 || Eras[0].IntelligenceThreshold > 0d)
             {
-                throw new ArgumentException("The first era must exist and start at Capability 0.");
+                throw new ArgumentException("The first era must exist and start at Intelligence 0.");
             }
 
             for (int i = 0; i < Eras.Count; i++)
@@ -42,7 +42,7 @@ namespace IdleAGI.Core.Content
                     throw new ArgumentException("Era indices must be contiguous from 0.");
                 }
 
-                if (i > 0 && Eras[i].CapabilityThreshold <= Eras[i - 1].CapabilityThreshold)
+                if (i > 0 && Eras[i].IntelligenceThreshold <= Eras[i - 1].IntelligenceThreshold)
                 {
                     throw new ArgumentException("Era thresholds must strictly increase.");
                 }

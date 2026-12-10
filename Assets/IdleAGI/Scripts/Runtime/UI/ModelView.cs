@@ -30,7 +30,7 @@ namespace IdleAGI.Runtime.UI
 
         public void Render(GameSimulation sim, bool scientific)
         {
-            _tapValue.text = "+" + CurrencyFormatter.Format(Currency.Compute, sim.ComputePerTap, scientific) + " per tap";
+            _tapValue.text = "+" + CurrencyFormatter.Format(Currency.Compute, sim.ComputePerTap, scientific);
         }
 
         private void OnPointerDown(PointerDownEvent evt)
