@@ -3,7 +3,7 @@ using IdleAGI.Core.Economy;
 namespace IdleAGI.Core.Content
 {
     /// <summary>
-    /// Content for Milestone 1 (Prototype): 6 hardware tiers and 3 researchers.
+    /// Content for Milestone 1 (Prototype): 6 hardware tiers, 3 researchers and the first upgrades.
     /// Hardware numbers come straight from the GDD tables. Researcher costs and outputs are
     /// not in the GDD yet: they are placeholders (paid in Compute) to be balanced.
     /// Display names avoid real brands (see the roadmap's naming rule); ids never change once
@@ -13,7 +13,7 @@ namespace IdleAGI.Core.Content
     {
         public static ContentCatalog Create()
         {
-            return new ContentCatalog(CreateGenerators(), CreateEras());
+            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades());
         }
 
         private static GeneratorDefinition[] CreateGenerators()
@@ -45,6 +45,73 @@ namespace IdleAGI.Core.Content
                 new EraDefinition(5, "Takeoff", 100),
                 new EraDefinition(6, "Superintelligence", 150),
             };
+        }
+
+        /// <summary>
+        /// Hardware upgrades cost Compute and unlock at owned-count thresholds (1, 10, 25), each doubling one tier.
+        /// Technique upgrades cost Research ("ideas") and are the GDD's named techniques.
+        /// Ids are stored in saves: never rename them.
+        /// </summary>
+        private static UpgradeDefinition[] CreateUpgrades()
+        {
+            return new[]
+            {
+                // Pocket Calculator (base 15)
+                Tier("up.lookup_tables", "Lookup Tables", "Precompute answers once and just look them up: trading memory for speed.", "hw.pocket_calculator", 1, 15),
+                Tier("up.batch_processing", "Batch Processing", "Feed many examples through at once instead of one by one.", "hw.pocket_calculator", 10, 15),
+                Tier("up.fixed_point_math", "Fixed-Point Math", "Cheap integer arithmetic stands in for slow floating point.", "hw.pocket_calculator", 25, 15),
+
+                // Beige Desktop (base 100)
+                Tier("up.overclocking", "Overclocking", "Run the chip faster than it is rated for, and hope the fan keeps up.", "hw.beige_desktop", 1, 100),
+                Tier("up.ram_upgrade", "RAM Upgrade", "More memory means bigger batches and fewer trips to the disk.", "hw.beige_desktop", 10, 100),
+                Tier("up.vectorized_loops", "Vectorized Loops", "One instruction processes several numbers at once (SIMD).", "hw.beige_desktop", 25, 100),
+
+                // Gaming GPU (base 1,100)
+                Tier("up.parallel_kernels", "Parallel Kernels", "Thousands of tiny cores each compute one piece of a matrix product.", "hw.gaming_gpu", 1, 1_100),
+                Tier("up.memory_coalescing", "Memory Coalescing", "Neighbouring threads read neighbouring memory, so loads merge into one.", "hw.gaming_gpu", 10, 1_100),
+                Tier("up.shared_memory_tiling", "Shared Memory Tiling", "Load a tile of the matrix into fast on-chip memory and reuse it many times.", "hw.gaming_gpu", 25, 1_100),
+
+                // GPU Rig (base 12,000)
+                Tier("up.data_parallelism", "Data Parallelism", "Every card trains a copy of the model on different data, then they average gradients.", "hw.gpu_rig", 1, 12_000),
+                Tier("up.gradient_checkpointing", "Gradient Checkpointing", "Forget some activations and recompute them later, fitting bigger models in memory.", "hw.gpu_rig", 10, 12_000),
+                Tier("up.gradient_accumulation", "Gradient Accumulation", "Add up gradients over several small batches to act like one huge batch.", "hw.gpu_rig", 25, 12_000),
+
+                // Server Rack (base 130,000)
+                Tier("up.model_parallelism", "Model Parallelism", "Split one model too big for any single chip across many of them.", "hw.server_rack", 1, 130_000),
+                Tier("up.fast_interconnects", "Fast Interconnects", "Dedicated links let chips swap data far faster than the normal bus.", "hw.server_rack", 10, 130_000),
+                Tier("up.pipeline_parallelism", "Pipeline Parallelism", "Each machine runs a few layers and passes the result along, like an assembly line.", "hw.server_rack", 25, 130_000),
+
+                // Tensor Pod (base 1,400,000)
+                Tier("up.systolic_arrays", "Systolic Arrays", "A grid of multipliers that pumps data through like a heartbeat.", "hw.tpu_pod", 1, 1_400_000),
+                Tier("up.compiler_fusion", "Compiler Fusion", "The compiler merges many small operations into one, skipping round trips to memory.", "hw.tpu_pod", 10, 1_400_000),
+                Tier("up.liquid_cooling", "Liquid Cooling", "Water carries heat away so the chips can run flat out all day.", "hw.tpu_pod", 25, 1_400_000),
+
+                // Techniques (Research)
+                new UpgradeDefinition("up.backpropagation", "Backpropagation", "Send the error backwards through the network to learn how to fix every weight.",
+                    Currency.Research, 15, UnlockCondition.Owned("rs.grad_student", 1), UpgradeEffect.Taps(2)),
+                new UpgradeDefinition("up.data_pipeline", "Data Pipeline", "Prepare the next batch while the current one trains, so the hardware never waits.",
+                    Currency.Research, 60, UnlockCondition.Owned("rs.grad_student", 3), UpgradeEffect.TapShare(0.02)),
+                new UpgradeDefinition("up.peer_review", "Peer Review", "Other researchers find the bugs in your ideas before reality does.",
+                    Currency.Research, 150, UnlockCondition.Owned("rs.grad_student", 5), UpgradeEffect.Generator("rs.grad_student", 2)),
+                new UpgradeDefinition("up.mixed_precision", "Mixed Precision", "Do most math in 16-bit numbers and keep 32 bits only where it matters.",
+                    Currency.Research, 400, UnlockCondition.Era(1), UpgradeEffect.AllOf(GeneratorTrack.Hardware, 1.5)),
+                new UpgradeDefinition("up.gpu_programming", "GPU Programming", "Write general-purpose code for graphics chips, not just games.",
+                    Currency.Research, 1_500, UnlockCondition.Owned("hw.gaming_gpu", 1), UpgradeEffect.Generator("hw.gaming_gpu", 2), UpgradeEffect.Generator("hw.gpu_rig", 2)),
+                new UpgradeDefinition("up.lab_mentorship", "Lab Mentorship", "Postdocs teach grad students the tricks that never make it into papers.",
+                    Currency.Research, 4_000, UnlockCondition.Owned("rs.postdoc", 3), UpgradeEffect.AllOf(GeneratorTrack.Researcher, 2)),
+                new UpgradeDefinition("up.matrix_units", "Matrix Units", "Hardware blocks that multiply whole small matrices in a single step.",
+                    Currency.Research, 15_000, UnlockCondition.Owned("hw.gpu_rig", 1), UpgradeEffect.Generator("hw.gpu_rig", 2), UpgradeEffect.Generator("hw.server_rack", 2)),
+                new UpgradeDefinition("up.flash_attention", "FlashAttention", "Compute attention in tiles that fit on-chip, never writing the huge matrix to memory.",
+                    Currency.Research, 150_000, UnlockCondition.Owned("hw.server_rack", 1), UpgradeEffect.Generator("hw.server_rack", 2), UpgradeEffect.Generator("hw.tpu_pod", 2)),
+            };
+        }
+
+        /// <summary>A hardware upgrade that doubles one tier. Price scales with the tier's base cost and the threshold.</summary>
+        private static UpgradeDefinition Tier(string id, string name, string concept, string generatorId, int ownedThreshold, double baseCost)
+        {
+            double multiplier = ownedThreshold >= 25 ? 250 : ownedThreshold >= 10 ? 40 : 10;
+            return new UpgradeDefinition(id, name, concept, Currency.Compute, baseCost * multiplier,
+                UnlockCondition.Owned(generatorId, ownedThreshold), UpgradeEffect.Generator(generatorId, 2));
         }
 
         private static GeneratorDefinition Hardware(string id, string name, string flavor, int era, double cost, double output)

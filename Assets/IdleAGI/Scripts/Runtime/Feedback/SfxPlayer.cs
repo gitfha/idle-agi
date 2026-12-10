@@ -7,6 +7,7 @@ namespace IdleAGI.Runtime.Feedback
         Tap,
         Purchase,
         EraReached,
+        Upgrade,
     }
 
     /// <summary>
@@ -17,11 +18,16 @@ namespace IdleAGI.Runtime.Feedback
     {
         private const int VoiceCount = 6;
 
+        // Fast tapping should not machine-gun: tap sounds closer together than this are skipped.
+        private const float MinSecondsBetweenTaps = 0.06f;
+
         private readonly AudioSource[] _voices = new AudioSource[VoiceCount];
         private readonly AudioClip _tap;
         private readonly AudioClip _purchase;
         private readonly AudioClip _era;
+        private readonly AudioClip _upgrade;
         private int _nextVoice;
+        private float _lastTapTime = float.NegativeInfinity;
 
         public SfxPlayer(GameObject host)
         {
@@ -36,6 +42,7 @@ namespace IdleAGI.Runtime.Feedback
             _tap = SfxSynth.Bloop();
             _purchase = SfxSynth.Chirp();
             _era = SfxSynth.Fanfare();
+            _upgrade = SfxSynth.Sparkle();
         }
 
         public bool Enabled { get; set; } = true;
@@ -47,6 +54,17 @@ namespace IdleAGI.Runtime.Feedback
                 return;
             }
 
+            if (sfx == Sfx.Tap)
+            {
+                float now = Time.unscaledTime;
+                if (now - _lastTapTime < MinSecondsBetweenTaps)
+                {
+                    return;
+                }
+
+                _lastTapTime = now;
+            }
+
             AudioSource voice = _voices[_nextVoice];
             _nextVoice = (_nextVoice + 1) % VoiceCount;
 
@@ -54,7 +72,11 @@ namespace IdleAGI.Runtime.Feedback
             {
                 case Sfx.Tap:
                     voice.clip = _tap;
-                    voice.pitch = Random.Range(0.92f, 1.08f);
+                    voice.pitch = Random.Range(0.97f, 1.03f);
+                    break;
+                case Sfx.Upgrade:
+                    voice.clip = _upgrade;
+                    voice.pitch = 1f;
                     break;
                 case Sfx.Purchase:
                     voice.clip = _purchase;

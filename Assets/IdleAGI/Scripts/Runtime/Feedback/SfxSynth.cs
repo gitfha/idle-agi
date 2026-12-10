@@ -21,7 +21,28 @@ namespace IdleAGI.Runtime.Feedback
         /// <summary>Soft "bloop": a short sine sweeping downwards.</summary>
         public static AudioClip Bloop()
         {
-            return Render("sfx_tap", 0.07f, t => Sweep(Wave.Sine, 520f, 260f, t, 0.07f) * Decay(t, 0.07f) * 0.6f);
+            // A soft, low "tok": short, quiet, a gentle attack and a faint octave for body.
+            // Kept unobtrusive on purpose: it plays on every tap.
+            const float length = 0.045f;
+            return Render("sfx_tap", length, t =>
+            {
+                float body = Sweep(Wave.Sine, 360f, 300f, t, length);
+                float overtone = Sweep(Wave.Sine, 720f, 600f, t, length) * 0.25f;
+                return (body + overtone) * SoftDecay(t, length) * 0.22f;
+            });
+        }
+
+        /// <summary>Bright two-note sparkle for an upgrade (G5 then D6), softer than the era fanfare.</summary>
+        public static AudioClip Sparkle()
+        {
+            const float note = 0.07f;
+            return Render("sfx_upgrade", note * 2f + 0.08f, t =>
+            {
+                float freq = t < note ? 783.99f : 1174.66f;
+                float local = t < note ? t : t - note;
+                float length = t < note ? note : note + 0.08f;
+                return Osc(Wave.Triangle, freq, local) * Decay(local, length) * 0.35f;
+            });
         }
 
         /// <summary>Cash-register-ish chirp: two quick square notes.</summary>
@@ -84,6 +105,14 @@ namespace IdleAGI.Runtime.Feedback
             float k = Mathf.Log(to / from) / duration;
             float phase = from * (Mathf.Exp(k * t) - 1f) / k;
             return Osc(wave, 1f, phase);
+        }
+
+        // Slower attack than Decay, so the tap sound has no sharp click at the start.
+        private static float SoftDecay(float t, float duration)
+        {
+            float attack = Mathf.Clamp01(t / 0.008f);
+            float release = Mathf.Clamp01(1f - t / duration);
+            return attack * release * release * release;
         }
 
         // Fast attack, exponential decay, reaching ~0 at the end so clips never click.

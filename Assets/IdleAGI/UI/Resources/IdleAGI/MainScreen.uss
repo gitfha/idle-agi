@@ -200,6 +200,10 @@
 .row--flash { background-color: var(--c-line); transition-duration: 0.02s; }
 .row--locked .row__buy { display: none; }
 
+/* Upgrades: one-time purchases, accented so they stand out above the generators. */
+.row--upgrade { border-left-width: 3px; border-left-color: var(--c-intelligence); background-color: var(--c-panel-2); }
+.row--upgrade .unity-label.row__effect { color: var(--c-intelligence); }
+
 .sheet__empty { padding: 12px; color: var(--c-muted); -unity-text-align: middle-center; white-space: normal; }
 
 /* Tab bar (51px ~ 8%) */

@@ -8,8 +8,14 @@ namespace IdleAGI.Core.Content
     public sealed class ContentCatalog
     {
         private readonly Dictionary<string, GeneratorDefinition> _generatorsById;
+        private readonly Dictionary<string, UpgradeDefinition> _upgradesById;
 
         public ContentCatalog(IEnumerable<GeneratorDefinition> generators, IEnumerable<EraDefinition> eras)
+            : this(generators, eras, Array.Empty<UpgradeDefinition>())
+        {
+        }
+
+        public ContentCatalog(IEnumerable<GeneratorDefinition> generators, IEnumerable<EraDefinition> eras, IEnumerable<UpgradeDefinition> upgrades)
         {
             Generators = generators.ToList().AsReadOnly();
             Eras = eras.OrderBy(e => e.Index).ToList().AsReadOnly();
@@ -54,6 +60,68 @@ namespace IdleAGI.Core.Content
                 {
                     throw new ArgumentException("Generator " + generator.Id + " references unknown era " + generator.Era);
                 }
+            }
+
+            Upgrades = upgrades.ToList().AsReadOnly();
+            _upgradesById = new Dictionary<string, UpgradeDefinition>(StringComparer.Ordinal);
+            foreach (UpgradeDefinition upgrade in Upgrades)
+            {
+                ValidateUpgrade(upgrade);
+                _upgradesById.Add(upgrade.Id, upgrade);
+            }
+        }
+
+        public IReadOnlyList<UpgradeDefinition> Upgrades { get; }
+
+        public bool TryGetUpgrade(string id, out UpgradeDefinition upgrade)
+        {
+            return _upgradesById.TryGetValue(id, out upgrade);
+        }
+
+        public UpgradeDefinition GetUpgrade(string id)
+        {
+            if (!_upgradesById.TryGetValue(id, out UpgradeDefinition upgrade))
+            {
+                throw new KeyNotFoundException("Unknown upgrade id: " + id);
+            }
+
+            return upgrade;
+        }
+
+        private void ValidateUpgrade(UpgradeDefinition upgrade)
+        {
+            if (_upgradesById.ContainsKey(upgrade.Id) || _generatorsById.ContainsKey(upgrade.Id))
+            {
+                throw new ArgumentException("Duplicate id: " + upgrade.Id);
+            }
+
+            if (upgrade.Cost <= 0d || upgrade.Effects.Count == 0)
+            {
+                throw new ArgumentException("Upgrade " + upgrade.Id + " needs a positive cost and at least one effect.");
+            }
+
+            foreach (UpgradeEffect effect in upgrade.Effects)
+            {
+                if (effect.Kind == UpgradeEffectKind.GeneratorMultiplier && !_generatorsById.ContainsKey(effect.GeneratorId ?? string.Empty))
+                {
+                    throw new ArgumentException("Upgrade " + upgrade.Id + " targets unknown generator " + effect.GeneratorId);
+                }
+
+                if (effect.Value <= 0d)
+                {
+                    throw new ArgumentException("Upgrade " + upgrade.Id + " has a non-positive effect value.");
+                }
+            }
+
+            UnlockCondition unlock = upgrade.Unlock;
+            if (unlock.Kind == UnlockKind.OwnedAtLeast && !_generatorsById.ContainsKey(unlock.GeneratorId ?? string.Empty))
+            {
+                throw new ArgumentException("Upgrade " + upgrade.Id + " unlocks from unknown generator " + unlock.GeneratorId);
+            }
+
+            if (unlock.Kind == UnlockKind.EraAtLeast && (unlock.Amount < 0 || unlock.Amount >= Eras.Count))
+            {
+                throw new ArgumentException("Upgrade " + upgrade.Id + " unlocks at unknown era " + unlock.Amount);
             }
         }
 

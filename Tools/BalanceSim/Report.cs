@@ -47,7 +47,8 @@ namespace IdleAGI.BalanceSim
                 + ", then " + (balance.OfflineReducedRate * 100).ToString("0", CultureInfo.InvariantCulture) + "%"
                 + ", cap " + FormatTime.Duration(balance.OfflineCapSeconds));
             md.AppendLine();
-            md.AppendLine("Bot: buys the hardware with the lowest time-to-afford + payback time; ignores researchers (Research has no use yet).");
+            md.AppendLine("Bot: buys the hardware or hardware upgrade with the lowest time-to-afford + payback time; buys Research upgrades as soon as affordable; hires a researcher whenever one costs under "
+                + (Bot.ResearcherBudgetShare * 100).ToString("0", CultureInfo.InvariantCulture) + "% of the Compute in hand.");
             md.AppendLine();
 
             foreach (SimulationRun run in runs)
@@ -86,8 +87,8 @@ namespace IdleAGI.BalanceSim
                 md.AppendLine();
                 md.AppendLine("### Progress over time");
                 md.AppendLine();
-                md.AppendLine("| When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned |");
-                md.AppendLine("|---|---|---|---|---|---|---|---|");
+                md.AppendLine("| When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Research/s | Upgrades |");
+                md.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
                 foreach (Sample sample in run.Samples)
                 {
                     md.AppendLine("| " + sample.Label
@@ -97,7 +98,9 @@ namespace IdleAGI.BalanceSim
                         + " | " + NumberFormatter.FormatFlop(sample.ComputePerSecond)
                         + " | " + NumberFormatter.FormatFlop(sample.LifetimeCompute)
                         + " | " + (sample.TapShare * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%"
-                        + " | " + sample.HardwareOwned + " |");
+                        + " | " + sample.HardwareOwned
+                        + " | " + sample.ResearchPerSecond.ToString("0.#", CultureInfo.InvariantCulture)
+                        + " | " + sample.UpgradesOwned + "/" + run.Simulation.Content.Upgrades.Count + " |");
                 }
 
                 md.AppendLine();

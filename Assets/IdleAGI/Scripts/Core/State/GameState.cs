@@ -10,6 +10,7 @@ namespace IdleAGI.Core.State
     public sealed class GameState
     {
         private readonly Dictionary<string, int> _owned = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly HashSet<string> _upgrades = new HashSet<string>(StringComparer.Ordinal);
 
         public double Compute { get; set; }
 
@@ -23,6 +24,24 @@ namespace IdleAGI.Core.State
         public double PlaySeconds { get; set; }
 
         public IReadOnlyDictionary<string, int> Owned => _owned;
+
+        public IReadOnlyCollection<string> PurchasedUpgrades => _upgrades;
+
+        /// <summary>Increments whenever the set of upgrades changes, so derived values know to recompute.</summary>
+        public int UpgradesVersion { get; private set; }
+
+        public bool HasUpgrade(string upgradeId)
+        {
+            return _upgrades.Contains(upgradeId);
+        }
+
+        public void AddUpgrade(string upgradeId)
+        {
+            if (_upgrades.Add(upgradeId))
+            {
+                UpgradesVersion++;
+            }
+        }
 
         public int GetOwned(string generatorId)
         {

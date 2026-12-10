@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 using IdleAGI.Core.Content;
+using IdleAGI.Core.Economy;
 using IdleAGI.Core.Presentation;
 using IdleAGI.Core.Simulation;
 using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
 {
-    /// <summary>The bottom sheet: buy-mode toggle plus the active tab's list.</summary>
+    /// <summary>
+    /// The bottom sheet: buy-mode toggle plus the active tab's list. Upgrades sit above the
+    /// generators: Compute-priced ones on the Hardware tab, Research-priced ones on the Research tab.
+    /// </summary>
     public sealed class ShopSheetView
     {
         private const string ExpandedClass = "sheet--expanded";
@@ -20,6 +24,7 @@ namespace IdleAGI.Runtime.UI
         private readonly Label _empty;
         private readonly Dictionary<BuyMode, Button> _modeButtons = new Dictionary<BuyMode, Button>();
         private readonly List<GeneratorRowView> _rows = new List<GeneratorRowView>();
+        private readonly List<UpgradeRowView> _upgradeRows = new List<UpgradeRowView>();
         private ShopTab _tab;
 
         public ShopSheetView(VisualElement root, ContentCatalog content)
@@ -33,6 +38,20 @@ namespace IdleAGI.Runtime.UI
             BindMode(root, "buy-one", BuyMode.One);
             BindMode(root, "buy-ten", BuyMode.Ten);
             BindMode(root, "buy-max", BuyMode.Max);
+
+            // Cheapest first, so the next affordable upgrade is always at the top.
+            var upgrades = new List<UpgradeDefinition>(content.Upgrades);
+            upgrades.Sort((a, b) => a.Cost.CompareTo(b.Cost));
+            foreach (UpgradeDefinition upgrade in upgrades)
+            {
+                var row = new UpgradeRowView(upgrade);
+                row.BuyClicked += u => UpgradeRequested?.Invoke(u);
+                row.LongPressed += r => UpgradeLongPressed?.Invoke(r);
+                row.LongPressReleased += () => RowLongPressReleased?.Invoke();
+                row.SetVisible(false);
+                _upgradeRows.Add(row);
+                _list.Add(row.Root);
+            }
 
             foreach (GeneratorDefinition generator in content.Generators)
             {
@@ -52,6 +71,10 @@ namespace IdleAGI.Runtime.UI
         public event Action<GeneratorDefinition> BuyRequested;
 
         public event Action<BuyMode> BuyModeChanged;
+
+        public event Action<UpgradeDefinition> UpgradeRequested;
+
+        public event Action<UpgradeRowView> UpgradeLongPressed;
 
         public event Action<GeneratorRowView> RowLongPressed;
 
@@ -92,6 +115,19 @@ namespace IdleAGI.Runtime.UI
             }
 
             GeneratorTrack? track = TrackFor(_tab);
+            Currency? upgradeCurrency = UpgradeCurrencyFor(_tab);
+            foreach (UpgradeRowView row in _upgradeRows)
+            {
+                bool visible = upgradeCurrency.HasValue
+                    && row.Upgrade.CostCurrency == upgradeCurrency.Value
+                    && sim.IsUpgradeAvailable(row.Upgrade);
+                row.SetVisible(visible);
+                if (visible)
+                {
+                    row.Render(UpgradeRowState.Create(sim, row.Upgrade, scientific));
+                }
+            }
+
             if (!track.HasValue)
             {
                 return;
@@ -114,6 +150,19 @@ namespace IdleAGI.Runtime.UI
                     return GeneratorTrack.Hardware;
                 case ShopTab.Research:
                     return GeneratorTrack.Researcher;
+                default:
+                    return null;
+            }
+        }
+
+        private static Currency? UpgradeCurrencyFor(ShopTab tab)
+        {
+            switch (tab)
+            {
+                case ShopTab.Hardware:
+                    return Currency.Compute;
+                case ShopTab.Research:
+                    return Currency.Research;
                 default:
                     return null;
             }

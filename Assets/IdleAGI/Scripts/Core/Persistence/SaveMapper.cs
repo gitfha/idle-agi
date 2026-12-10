@@ -18,6 +18,9 @@ namespace IdleAGI.Core.Persistence
 
             owned.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
 
+            var upgrades = new List<string>(state.PurchasedUpgrades);
+            upgrades.Sort(string.CompareOrdinal);
+
             return new SaveData
             {
                 Version = SaveData.CurrentVersion,
@@ -28,6 +31,7 @@ namespace IdleAGI.Core.Persistence
                 TotalTaps = state.TotalTaps,
                 PlaySeconds = state.PlaySeconds,
                 Owned = owned.ToArray(),
+                Upgrades = upgrades.ToArray(),
             };
         }
 
@@ -47,7 +51,7 @@ namespace IdleAGI.Core.Persistence
                 throw new NotSupportedException("Save version " + data.Version + " is newer than this build supports.");
             }
 
-            // Future: if (data.Version < 2) MigrateV1ToV2(data); ...
+            // Version 1 had no upgrades: its Upgrades field is null or empty, which reads as "none bought".
 
             var state = new GameState
             {
@@ -68,6 +72,17 @@ namespace IdleAGI.Core.Persistence
                     if (entry != null && entry.Id != null && entry.Count > 0 && content.TryGetGenerator(entry.Id, out _))
                     {
                         state.SetOwned(entry.Id, entry.Count);
+                    }
+                }
+            }
+
+            if (data.Upgrades != null)
+            {
+                foreach (string id in data.Upgrades)
+                {
+                    if (id != null && content.TryGetUpgrade(id, out _))
+                    {
+                        state.AddUpgrade(id);
                     }
                 }
             }

@@ -10,7 +10,7 @@ namespace IdleAGI.Core.Persistence
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int Version = CurrentVersion;
         public long SavedAtUtcTicks;
@@ -20,6 +20,9 @@ namespace IdleAGI.Core.Persistence
         public long TotalTaps;
         public double PlaySeconds;
         public OwnedEntry[] Owned = Array.Empty<OwnedEntry>();
+
+        /// <summary>Ids of purchased upgrades. Added in version 2; null or missing in version 1 saves.</summary>
+        public string[] Upgrades = Array.Empty<string>();
     }
 
     [Serializable]

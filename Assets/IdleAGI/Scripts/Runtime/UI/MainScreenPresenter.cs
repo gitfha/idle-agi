@@ -59,6 +59,8 @@ namespace IdleAGI.Runtime.UI
             _sheet.BuyRequested += OnBuyRequested;
             _sheet.BuyModeChanged += OnBuyModeChanged;
             _sheet.RowLongPressed += OnRowLongPressed;
+            _sheet.UpgradeRequested += OnUpgradeRequested;
+            _sheet.UpgradeLongPressed += OnUpgradeLongPressed;
             _sheet.RowLongPressReleased += _tooltip.Hide;
             _intelligence.DetailsRequested += OnIntelligenceDetails;
             _intelligence.DetailsReleased += _tooltip.Hide;
@@ -107,11 +109,13 @@ namespace IdleAGI.Runtime.UI
             {
                 _attached.Purchased -= OnPurchased;
                 _attached.EraReached -= OnEraReached;
+                _attached.UpgradePurchased -= OnUpgradePurchased;
             }
 
             _attached = Sim;
             _attached.Purchased += OnPurchased;
             _attached.EraReached += OnEraReached;
+            _attached.UpgradePurchased += OnUpgradePurchased;
         }
 
         private void OnModelTapped(Vector2 panelPosition)
@@ -144,6 +148,33 @@ namespace IdleAGI.Runtime.UI
             Refresh();
         }
 
+        private void OnUpgradeRequested(UpgradeDefinition upgrade)
+        {
+            Sim.TryBuyUpgrade(upgrade);
+        }
+
+        private void OnUpgradePurchased(UpgradeDefinition upgrade)
+        {
+            _tooltip.Hide();
+            _toast.Enqueue(upgrade.DisplayName + ": " + UpgradeRowState.DescribeEffects(Sim.Content, upgrade));
+            _sfx.Play(Sfx.Upgrade);
+            _haptics.Play(HapticStrength.Medium);
+            Refresh();
+        }
+
+        private void OnUpgradeLongPressed(UpgradeRowView row)
+        {
+            UpgradeDefinition upgrade = row.Upgrade;
+            string body = upgrade.Concept + "\n" + UpgradeRowState.DescribeEffects(Sim.Content, upgrade);
+            double gain = Sim.ComputePerSecondWith(upgrade) - Sim.ComputePerSecond;
+            if (gain > 0d)
+            {
+                body += " (+" + CurrencyFormatter.FormatRate(Currency.Compute, gain, _preferences.Scientific) + ")";
+            }
+
+            _tooltip.Show(row.Root, upgrade.DisplayName, body);
+        }
+
         private void OnEraReached(int era)
         {
             _toast.Enqueue("New era: " + Sim.Content.Eras[era].DisplayName);
@@ -160,7 +191,8 @@ namespace IdleAGI.Runtime.UI
             }
 
             GeneratorDefinition generator = row.Generator;
-            string output = CurrencyFormatter.FormatRate(generator.Produces, generator.BaseOutputPerSecond, _preferences.Scientific);
+            double each = generator.BaseOutputPerSecond * Sim.Modifiers.ForGenerator(generator);
+            string output = CurrencyFormatter.FormatRate(generator.Produces, each, _preferences.Scientific);
             _tooltip.Show(row.Root, generator.DisplayName, "\"" + generator.Flavor + "\"\n" + output + " each");
         }
 

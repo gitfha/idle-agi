@@ -53,7 +53,7 @@ namespace IdleAGI.Core.Presentation
 
             int owned = sim.GetOwned(generator);
             int amount = sim.ResolveBuyAmount(generator, mode);
-            string each = CurrencyFormatter.FormatRate(generator.Produces, generator.BaseOutputPerSecond, scientific);
+            string each = CurrencyFormatter.FormatRate(generator.Produces, generator.BaseOutputPerSecond * sim.Modifiers.ForGenerator(generator), scientific);
             string detail = owned > 0
                 ? "Owned " + owned + " · " + CurrencyFormatter.FormatRate(generator.Produces, sim.GetOutputPerSecond(generator), scientific)
                 : each + " each";

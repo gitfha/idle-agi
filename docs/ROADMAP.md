@@ -39,17 +39,29 @@ Full numbers: [balance/REPORT.md](balance/REPORT.md). Regenerate after any balan
    ~12 h (casual) since install. Re-tune once breakthroughs exist; targets: first breakthrough < 60 s,
    Era 3 in 2–3 days.
 
+### Balance findings (upgrades, steps 2.1–2.2)
+With 26 upgrades (18 hardware, 8 techniques) the bot reaches, compared with step 1.5:
+- **Active (2 h sitting):** Era 2 after 23 min played (before: not reached in 2 h). Compute/s at 2 h: 2.4 MFLOP/s (before: 1.8 kFLOP/s).
+- **Engaged / casual:** Era 2 after 3 h / 9 h since install (before: 6 h / 12 h). Era 3 around day 25–27 (before: never).
+- **Taps:** the Data Pipeline keeps them at 3–7% of income for an active player (before: under 1.5%).
+
+What this shows:
+1. **The upgrade supply runs out fast.** An active player owns all 26 after about 1 h; then the stall
+   from finding 1 returns. Breakthroughs (2.3) and more upgrade thresholds (50, 100 owned) are the next lever.
+2. **Research piles up** once the 8 technique upgrades are bought (about 3,000 RP/s by day 30 with nothing to spend it on).
+   Breakthroughs are the Research sink.
+
 ## Milestone 2 — Vertical slice: Eras 0–2 *(GDD: ~8 weeks)*
-| # | Step |
-|---|------|
-| 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. Upgrades, breakthroughs, arXiv drops and Legacy perks all build on it |
-| 2.2 | **Upgrades** (CUDA, Mixed Precision, …) with long-press explainers |
-| 2.3 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" animation, breakthrough card (REAL/SPECULATIVE tag), saved to the Archive |
-| 2.4 | **Era transitions.** Lab look, model sprite and unlocks change per era |
-| 2.5 | **arXiv drops.** Timed spawns, 8 s tap window, weighted random table, temporary buffs, AI Winter event |
-| 2.6 | **Real-world milestone toasts** ("more compute than the GPT-3 run") |
-| 2.7 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German |
-| 2.8 | **Final art and audio layer 1** for Eras 0–2 |
+| # | Step | Status |
+|---|------|--------|
+| 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. Upgrades, breakthroughs, paper drops and Legacy perks all build on it. *Done for permanent effects (`Modifiers`); timed buffs come with 2.5* | ✅ |
+| 2.2 | **Upgrades** (GPU Programming, Mixed Precision, …) with long-press explainers. Unlock at thresholds, shown above the generators; save version 2. Pulled forward after playtest feedback. Also: softer, throttled tap sound | ✅ |
+| 2.3 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" animation, breakthrough card (REAL/SPECULATIVE tag), saved to the Archive | ⬜ |
+| 2.4 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
+| 2.5 | **Paper drops** (GDD: arXiv drops). Timed spawns, 8 s tap window, weighted random table, temporary buffs, AI Winter event | 🔜 |
+| 2.6 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
+| 2.7 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
+| 2.8 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
 
 ## Milestone 3 — Alpha: the whole game *(GDD: ~12 weeks)*
 | # | Step |
@@ -98,6 +110,9 @@ Global release on iOS and Android.
 | **No scene required**: `GameBootstrap` spawns itself | Fewer hand-edited YAML scenes. A real scene comes when the pixel-art diorama needs a camera setup |
 | **Sound effects generated in code** (`SfxSynth`) for now | Instant placeholders with no binary assets; swapped for the composer's sounds with the final audio pass |
 | **Display preferences in PlayerPrefs**, not the save | They belong to the device and must survive resets and prestige |
+| **Two kinds of upgrade.** Hardware upgrades cost **Compute**, unlock at owning 1 / 10 / 25 of a tier and double it (price 10× / 40× / 250× the tier's base cost). Technique upgrades cost **Research** and are the GDD's named techniques | Cookie Clicker-style thresholds give a boost every few minutes. Research-priced techniques give researchers a purpose before breakthroughs exist |
+| **Modifiers stack multiplicatively**; tap shares (Data Pipeline) add up | One rule for upgrades, breakthroughs, buffs and perks. `Modifiers` is rebuilt only when the upgrade set changes |
+| **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD
 Planned content that uses a company's product or trademark gets a generic name. Proposals, to confirm when each item is built:
@@ -107,8 +122,9 @@ Planned content that uses a company's product or trademark gets a generic name. 
 | Codex (tab) | OpenAI product | **Archive** | ✅ |
 | TPU Pod | Google | **Tensor Pod** (id stays `hw.tpu_pod`) | ✅ |
 | NVLink (flavour text) | NVIDIA | "fast interconnects" | ✅ |
-| CUDA (upgrade) | NVIDIA | **GPU Programming** | ⬜ |
-| Tensor Cores (upgrade) | NVIDIA | **Matrix Units** | ⬜ |
+| CUDA (upgrade) | NVIDIA | **GPU Programming** | ✅ |
+| Tensor Cores (upgrade) | NVIDIA | **Matrix Units** | ✅ |
+| arXiv drops | Cornell University | **Paper drops** ("preprint") | ⬜ |
 | AlphaGo (breakthrough) | Google DeepMind | **Superhuman Go** | ⬜ |
 | AlphaFold (breakthrough) | Google DeepMind | **Protein Folding** | ⬜ |
 | Constitutional AI (breakthrough) | Anthropic term | **Principle-Based Training** | ⬜ |

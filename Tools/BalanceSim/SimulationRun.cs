@@ -147,7 +147,9 @@ namespace IdleAGI.BalanceSim
                 _sim.State.LifetimeCompute,
                 _tapCompute / lifetime,
                 hardware,
-                _sim.GetBalance(Currency.Research));
+                _sim.GetBalance(Currency.Research),
+                _sim.State.PurchasedUpgrades.Count,
+                _sim.ResearchPerSecond);
         }
     }
 
@@ -170,7 +172,8 @@ namespace IdleAGI.BalanceSim
     public readonly struct Sample
     {
         public Sample(string label, double wallSeconds, double activeSeconds, double intelligence, int era,
-            double computePerSecond, double lifetimeCompute, double tapShare, int hardwareOwned, double research)
+            double computePerSecond, double lifetimeCompute, double tapShare, int hardwareOwned, double research,
+            int upgradesOwned, double researchPerSecond)
         {
             Label = label;
             WallSeconds = wallSeconds;
@@ -182,7 +185,13 @@ namespace IdleAGI.BalanceSim
             TapShare = tapShare;
             HardwareOwned = hardwareOwned;
             Research = research;
+            UpgradesOwned = upgradesOwned;
+            ResearchPerSecond = researchPerSecond;
         }
+
+        public int UpgradesOwned { get; }
+
+        public double ResearchPerSecond { get; }
 
         public string Label { get; }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
 using IdleAGI.Core.State;
@@ -14,6 +15,8 @@ namespace IdleAGI.Core.Simulation
     {
         private readonly TapLimiter _tapLimiter;
         private int _highestEra;
+        private Modifiers _modifiers;
+        private int _modifiersVersion = -1;
 
         public GameSimulation(ContentCatalog content, BalanceConfig balance, GameState state = null)
         {
@@ -30,6 +33,9 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Raised once per era entered during this session, in order, even if several are crossed at once.</summary>
         public event Action<int> EraReached;
 
+        /// <summary>Raised after an upgrade is bought.</summary>
+        public event Action<UpgradeDefinition> UpgradePurchased;
+
         public ContentCatalog Content { get; }
 
         public BalanceConfig Balance { get; }
@@ -40,7 +46,30 @@ namespace IdleAGI.Core.Simulation
 
         public double ResearchPerSecond => ProductionPerSecond(Currency.Research);
 
-        public double ComputePerTap => Balance.BaseComputePerTap;
+        /// <summary>Base tap value times tap multipliers, plus any share of Compute/s (Data Pipeline).</summary>
+        public double ComputePerTap
+        {
+            get
+            {
+                Modifiers mods = Modifiers;
+                return Balance.BaseComputePerTap * mods.TapMultiplier + mods.TapShareOfComputePerSecond * ComputePerSecond;
+            }
+        }
+
+        /// <summary>The combined effect of all purchased upgrades. Cached until the upgrade set changes.</summary>
+        public Modifiers Modifiers
+        {
+            get
+            {
+                if (_modifiers == null || _modifiersVersion != State.UpgradesVersion)
+                {
+                    _modifiers = new Modifiers(EffectsOf(PurchasedUpgradeDefinitions()));
+                    _modifiersVersion = State.UpgradesVersion;
+                }
+
+                return _modifiers;
+            }
+        }
 
         /// <summary>Intelligence = k * log10(total FLOP). Breakthrough multipliers arrive in Milestone 2.</summary>
         public double Intelligence => Balance.IntelligenceScale * Math.Log10(1d + State.LifetimeCompute);
@@ -180,7 +209,73 @@ namespace IdleAGI.Core.Simulation
 
         public double GetOutputPerSecond(GeneratorDefinition generator)
         {
-            return generator.BaseOutputPerSecond * GetOwned(generator);
+            return OutputPerSecond(generator, Modifiers);
+        }
+
+        /// <summary>Whether the upgrade's unlock threshold has been met (it may already be bought).</summary>
+        public bool IsUpgradeUnlocked(UpgradeDefinition upgrade)
+        {
+            UnlockCondition unlock = upgrade.Unlock;
+            switch (unlock.Kind)
+            {
+                case UnlockKind.Always:
+                    return true;
+                case UnlockKind.OwnedAtLeast:
+                    return State.GetOwned(unlock.GeneratorId) >= unlock.Amount;
+                case UnlockKind.EraAtLeast:
+                    return CurrentEra >= unlock.Amount;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Unlocked and not yet bought: the upgrade should be shown in the shop.</summary>
+        public bool IsUpgradeAvailable(UpgradeDefinition upgrade)
+        {
+            return !State.HasUpgrade(upgrade.Id) && IsUpgradeUnlocked(upgrade);
+        }
+
+        public bool CanBuyUpgrade(UpgradeDefinition upgrade)
+        {
+            return IsUpgradeAvailable(upgrade) && GetBalance(upgrade.CostCurrency) >= upgrade.Cost;
+        }
+
+        public bool TryBuyUpgrade(UpgradeDefinition upgrade)
+        {
+            if (!CanBuyUpgrade(upgrade))
+            {
+                return false;
+            }
+
+            Spend(upgrade.CostCurrency, upgrade.Cost);
+            State.AddUpgrade(upgrade.Id);
+            UpgradePurchased?.Invoke(upgrade);
+            return true;
+        }
+
+        /// <summary>
+        /// The Compute/s the player would have if <paramref name="upgrade"/> were bought now.
+        /// Used for tooltips ("+X/s") and by the balance bot.
+        /// </summary>
+        public double ComputePerSecondWith(UpgradeDefinition upgrade)
+        {
+            var effects = new List<UpgradeEffect>(EffectsOf(PurchasedUpgradeDefinitions()));
+            if (!State.HasUpgrade(upgrade.Id))
+            {
+                effects.AddRange(upgrade.Effects);
+            }
+
+            var mods = new Modifiers(effects);
+            double total = 0d;
+            foreach (GeneratorDefinition generator in Content.Generators)
+            {
+                if (generator.Produces == Currency.Compute)
+                {
+                    total += OutputPerSecond(generator, mods);
+                }
+            }
+
+            return total;
         }
 
         public double GetBalance(Currency currency)
@@ -208,6 +303,33 @@ namespace IdleAGI.Core.Simulation
             }
 
             return total;
+        }
+
+        private double OutputPerSecond(GeneratorDefinition generator, Modifiers mods)
+        {
+            return generator.BaseOutputPerSecond * GetOwned(generator) * mods.ForGenerator(generator);
+        }
+
+        private IEnumerable<UpgradeDefinition> PurchasedUpgradeDefinitions()
+        {
+            foreach (string id in State.PurchasedUpgrades)
+            {
+                if (Content.TryGetUpgrade(id, out UpgradeDefinition upgrade))
+                {
+                    yield return upgrade;
+                }
+            }
+        }
+
+        private static IEnumerable<UpgradeEffect> EffectsOf(IEnumerable<UpgradeDefinition> upgrades)
+        {
+            foreach (UpgradeDefinition upgrade in upgrades)
+            {
+                foreach (UpgradeEffect effect in upgrade.Effects)
+                {
+                    yield return effect;
+                }
+            }
         }
 
         private void Earn(Currency currency, double amount)
