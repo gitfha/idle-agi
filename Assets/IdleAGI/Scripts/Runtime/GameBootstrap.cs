@@ -27,6 +27,9 @@ namespace IdleAGI.Runtime
 
         public GameSimulation Simulation { get; private set; }
 
+        /// <summary>Raised when <see cref="Simulation"/> is replaced (save reset; later: prestige).</summary>
+        public event Action SimulationChanged;
+
         /// <summary>Set when the player returns after a meaningful absence; the UI shows and clears it.</summary>
         public OfflineReport? PendingOfflineReport { get; set; }
 
@@ -54,6 +57,7 @@ namespace IdleAGI.Runtime
             _saveStore.Delete();
             Simulation = new GameSimulation(Simulation.Content, Simulation.Balance);
             PendingOfflineReport = null;
+            SimulationChanged?.Invoke();
         }
 
         private void Awake()

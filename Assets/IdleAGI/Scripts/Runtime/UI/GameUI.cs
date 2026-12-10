@@ -1,3 +1,4 @@
+using IdleAGI.Runtime.Feedback;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -49,7 +50,13 @@ namespace IdleAGI.Runtime.UI
             document.visualTreeAsset = layout;
             host.SetActive(true);
 
-            _presenter = new MainScreenPresenter(GetComponent<GameBootstrap>(), document.rootVisualElement, new UiPreferences());
+            EnsureAudioListener();
+            _presenter = new MainScreenPresenter(
+                GetComponent<GameBootstrap>(),
+                document.rootVisualElement,
+                new UiPreferences(),
+                new SfxPlayer(gameObject),
+                new Haptics());
             _presenter.Refresh();
         }
 
@@ -61,6 +68,7 @@ namespace IdleAGI.Runtime.UI
             }
 
             UpdateScale();
+            _presenter.Tick(Time.unscaledDeltaTime);
 
             _refreshTimer += Time.unscaledDeltaTime;
             if (_refreshTimer >= RefreshInterval)
@@ -75,6 +83,15 @@ namespace IdleAGI.Runtime.UI
             if (_panelSettings != null)
             {
                 Destroy(_panelSettings);
+            }
+        }
+
+        // Sound needs a listener; the template camera has one, but the game must not depend on the scene.
+        private void EnsureAudioListener()
+        {
+            if (FindAnyObjectByType<AudioListener>() == null)
+            {
+                gameObject.AddComponent<AudioListener>();
             }
         }
 

@@ -2,11 +2,15 @@ using System;
 using IdleAGI.Core.Economy;
 using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Simulation;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
 {
-    /// <summary>The big tap target. Taps register on pointer down, per finger, for snappy multi-touch.</summary>
+    /// <summary>
+    /// The big tap target. Taps register on pointer down, per finger, for snappy multi-touch.
+    /// The event carries the panel position of the finger so effects can spawn there.
+    /// </summary>
     public sealed class ModelView
     {
         private const string PressedClass = "model--pressed";
@@ -22,7 +26,7 @@ namespace IdleAGI.Runtime.UI
             _model.RegisterCallback<PointerDownEvent>(OnPointerDown);
         }
 
-        public event Action Tapped;
+        public event Action<Vector2> Tapped;
 
         public void Render(GameSimulation sim, bool scientific)
         {
@@ -33,7 +37,7 @@ namespace IdleAGI.Runtime.UI
         {
             _model.AddToClassList(PressedClass);
             _model.schedule.Execute(() => _model.RemoveFromClassList(PressedClass)).ExecuteLater(PressAnimationMs);
-            Tapped?.Invoke();
+            Tapped?.Invoke(evt.position);
             evt.StopPropagation();
         }
     }

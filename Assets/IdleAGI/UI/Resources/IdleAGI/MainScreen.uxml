@@ -27,6 +27,7 @@
             <ui:VisualElement name="lab" class="lab">
                 <ui:Label name="era-name" text="Era 0: Perceptron Garage" class="lab__era" />
                 <ui:Label text="[ lab diorama ]" class="lab__placeholder" />
+                <ui:Label name="toast" text="" class="toast" />
             </ui:VisualElement>
 
             <!-- Model + gap meter (~30%): the big tap target. -->
@@ -60,6 +61,15 @@
                 <ui:Button name="tab-codex" text="Codex" class="tab" />
             </ui:VisualElement>
 
+            <!-- Click-through effects layer: floating numbers, pixel bursts. -->
+            <ui:VisualElement name="fx-layer" class="fx-layer" picking-mode="Ignore" />
+
+            <!-- Long-press explainer. -->
+            <ui:VisualElement name="tooltip" class="tooltip hidden" picking-mode="Ignore">
+                <ui:Label name="tooltip-title" text="" class="tooltip__title" picking-mode="Ignore" />
+                <ui:Label name="tooltip-body" text="" class="tooltip__body" picking-mode="Ignore" />
+            </ui:VisualElement>
+
             <!-- Overlays. -->
             <ui:VisualElement name="offline-popup" class="overlay hidden">
                 <ui:VisualElement class="popup">
@@ -75,6 +85,8 @@
                 <ui:VisualElement class="popup">
                     <ui:Label text="Menu" class="popup__title" />
                     <ui:Toggle name="scientific-toggle" label="Scientific notation" class="popup__toggle" />
+                    <ui:Toggle name="sound-toggle" label="Sound" class="popup__toggle" />
+                    <ui:Toggle name="haptics-toggle" label="Vibration" class="popup__toggle" />
                     <ui:VisualElement name="dev-tools" class="dev-tools">
                         <ui:Label text="Developer" class="popup__section" />
                         <ui:Button name="dev-compute" text="Compute x10 (+1k)" class="popup__button popup__button--small" />

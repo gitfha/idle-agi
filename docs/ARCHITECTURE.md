@@ -14,7 +14,9 @@ Assets/IdleAGI/
 │   │   ├── Simulation/   GameSimulation (the rules), offline progress, tap limiter
 │   │   └── State/        GameState: mutable run data, no logic
 │   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves
-│       └── UI/           GameUI (panel host), MainScreenPresenter, one small View per screen zone
+│       ├── Feedback/     SfxPlayer + SfxSynth (generated placeholder sounds), Haptics
+│       └── UI/           GameUI (panel host), MainScreenPresenter, one small View per screen zone,
+│                         FxLayer (pooled floating numbers + particles), tooltip, toast
 ├── UI/Resources/IdleAGI/ MainScreen.uxml (layout), MainScreen.uss (styles), RuntimeTheme.tss
 └── Tests/
     └── EditMode/  IdleAGI.Core.Tests  NUnit tests for Core (run in Unity AND in .NET)
@@ -44,6 +46,10 @@ Tools/RuntimeCompileCheck/ Compiles all scripts against UnityEngine reference DL
 - **`GameUI`** creates the panel, applies whole-number scaling (360×640 × 1, 2, 3…), and refreshes
   10×/s. Player actions refresh immediately.
 - Text and state rules that can be tested (what a row says, when it is locked) live in `Core/Presentation`.
+- **Feedback follows simulation events**, not button clicks: `GameSimulation.Purchased` and
+  `EraReached` trigger effects, sound and haptics, so purchases made by the model itself (auto-buy,
+  Milestone 3) get the same feedback. Tap feedback is the exception: it needs the finger position.
+- Effects are pooled. Nothing is allocated per tap.
 
 ## Running the tests
 - **In Unity:** Window → General → Test Runner → EditMode → Run All.

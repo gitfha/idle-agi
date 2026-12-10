@@ -9,6 +9,8 @@ namespace IdleAGI.Runtime.UI
     public sealed class GeneratorRowView
     {
         private const string LockedClass = "row--locked";
+        private const string FlashClass = "row--flash";
+        private const long FlashMs = 120;
 
         private readonly Label _title;
         private readonly Label _detail;
@@ -37,13 +39,30 @@ namespace IdleAGI.Runtime.UI
 
             Root.Add(text);
             Root.Add(_buy);
+
+            var longPress = new LongPressGesture(text);
+            longPress.Pressed += anchor => LongPressed?.Invoke(this);
+            longPress.Released += () => LongPressReleased?.Invoke();
         }
 
         public event Action<GeneratorDefinition> BuyClicked;
 
+        public event Action<GeneratorRowView> LongPressed;
+
+        public event Action LongPressReleased;
+
+        /// <summary>True when the row currently shows "???" (not yet unlocked).</summary>
+        public bool IsLocked => _hasRendered && _lastState.IsLocked;
+
         public GeneratorDefinition Generator { get; }
 
         public VisualElement Root { get; }
+
+        public void Flash()
+        {
+            Root.AddToClassList(FlashClass);
+            Root.schedule.Execute(() => Root.RemoveFromClassList(FlashClass)).ExecuteLater(FlashMs);
+        }
 
         public void SetVisible(bool visible)
         {

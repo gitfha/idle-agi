@@ -9,6 +9,9 @@ namespace IdleAGI.Runtime.UI
 {
     public sealed class TopBarView
     {
+        private const string PunchClass = "stat__value--punch";
+        private const long PunchMs = 90;
+
         private readonly Label _computeValue;
         private readonly Label _computeRate;
         private readonly Label _researchValue;
@@ -28,6 +31,13 @@ namespace IdleAGI.Runtime.UI
         }
 
         public event Action MenuRequested;
+
+        /// <summary>Briefly pops the Compute counter so each tap visibly lands.</summary>
+        public void PunchCompute()
+        {
+            _computeValue.AddToClassList(PunchClass);
+            _computeValue.schedule.Execute(() => _computeValue.RemoveFromClassList(PunchClass)).ExecuteLater(PunchMs);
+        }
 
         public void Render(GameSimulation sim, bool scientific)
         {

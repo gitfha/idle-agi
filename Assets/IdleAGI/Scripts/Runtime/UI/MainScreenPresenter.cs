@@ -1,29 +1,46 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
+using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Simulation;
+using IdleAGI.Runtime.Feedback;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
 {
     /// <summary>
     /// Connects the views to the game. Views never talk to each other; they report player intent
-    /// here, the presenter calls the simulation, then redraws.
+    /// here, the presenter calls the simulation, then redraws. Feedback (effects, sound, haptics)
+    /// reacts to simulation events, so it also fires for purchases the player did not make
+    /// (the model's auto-buy, later).
     /// </summary>
     public sealed class MainScreenPresenter
     {
         private readonly GameBootstrap _game;
         private readonly UiPreferences _preferences;
+        private readonly SfxPlayer _sfx;
+        private readonly Haptics _haptics;
+
         private readonly TopBarView _topBar;
         private readonly ModelView _model;
         private readonly ShopSheetView _sheet;
         private readonly TabBarView _tabs;
         private readonly OfflinePopupView _offlinePopup;
         private readonly MenuPopupView _menu;
+        private readonly FxLayer _fx;
+        private readonly TooltipView _tooltip;
+        private readonly ToastView _toast;
 
-        public MainScreenPresenter(GameBootstrap game, VisualElement root, UiPreferences preferences)
+        private GameSimulation _attached;
+
+        public MainScreenPresenter(GameBootstrap game, VisualElement root, UiPreferences preferences, SfxPlayer sfx, Haptics haptics)
         {
             _game = game;
             _preferences = preferences;
+            _sfx = sfx;
+            _haptics = haptics;
+            _sfx.Enabled = preferences.Sound;
+            _haptics.Enabled = preferences.Haptics;
 
             _topBar = new TopBarView(root);
             _model = new ModelView(root);
@@ -31,23 +48,40 @@ namespace IdleAGI.Runtime.UI
             _tabs = new TabBarView(root);
             _offlinePopup = new OfflinePopupView(root);
             _menu = new MenuPopupView(root);
+            _fx = new FxLayer(root.Q<VisualElement>("fx-layer"));
+            _tooltip = new TooltipView(root);
+            _toast = new ToastView(root);
 
             _model.Tapped += OnModelTapped;
             _sheet.BuyRequested += OnBuyRequested;
             _sheet.BuyModeChanged += OnBuyModeChanged;
+            _sheet.RowLongPressed += OnRowLongPressed;
+            _sheet.RowLongPressReleased += _tooltip.Hide;
             _tabs.TabSelected += OnTabSelected;
-            _topBar.MenuRequested += () => _menu.Show(_preferences.Scientific);
+            _topBar.MenuRequested += () => _menu.Show(_preferences);
             _offlinePopup.Collected += OnOfflineCollected;
             _menu.ScientificChanged += OnScientificChanged;
+            _menu.SoundChanged += OnSoundChanged;
+            _menu.HapticsChanged += OnHapticsChanged;
             _menu.DevGrantCompute += OnDevGrantCompute;
             _menu.DevSimulateAway += OnDevSimulateAway;
             _menu.DevReset += OnDevReset;
+            _game.SimulationChanged += AttachToSimulation;
 
+            AttachToSimulation();
             OnTabSelected(ShopTab.Hardware);
         }
 
         private GameSimulation Sim => _game.Simulation;
 
+        /// <summary>Called every frame for animations.</summary>
+        public void Tick(float deltaTime)
+        {
+            _fx.Update(deltaTime);
+            _toast.Update(deltaTime);
+        }
+
+        /// <summary>Redraws all numbers. Called 10x per second and right after player actions.</summary>
         public void Refresh()
         {
             bool scientific = _preferences.Scientific;
@@ -61,21 +95,67 @@ namespace IdleAGI.Runtime.UI
             }
         }
 
-        private void OnModelTapped()
+        private void AttachToSimulation()
         {
-            if (Sim.TryTap())
+            if (_attached != null)
             {
-                Refresh();
+                _attached.Purchased -= OnPurchased;
+                _attached.EraReached -= OnEraReached;
             }
+
+            _attached = Sim;
+            _attached.Purchased += OnPurchased;
+            _attached.EraReached += OnEraReached;
+        }
+
+        private void OnModelTapped(Vector2 panelPosition)
+        {
+            if (!Sim.TryTap())
+            {
+                return;
+            }
+
+            Vector2 local = _fx.ToLocal(panelPosition);
+            _fx.Burst(local);
+            _fx.FloatText(local, "+" + CurrencyFormatter.Format(Currency.Compute, Sim.ComputePerTap, _preferences.Scientific));
+            _topBar.PunchCompute();
+            _sfx.Play(Sfx.Tap);
+            _haptics.Play(HapticStrength.Light);
+            Refresh();
         }
 
         private void OnBuyRequested(GeneratorDefinition generator)
         {
             int amount = Sim.ResolveBuyAmount(generator, _preferences.BuyMode);
-            if (Sim.TryBuy(generator, amount))
+            Sim.TryBuy(generator, amount);
+        }
+
+        private void OnPurchased(GeneratorDefinition generator, int amount)
+        {
+            _sheet.Flash(generator);
+            _sfx.Play(Sfx.Purchase);
+            _haptics.Play(HapticStrength.Medium);
+            Refresh();
+        }
+
+        private void OnEraReached(int era)
+        {
+            _toast.Enqueue("New era: " + Sim.Content.Eras[era].DisplayName);
+            _sfx.Play(Sfx.EraReached);
+            _haptics.Play(HapticStrength.Heavy);
+            Refresh();
+        }
+
+        private void OnRowLongPressed(GeneratorRowView row)
+        {
+            if (row.IsLocked)
             {
-                Refresh();
+                return;
             }
+
+            GeneratorDefinition generator = row.Generator;
+            string output = CurrencyFormatter.FormatRate(generator.Produces, generator.BaseOutputPerSecond, _preferences.Scientific);
+            _tooltip.Show(row.Root, generator.DisplayName, "\"" + generator.Flavor + "\"\n" + output + " each");
         }
 
         private void OnBuyModeChanged(BuyMode mode)
@@ -86,6 +166,7 @@ namespace IdleAGI.Runtime.UI
 
         private void OnTabSelected(ShopTab tab)
         {
+            _tooltip.Hide();
             _tabs.Select(tab);
             _sheet.ShowTab(tab);
             Refresh();
@@ -101,6 +182,18 @@ namespace IdleAGI.Runtime.UI
         {
             _preferences.Scientific = scientific;
             Refresh();
+        }
+
+        private void OnSoundChanged(bool enabled)
+        {
+            _preferences.Sound = enabled;
+            _sfx.Enabled = enabled;
+        }
+
+        private void OnHapticsChanged(bool enabled)
+        {
+            _preferences.Haptics = enabled;
+            _haptics.Enabled = enabled;
         }
 
         private void OnDevGrantCompute()

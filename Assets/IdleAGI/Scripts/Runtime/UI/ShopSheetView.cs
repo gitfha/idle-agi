@@ -38,6 +38,8 @@ namespace IdleAGI.Runtime.UI
             {
                 var row = new GeneratorRowView(generator);
                 row.BuyClicked += g => BuyRequested?.Invoke(g);
+                row.LongPressed += r => RowLongPressed?.Invoke(r);
+                row.LongPressReleased += () => RowLongPressReleased?.Invoke();
                 _rows.Add(row);
                 _list.Add(row.Root);
             }
@@ -50,6 +52,21 @@ namespace IdleAGI.Runtime.UI
         public event Action<GeneratorDefinition> BuyRequested;
 
         public event Action<BuyMode> BuyModeChanged;
+
+        public event Action<GeneratorRowView> RowLongPressed;
+
+        public event Action RowLongPressReleased;
+
+        public void Flash(GeneratorDefinition generator)
+        {
+            foreach (GeneratorRowView row in _rows)
+            {
+                if (row.Generator == generator)
+                {
+                    row.Flash();
+                }
+            }
+        }
 
         public void ShowTab(ShopTab tab)
         {

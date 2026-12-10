@@ -8,12 +8,18 @@ namespace IdleAGI.Runtime.UI
     {
         private readonly VisualElement _overlay;
         private readonly Toggle _scientific;
+        private readonly Toggle _sound;
+        private readonly Toggle _haptics;
 
         public MenuPopupView(VisualElement root)
         {
             _overlay = root.Q<VisualElement>("menu-popup");
             _scientific = root.Q<Toggle>("scientific-toggle");
             _scientific.RegisterValueChangedCallback(evt => ScientificChanged?.Invoke(evt.newValue));
+            _sound = root.Q<Toggle>("sound-toggle");
+            _sound.RegisterValueChangedCallback(evt => SoundChanged?.Invoke(evt.newValue));
+            _haptics = root.Q<Toggle>("haptics-toggle");
+            _haptics.RegisterValueChangedCallback(evt => HapticsChanged?.Invoke(evt.newValue));
             root.Q<Button>("menu-close").clicked += Hide;
 
             root.Q<Button>("dev-compute").clicked += () => DevGrantCompute?.Invoke();
@@ -28,15 +34,21 @@ namespace IdleAGI.Runtime.UI
 
         public event Action<bool> ScientificChanged;
 
+        public event Action<bool> SoundChanged;
+
+        public event Action<bool> HapticsChanged;
+
         public event Action DevGrantCompute;
 
         public event Action DevSimulateAway;
 
         public event Action DevReset;
 
-        public void Show(bool scientific)
+        public void Show(UiPreferences preferences)
         {
-            _scientific.SetValueWithoutNotify(scientific);
+            _scientific.SetValueWithoutNotify(preferences.Scientific);
+            _sound.SetValueWithoutNotify(preferences.Sound);
+            _haptics.SetValueWithoutNotify(preferences.Haptics);
             _overlay.RemoveFromClassList("hidden");
         }
 

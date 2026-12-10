@@ -4,9 +4,12 @@
     assemblies from NuGet, to catch compile errors without a Unity install.
     Approximate: the NuGet package is the Unity 2021.3 API, older than our Unity 6. Code using
     newer APIs may fail here but work in Unity (then note it); the real check is Unity itself.
-    Build twice to cover both paths:
+    It is also the desktop build of the API with some non-public members visible: mobile-only APIs
+    need stand-ins in Stubs/, and access-modifier mistakes on overrides may slip through.
+    Build three times to cover editor, player and Android-player code paths:
       dotnet build Tools/RuntimeCompileCheck
       dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false
+      dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false -p:UnityAndroid=true
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
@@ -15,9 +18,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <UnityEditorDefine Condition="'$(UnityEditorDefine)' == ''">true</UnityEditorDefine>
     <DefineConstants Condition="'$(UnityEditorDefine)' == 'true'">$(DefineConstants);UNITY_EDITOR</DefineConstants>
+    <DefineConstants Condition="'$(UnityAndroid)' == 'true'">$(DefineConstants);UNITY_ANDROID</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/IdleAGI/Scripts/**/*.cs" />
+    <Compile Include="Stubs/AndroidOnlyApi.cs" Condition="'$(UnityAndroid)' == 'true'" />
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
   </ItemGroup>
 </Project>

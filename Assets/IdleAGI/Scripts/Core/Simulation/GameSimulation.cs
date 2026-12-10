@@ -13,6 +13,7 @@ namespace IdleAGI.Core.Simulation
     public sealed class GameSimulation
     {
         private readonly TapLimiter _tapLimiter;
+        private int _highestEra;
 
         public GameSimulation(ContentCatalog content, BalanceConfig balance, GameState state = null)
         {
@@ -20,7 +21,14 @@ namespace IdleAGI.Core.Simulation
             Balance = balance ?? throw new ArgumentNullException(nameof(balance));
             State = state ?? new GameState();
             _tapLimiter = new TapLimiter(balance.MaxTapsPerSecond);
+            _highestEra = CurrentEra;
         }
+
+        /// <summary>Raised after any successful purchase, whoever made it (player now, the model later).</summary>
+        public event Action<GeneratorDefinition, int> Purchased;
+
+        /// <summary>Raised once per era entered during this session, in order, even if several are crossed at once.</summary>
+        public event Action<int> EraReached;
 
         public ContentCatalog Content { get; }
 
@@ -157,6 +165,7 @@ namespace IdleAGI.Core.Simulation
 
             Spend(generator.CostCurrency, GetCost(generator, amount));
             State.SetOwned(generator.Id, GetOwned(generator) + amount);
+            Purchased?.Invoke(generator, amount);
             return true;
         }
 
@@ -204,12 +213,23 @@ namespace IdleAGI.Core.Simulation
                 case Currency.Compute:
                     State.Compute += amount;
                     State.LifetimeCompute += amount;
+                    CheckEraProgress();
                     break;
                 case Currency.Research:
                     State.Research += amount;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(currency), currency, null);
+            }
+        }
+
+        private void CheckEraProgress()
+        {
+            int era = CurrentEra;
+            while (_highestEra < era)
+            {
+                _highestEra++;
+                EraReached?.Invoke(_highestEra);
             }
         }
 

@@ -11,11 +11,25 @@ namespace IdleAGI.Runtime.UI
     {
         private const string ScientificKey = "ui.scientific";
         private const string BuyModeKey = "ui.buy_mode";
+        private const string SoundKey = "ui.sound";
+        private const string HapticsKey = "ui.haptics";
 
         public bool Scientific
         {
             get => PlayerPrefs.GetInt(ScientificKey, 0) == 1;
             set => PlayerPrefs.SetInt(ScientificKey, value ? 1 : 0);
+        }
+
+        public bool Sound
+        {
+            get => PlayerPrefs.GetInt(SoundKey, 1) == 1;
+            set => PlayerPrefs.SetInt(SoundKey, value ? 1 : 0);
+        }
+
+        public bool Haptics
+        {
+            get => PlayerPrefs.GetInt(HapticsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(HapticsKey, value ? 1 : 0);
         }
 
         public BuyMode BuyMode

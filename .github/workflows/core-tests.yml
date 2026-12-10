@@ -19,7 +19,8 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Run IdleAGI.Core tests
         run: dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj --logger "console;verbosity=normal"
-      - name: Compile all scripts against UnityEngine (editor + player defines)
+      - name: Compile all scripts against UnityEngine (editor, player, Android player)
         run: |
           dotnet build Tools/RuntimeCompileCheck
           dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false
+          dotnet build Tools/RuntimeCompileCheck -p:UnityEditorDefine=false -p:UnityAndroid=true
