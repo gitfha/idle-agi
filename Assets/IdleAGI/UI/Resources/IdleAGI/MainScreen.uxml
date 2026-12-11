@@ -7,6 +7,9 @@
             <!-- Header: era and menu. Kept slim so the Lab tab is all model. -->
             <ui:VisualElement name="header" class="header">
                 <ui:Label name="era-name" text="Era 0: Perceptron Garage" class="header__era" />
+                <ui:Button name="inbox-button" text="INBOX" class="inbox-button hidden">
+                    <ui:VisualElement name="badge-inbox" class="badge hidden" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:Button name="menu-button" text="MENU" class="menu-button" />
             </ui:VisualElement>
 
@@ -164,6 +167,28 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
+            <!-- Story beat: a message with a choice. "Later" leaves it in the inbox. -->
+            <ui:VisualElement name="story-popup" class="overlay hidden">
+                <ui:VisualElement class="popup">
+                    <ui:Label name="story-speaker" text="" class="story__speaker" />
+                    <ui:Label name="story-text" text="" class="story__text" />
+                    <ui:VisualElement name="story-choices" />
+                    <ui:Button name="story-later" text="Later" class="popup__button popup__button--small" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Rival event announcement. -->
+            <ui:VisualElement name="rival-popup" class="overlay hidden">
+                <ui:VisualElement class="popup popup--rival">
+                    <ui:Label text="RIVAL NEWS" class="story__speaker story__speaker--rival" />
+                    <ui:Label name="rival-title" text="" class="popup__title" />
+                    <ui:Label name="rival-body" text="" class="story__text" />
+                    <ui:Button name="rival-training" text="Go to Training" class="popup__button" />
+                    <ui:Button name="rival-counter" text="Counter-launch" class="popup__button" />
+                    <ui:Button name="rival-ok" text="OK" class="popup__button popup__button--small" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
             <ui:VisualElement name="menu-popup" class="overlay hidden">
                 <ui:VisualElement class="popup">
                     <ui:Label text="Menu" class="popup__title" />
@@ -175,6 +200,8 @@
                         <ui:Button name="dev-compute" text="Compute and Funding x10" class="popup__button popup__button--small" />
                         <ui:Button name="dev-paper" text="Spawn paper" class="popup__button popup__button--small" />
                         <ui:Button name="dev-offline" text="Simulate 1 h away" class="popup__button popup__button--small" />
+                        <ui:Button name="dev-rival" text="Start rival event" class="popup__button popup__button--small" />
+                        <ui:Button name="dev-rival-mode" text="Rival mode: catch-up" class="popup__button popup__button--small" />
                         <ui:Button name="dev-reset" text="Reset save" class="popup__button popup__button--small popup__button--danger" />
                     </ui:VisualElement>
                     <ui:Button name="menu-close" text="Close" class="popup__button" />

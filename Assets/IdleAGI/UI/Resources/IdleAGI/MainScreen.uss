@@ -70,6 +70,9 @@
 
 .header__era { flex-grow: 1; font-size: 10px; color: var(--c-muted); }
 .menu-button { font-size: 9px; padding: 2px 6px; }
+/* Fixed width: a button with a child (the badge) no longer sizes itself to its text. */
+.inbox-button { width: 54px; font-size: 9px; padding: 2px 0; margin-right: 4px; -unity-text-align: middle-center; }
+.inbox-button--new { border-color: var(--c-ok); color: var(--c-ok); }
 
 /* Pages: one per tab, filling the space between header and tab bar */
 .pages { flex-grow: 1; }
@@ -309,6 +312,16 @@
 }
 
 .buff-chip--debuff { border-color: var(--c-danger); color: var(--c-danger); }
+
+/* Story beats and rival news */
+.story__speaker { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; margin-bottom: 4px; }
+.story__speaker--rival { color: var(--c-danger); }
+.story__text { white-space: normal; margin-bottom: 8px; font-size: 11px; }
+.story-choice { margin: 3px 0; padding: 5px 6px; align-items: flex-start; }
+.story-choice__label { font-size: 11px; -unity-font-style: bold; white-space: normal; }
+.story-choice__effects { font-size: 9px; color: var(--c-muted); white-space: normal; margin-top: 1px; }
+.popup--rival { border-color: var(--c-danger); }
+.domain__rival { margin-top: 2px; font-size: 9px; color: var(--c-danger); }
 
 /* "Something to buy" dot on tabs and sections */
 .badge {

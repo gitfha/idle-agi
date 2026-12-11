@@ -5,19 +5,43 @@ using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
 {
-    /// <summary>Small chips above the tab bar for each running buff, e.g. "Compute ×3 · 24s".</summary>
+    /// <summary>Small chips above the tab bar for a running rival event and each running buff, e.g. "Compute ×3 · 24s".</summary>
     public sealed class BuffChipsView
     {
         private readonly VisualElement _container;
         private readonly List<Label> _chips = new List<Label>();
+        private readonly Label _rival;
 
         public BuffChipsView(VisualElement root)
         {
             _container = root.Q<VisualElement>("buff-chips");
+            _rival = new Label();
+            _rival.AddToClassList("buff-chip");
+            _rival.AddToClassList("buff-chip--debuff");
+            _rival.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                RivalTapped?.Invoke();
+                evt.StopPropagation();
+            });
+            _container.Add(_rival);
         }
+
+        /// <summary>The rival chip was tapped (reopens the rival details).</summary>
+        public event System.Action RivalTapped;
 
         public void Render(GameSimulation sim)
         {
+            bool rival = sim.CurrentRival != null;
+            _rival.style.display = rival ? DisplayStyle.Flex : DisplayStyle.None;
+            if (rival)
+            {
+                string rivalText = StoryText.RivalChip(sim, sim.CurrentRival);
+                if (_rival.text != rivalText)
+                {
+                    _rival.text = rivalText;
+                }
+            }
+
             IReadOnlyList<ActiveBuff> active = sim.Buffs.Active;
             while (_chips.Count < active.Count)
             {

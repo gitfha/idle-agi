@@ -13,7 +13,7 @@ namespace IdleAGI.Core.Content
     {
         public static ContentCatalog Create()
         {
-            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures(), CreateDomains(), CreatePaperOutcomes());
+            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures(), CreateDomains(), CreatePaperOutcomes(), CreateStory(), RivalNames);
         }
 
         private static GeneratorDefinition[] CreateGenerators()
@@ -48,6 +48,74 @@ namespace IdleAGI.Core.Content
         }
 
         /// <summary>The paper-drop table (GDD: arXiv drops). Mostly good, sometimes great, rarely bad.</summary>
+        /// <summary>Generic rivals for rival events: no real company names.</summary>
+        private static readonly string[] RivalNames =
+        {
+            "A rival lab",
+            "A big tech giant",
+            "A well-funded startup",
+            "An open-weights collective",
+        };
+
+        // Story beats for Eras 0-2 (Design v2, section 8). Effects are modest; Risk choices come with Safety.
+        private static StoryEventDefinition[] CreateStory()
+        {
+            return new[]
+            {
+                new StoryEventDefinition("story.noodles", "Co-founder",
+                    "We're down to our last pack of instant noodles. An angel investor is in town on Friday. Pitch?",
+                    StoryTriggerKind.Intelligence, 3, null,
+                    new StoryChoice("Pitch the investor", "They wrote the cheque on a napkin.", StoryEffect.Funding(240)),
+                    new StoryChoice("Keep building", "Two all-nighters later, the model is faster.",
+                        StoryEffect.Timed(new BuffDefinition("buff.story.focus", "All-nighter", BuffTarget.ComputeOutput, 2, 60)))),
+                new StoryEventDefinition("story.blog", "Press",
+                    "A tech blog calls our model \"surprisingly not terrible\". That's a compliment, right?",
+                    StoryTriggerKind.Era, 1, null,
+                    new StoryChoice("Share it everywhere", "Investors are calling back.",
+                        StoryEffect.Timed(new BuffDefinition("buff.story.hype", "Hype", BuffTarget.Funding, 2, 60))),
+                    new StoryChoice("Back to work", "Heads down. The training run speeds up.", StoryEffect.Compute(120))),
+                new StoryEventDefinition("story.first_benchmark", "The board",
+                    "Our model saturated its first benchmark! Press release, or a proper paper?",
+                    StoryTriggerKind.BenchmarksSaturated, 1, null,
+                    new StoryChoice("Press release", "Customers are signing up.", StoryEffect.Funding(300)),
+                    new StoryChoice("Publish the paper", "Researchers want to work with us.", StoryEffect.Research(300))),
+                new StoryEventDefinition("story.citations", "Research intern",
+                    "I caught the model inventing citations. Should we spend the week fixing it before launch?",
+                    StoryTriggerKind.Intelligence, 18, null,
+                    new StoryChoice("Fix it first", "Slower launch, but the team learned a lot.",
+                        StoryEffect.Funding(-60),
+                        StoryEffect.Timed(new BuffDefinition("buff.story.careful", "Careful work", BuffTarget.Research, 1.5, 300))),
+                    new StoryChoice("Ship anyway", "Launch day went fine. Probably.", StoryEffect.Funding(180))),
+                new StoryEventDefinition("story.crunch", "The board",
+                    "The big demo is next week. Do we crunch?",
+                    StoryTriggerKind.Intelligence, 22, null,
+                    new StoryChoice("Crunch week", "Everyone is tapping keyboards at 3 a.m. Overtime isn't cheap.",
+                        StoryEffect.Timed(new BuffDefinition("buff.story.crunch", "Crunch", BuffTarget.Taps, 3, 60)),
+                        StoryEffect.Funding(-120)),
+                    new StoryChoice("No crunch", "A rested team does better research.",
+                        StoryEffect.Timed(new BuffDefinition("buff.story.rested", "Rested team", BuffTarget.Research, 1.5, 300)))),
+                new StoryEventDefinition("story.attention", "Research lead",
+                    "A new architecture paper is everywhere. Attention might be all we need. Bet the lab on it?",
+                    StoryTriggerKind.Era, 2, null,
+                    new StoryChoice("All in", "The new models train much faster.",
+                        StoryEffect.Timed(new BuffDefinition("buff.story.all_in", "All in", BuffTarget.ComputeOutput, 3, 60))),
+                    new StoryChoice("Wait and see", "We studied it carefully first.", StoryEffect.Research(300))),
+                new StoryEventDefinition("story.homework", "School board",
+                    "Teachers say students use your model to write their homework. What will you do?",
+                    StoryTriggerKind.DomainLevel, 1, "dom.writing",
+                    new StoryChoice("Add a homework mode", "It explains instead of answering. Schools love it.",
+                        StoryEffect.Research(-180),
+                        StoryEffect.Timed(new BuffDefinition("buff.story.schools", "Schools on board", BuffTarget.Funding, 1.5, 300))),
+                    new StoryChoice("Not our problem", "Sign-ups spike during exam season.", StoryEffect.Funding(240))),
+                new StoryEventDefinition("story.dogfood", "Engineering lead",
+                    "The model now fixes bugs in our own code. Use it inside the lab, or sell it?",
+                    StoryTriggerKind.DomainLevel, 1, "dom.coding",
+                    new StoryChoice("Use it in the lab", "Our researchers ship twice as fast.",
+                        StoryEffect.Timed(new BuffDefinition("buff.story.dogfood", "Model in the loop", BuffTarget.Research, 2, 300))),
+                    new StoryChoice("Sell it", "Developers pay well for it.", StoryEffect.Funding(300))),
+            };
+        }
+
         private static PaperOutcomeDefinition[] CreatePaperOutcomes()
         {
             return new[]

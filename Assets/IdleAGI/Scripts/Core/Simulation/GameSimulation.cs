@@ -11,7 +11,7 @@ namespace IdleAGI.Core.Simulation
     /// which makes every rule deterministic and testable, and lets a headless balance
     /// simulator run months of play in seconds.
     /// </summary>
-    public sealed class GameSimulation
+    public sealed partial class GameSimulation
     {
         private readonly TapLimiter _tapLimiter;
         private int _highestEra;
@@ -47,6 +47,8 @@ namespace IdleAGI.Core.Simulation
                     _unlockedFeatures.Add(feature.Feature);
                 }
             }
+
+            InitStory();
         }
 
         /// <summary>Raised after any successful purchase, whoever made it (player now, the model later).</summary>
@@ -91,8 +93,10 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Researchers' output times the Research boost from domains (coding assistant, ...).</summary>
         public double ResearchPerSecond => ProductionPerSecond(Currency.Research) * ResearchMultiplier * Buffs.Multiplier(BuffTarget.Research);
 
-        /// <summary>Investor income plus product revenue, including timed buffs (e.g. AI Winter).</summary>
-        public double FundingPerSecond => (InvestorFundingPerSecond + ProductFundingPerSecond) * Buffs.Multiplier(BuffTarget.Funding);
+        /// <summary>Investor income plus product revenue, including timed buffs (e.g. AI Winter) and a running rival event.</summary>
+        public double FundingPerSecond => FundingWithoutRival * RivalFundingMultiplier;
+
+        private double FundingWithoutRival => (InvestorFundingPerSecond + ProductFundingPerSecond) * Buffs.Multiplier(BuffTarget.Funding);
 
         /// <summary>Investor income: base * growth^Intelligence (Design v2, section 3).</summary>
         public double InvestorFundingPerSecond => Balance.InvestorBasePerSecond * Math.Pow(Balance.InvestorGrowthPerIntelligence, Intelligence);
@@ -182,6 +186,7 @@ namespace IdleAGI.Core.Simulation
             _tapLimiter.Advance(deltaSeconds);
             Buffs.Advance(deltaSeconds);
             AdvancePapers(deltaSeconds);
+            AdvanceRival(deltaSeconds, true);
         }
 
         /// <summary>Makes a paper appear now, whatever the timer or unlocks say (debug tools, tutorials).</summary>
@@ -291,7 +296,7 @@ namespace IdleAGI.Core.Simulation
             double gained = Balance.MinigameGapShare * score * freshness * Math.Max(0d, limit - practice);
             State.SetPractice(domain.Id, practice + gained);
             State.SetFreshness(domain.Id, freshness * Balance.MinigameFreshnessDecay);
-            CheckBenchmarks();
+            CheckSkills();
             return new MinigameReward(score, freshness, gained, practice + gained, limit);
         }
 
@@ -372,9 +377,11 @@ namespace IdleAGI.Core.Simulation
             double effective = OfflineProgress.EffectiveSeconds(awaySeconds, Balance);
             double compute = ComputePerSecond * effective * (1d - RlShare);
             double research = ResearchPerSecond * effective;
-            double funding = FundingPerSecond * effective;
+            // Rival events are news while you play: they neither count down nor lower income offline.
+            double funding = FundingWithoutRival * effective;
             EarnHardwareCompute(ComputePerSecond * effective);
             RecoverFreshness(Math.Max(0d, awaySeconds));
+            AdvanceRival(Math.Max(0d, awaySeconds), false);
             Earn(Currency.Research, research);
             Earn(Currency.Funding, funding);
             return new OfflineReport(Math.Max(0d, awaySeconds), effective, compute, research, funding);
@@ -729,6 +736,14 @@ namespace IdleAGI.Core.Simulation
             return total;
         }
 
+        // Everything that depends on domain skill: benchmarks, story beats, the rival's score.
+        private void CheckSkills()
+        {
+            CheckBenchmarks();
+            CheckStory();
+            CheckRivalBeaten();
+        }
+
         private void CheckBenchmarks()
         {
             for (int i = 0; i < _saturated.Length; i++)
@@ -847,7 +862,7 @@ namespace IdleAGI.Core.Simulation
                     State.LifetimeCompute += amount;
                     CheckEraProgress();
                     CheckFeatureUnlocks();
-                    CheckBenchmarks();
+                    CheckSkills();
                     break;
                 case Currency.Research:
                     State.Research += amount;

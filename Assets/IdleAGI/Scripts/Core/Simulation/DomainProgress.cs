@@ -59,6 +59,12 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Effect strength, e.g. 0.67 = +67% revenue or Research.</summary>
         public double EffectBonus => IsOpen ? Level * Domain.EffectPerLevel : 0d;
 
+        /// <summary>The ladder position a given skill would have (e.g. a rival's announced score).</summary>
+        public static DomainProgress FromCapability(DomainDefinition domain, double capability)
+        {
+            return new DomainProgress(domain, true, Math.Max(0d, capability));
+        }
+
         public static DomainProgress Create(DomainDefinition domain, double intelligence, double openThreshold, bool isOpen, double rlCapability = 0d)
         {
             double capability = isOpen ? Math.Max(0d, intelligence - openThreshold) * domain.Aptitude + Math.Max(0d, rlCapability) : 0d;

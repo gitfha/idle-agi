@@ -40,6 +40,10 @@ namespace IdleAGI.BalanceSim
                         balance.InvestorGrowthPerIntelligence = double.Parse(value, CultureInfo.InvariantCulture);
                         i++;
                         break;
+                    case "--rival":
+                        balance.RivalMode = value == "debuff" ? RivalMode.Debuff : RivalMode.CatchUp;
+                        i++;
+                        break;
                     case "--profile":
                         profileFilter = value;
                         i++;
@@ -50,7 +54,7 @@ namespace IdleAGI.BalanceSim
                         break;
                     default:
                         Console.Error.WriteLine("Unknown argument: " + args[i]);
-                        Console.Error.WriteLine("Usage: [--k 2.5] [--growth 1.15] [--tap 1] [--investor-base 1] [--investor-growth 1.4] [--profile active|engaged|casual] [--report path.md]");
+                        Console.Error.WriteLine("Usage: [--k 2.5] [--growth 1.15] [--tap 1] [--investor-base 1] [--investor-growth 1.4] [--rival catchup|debuff] [--profile active|engaged|casual] [--report path.md]");
                         return 1;
                 }
             }

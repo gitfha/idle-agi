@@ -24,6 +24,36 @@ namespace IdleAGI.BalanceSim
             // Fixed seed: paper drops are random, but every report run must give the same numbers.
             _sim = new GameSimulation(PrototypeContent.Create(), balance, null, new SystemRandomSource(12345));
             _sim.PaperCollected += result => PapersCaught++;
+            _sim.StoryAnswered += (story, choice) => StoryAnswered++;
+            // The bot reacts like a player would: all RL focus on the rival's domain, back to even afterwards.
+            _sim.RivalStarted += rival =>
+            {
+                RivalsStarted++;
+                foreach (DomainDefinition domain in _sim.Content.Domains)
+                {
+                    _sim.SetFocusWeight(domain, domain.Id == rival.DomainId ? _sim.Balance.RlMaxFocus : 0);
+                }
+            };
+            _sim.RivalEnded += (rival, outcome) =>
+            {
+                foreach (DomainDefinition domain in _sim.Content.Domains)
+                {
+                    _sim.SetFocusWeight(domain, _sim.Balance.RlDefaultFocus);
+                }
+
+                switch (outcome)
+                {
+                    case RivalOutcome.Beaten:
+                        RivalsBeaten++;
+                        break;
+                    case RivalOutcome.CounterLaunched:
+                        RivalsCountered++;
+                        break;
+                    default:
+                        RivalsFaded++;
+                        break;
+                }
+            };
             _sim.EraReached += era => EraReached.Add(new Milestone(_sim.Content.Eras[era].DisplayName + " (era " + era + ")", _wallSeconds, _activeSeconds));
             _sim.Purchased += (generator, amount) =>
             {
@@ -112,15 +142,50 @@ namespace IdleAGI.BalanceSim
         /// <summary>Papers the bot tapped. It catches every paper that appears while it is playing.</summary>
         public int PapersCaught { get; private set; }
 
+        public int StoryAnswered { get; private set; }
+
+        public int RivalsStarted { get; private set; }
+
+        public int RivalsBeaten { get; private set; }
+
+        public int RivalsFaded { get; private set; }
+
+        public int RivalsCountered { get; private set; }
+
+        /// <summary>Play time the bot tries to beat a catch-up rival with skill before paying for a counter-launch.</summary>
+        public const double CounterLaunchAfterSeconds = 300;
+
+        /// <summary>Play seconds during which a rival event lowered Funding.</summary>
+        public double RivalSeconds { get; private set; }
+
         /// <summary>Minigame runs the bot played.</summary>
         public int MinigamesPlayed { get; private set; }
 
         private double _nextMinigameAt;
+        private double _rivalPlaySeconds;
 
         private void PlaySecond(bool tapping)
         {
             _sim.TryCollectPaper();
             PlayMinigameIfDue();
+            for (var story = _sim.NextPendingStory; story != null; story = _sim.NextPendingStory)
+            {
+                _sim.AnswerStory(story, 0);
+            }
+
+            if (_sim.CurrentRival != null)
+            {
+                RivalSeconds += 1d;
+                _rivalPlaySeconds += 1d;
+                if (_rivalPlaySeconds >= CounterLaunchAfterSeconds)
+                {
+                    _sim.TryCounterLaunch();
+                }
+            }
+            else
+            {
+                _rivalPlaySeconds = 0d;
+            }
 
             int taps = tapping ? _profile.TapsPerSecond : 0;
             Bot.BuyGreedy(_sim, taps * _sim.ComputePerTap);

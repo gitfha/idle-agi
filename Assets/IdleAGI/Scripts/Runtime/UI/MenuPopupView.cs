@@ -10,6 +10,7 @@ namespace IdleAGI.Runtime.UI
         private readonly Toggle _scientific;
         private readonly Toggle _sound;
         private readonly Toggle _haptics;
+        private readonly Button _rivalMode;
 
         public MenuPopupView(VisualElement root)
         {
@@ -25,6 +26,9 @@ namespace IdleAGI.Runtime.UI
             root.Q<Button>("dev-compute").clicked += () => DevGrantCompute?.Invoke();
             root.Q<Button>("dev-paper").clicked += () => DevSpawnPaper?.Invoke();
             root.Q<Button>("dev-offline").clicked += () => DevSimulateAway?.Invoke();
+            root.Q<Button>("dev-rival").clicked += () => DevStartRival?.Invoke();
+            _rivalMode = root.Q<Button>("dev-rival-mode");
+            _rivalMode.clicked += () => DevToggleRivalMode?.Invoke();
             Button reset = root.Q<Button>("dev-reset");
             reset.clicked += () => OnResetClicked(reset);
 
@@ -46,6 +50,16 @@ namespace IdleAGI.Runtime.UI
         public event Action DevSimulateAway;
 
         public event Action DevReset;
+
+        public event Action DevStartRival;
+
+        public event Action DevToggleRivalMode;
+
+        /// <summary>Shows which rival version runs (both are to be playtested).</summary>
+        public void SetRivalMode(bool catchUp)
+        {
+            _rivalMode.text = catchUp ? "Rival mode: catch-up" : "Rival mode: debuff";
+        }
 
         public void Show(UiPreferences preferences)
         {

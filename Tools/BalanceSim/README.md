@@ -20,4 +20,6 @@ dotnet run -c Release --project Tools/BalanceSim -- --k 3 --tap 2 --profile casu
 
 Options: `--k` (Intelligence scale), `--growth` (cost growth per unit), `--tap` (compute per tap),
 `--investor-base` and `--investor-growth` (investor income: base × growth^Intelligence $/s),
-`--profile active|engaged|casual`, `--report <path>`.
+`--rival catchup|debuff` (which rival-event version runs), `--profile active|engaged|casual`, `--report <path>`.
+The bot answers every message with its first choice; during a rival event it puts all RL focus on the rival's domain
+and, in the catch-up version, pays for a counter-launch after 5 minutes of play.

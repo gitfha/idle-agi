@@ -25,13 +25,17 @@ namespace IdleAGI.Core.Content
         /// </param>
         /// <param name="domains">Benchmark domains; none if null.</param>
         /// <param name="paperOutcomes">The paper-drop table; none if null.</param>
+        /// <param name="story">Story beats, in the order they are checked; none if null.</param>
+        /// <param name="rivalNames">Names rivals are announced with; a generic one if null or empty.</param>
         public ContentCatalog(
             IEnumerable<GeneratorDefinition> generators,
             IEnumerable<EraDefinition> eras,
             IEnumerable<UpgradeDefinition> upgrades,
             IEnumerable<FeatureDefinition> features,
             IEnumerable<DomainDefinition> domains = null,
-            IEnumerable<PaperOutcomeDefinition> paperOutcomes = null)
+            IEnumerable<PaperOutcomeDefinition> paperOutcomes = null,
+            IEnumerable<StoryEventDefinition> story = null,
+            IEnumerable<string> rivalNames = null)
         {
             Generators = generators.ToList().AsReadOnly();
             Eras = eras.OrderBy(e => e.Index).ToList().AsReadOnly();
@@ -114,6 +118,83 @@ namespace IdleAGI.Core.Content
                 if (outcome.Kind == PaperOutcomeKind.Buff && (outcome.Buff.Multiplier <= 0d || outcome.Buff.DurationSeconds <= 0d))
                 {
                     throw new ArgumentException("Paper outcome " + outcome.Id + " has a bad buff.");
+                }
+            }
+
+            ValidateStory(story);
+            RivalNames = (rivalNames ?? Array.Empty<string>()).Where(n => !string.IsNullOrEmpty(n)).ToList().AsReadOnly();
+            if (RivalNames.Count == 0)
+            {
+                RivalNames = new[] { "A rival lab" };
+            }
+        }
+
+        /// <summary>Generic names rival events use ("A big tech giant"): never real companies.</summary>
+        public IReadOnlyList<string> RivalNames { get; }
+
+        /// <summary>Story beats, in the order they are checked.</summary>
+        public IReadOnlyList<StoryEventDefinition> Story { get; private set; }
+
+        public bool TryGetStory(string id, out StoryEventDefinition story)
+        {
+            foreach (StoryEventDefinition candidate in Story)
+            {
+                if (candidate.Id == id)
+                {
+                    story = candidate;
+                    return true;
+                }
+            }
+
+            story = null;
+            return false;
+        }
+
+        public bool TryGetDomain(string id, out DomainDefinition domain)
+        {
+            foreach (DomainDefinition candidate in Domains)
+            {
+                if (candidate.Id == id)
+                {
+                    domain = candidate;
+                    return true;
+                }
+            }
+
+            domain = null;
+            return false;
+        }
+
+        private void ValidateStory(IEnumerable<StoryEventDefinition> story)
+        {
+            Story = (story ?? Array.Empty<StoryEventDefinition>()).ToList().AsReadOnly();
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (StoryEventDefinition beat in Story)
+            {
+                if (!ids.Add(beat.Id))
+                {
+                    throw new ArgumentException("Duplicate story id: " + beat.Id);
+                }
+
+                if (beat.Trigger == StoryTriggerKind.Era && (beat.Amount < 0 || beat.Amount >= Eras.Count))
+                {
+                    throw new ArgumentException("Story " + beat.Id + " triggers at unknown era " + beat.Amount);
+                }
+
+                if (beat.Trigger == StoryTriggerKind.DomainLevel && !TryGetDomain(beat.DomainId, out _))
+                {
+                    throw new ArgumentException("Story " + beat.Id + " references unknown domain " + beat.DomainId);
+                }
+
+                foreach (StoryChoice choice in beat.Choices)
+                {
+                    foreach (StoryEffect effect in choice.Effects)
+                    {
+                        if (effect.Kind == StoryEffectKind.Buff && (effect.Buff.Multiplier <= 0d || effect.Buff.DurationSeconds <= 0d))
+                        {
+                            throw new ArgumentException("Story " + beat.Id + " has a bad buff.");
+                        }
+                    }
                 }
             }
         }

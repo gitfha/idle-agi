@@ -1,3 +1,4 @@
+using IdleAGI.Core.Content;
 using IdleAGI.Core.Simulation;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace IdleAGI.Runtime.UI
         private const string BuyModeKey = "ui.buy_mode";
         private const string SoundKey = "ui.sound";
         private const string HapticsKey = "ui.haptics";
+        private const string RivalModeKey = "dev.rival_mode";
 
         public bool Scientific
         {
@@ -30,6 +32,18 @@ namespace IdleAGI.Runtime.UI
         {
             get => PlayerPrefs.GetInt(HapticsKey, 1) == 1;
             set => PlayerPrefs.SetInt(HapticsKey, value ? 1 : 0);
+        }
+
+        /// <summary>Playtest switch between the two rival versions (Design v2, section 8).</summary>
+        public RivalMode RivalMode
+        {
+            get
+            {
+                int stored = PlayerPrefs.GetInt(RivalModeKey, (int)RivalMode.CatchUp);
+                return System.Enum.IsDefined(typeof(RivalMode), stored) ? (RivalMode)stored : RivalMode.CatchUp;
+            }
+
+            set => PlayerPrefs.SetInt(RivalModeKey, (int)value);
         }
 
         public BuyMode BuyMode

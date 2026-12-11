@@ -15,6 +15,8 @@ namespace IdleAGI.Core.State
         private readonly Dictionary<string, int> _rlFocus = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, double> _freshness = new Dictionary<string, double>(StringComparer.Ordinal);
         private readonly Dictionary<string, double> _practice = new Dictionary<string, double>(StringComparer.Ordinal);
+        private readonly HashSet<string> _seenStory = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<string> _pendingStory = new List<string>();
 
         public double Compute { get; set; }
 
@@ -44,6 +46,43 @@ namespace IdleAGI.Core.State
 
         /// <summary>Minigame freshness per domain id (1 = full reward); missing means fresh.</summary>
         public IReadOnlyDictionary<string, double> Freshness => _freshness;
+
+        /// <summary>Story beats that have arrived (answered or not), by id.</summary>
+        public IReadOnlyCollection<string> SeenStory => _seenStory;
+
+        /// <summary>Story beats waiting in the inbox, oldest first.</summary>
+        public IReadOnlyList<string> PendingStory => _pendingStory;
+
+        /// <summary>
+        /// False for saves from before story beats existed: the simulation then marks beats whose
+        /// conditions are already met as seen, so an old save is not flooded with messages.
+        /// </summary>
+        public bool StoryStarted { get; set; } = true;
+
+        /// <summary>The running rival event, or null.</summary>
+        public RivalChallenge Rival { get; set; }
+
+        /// <summary>Play time until the next rival event; below 0 means "not scheduled yet".</summary>
+        public double NextRivalInSeconds { get; set; } = -1d;
+
+        public bool HasSeenStory(string id)
+        {
+            return _seenStory.Contains(id);
+        }
+
+        /// <summary>Marks a beat as arrived; adds it to the inbox unless <paramref name="pending"/> is false.</summary>
+        public void AddStory(string id, bool pending)
+        {
+            if (_seenStory.Add(id) && pending)
+            {
+                _pendingStory.Add(id);
+            }
+        }
+
+        public bool RemovePendingStory(string id)
+        {
+            return _pendingStory.Remove(id);
+        }
 
         /// <summary>Capability gained from minigames ("practice"), per domain id.</summary>
         public IReadOnlyDictionary<string, double> Practice => _practice;

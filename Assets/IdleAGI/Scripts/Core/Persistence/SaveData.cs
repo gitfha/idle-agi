@@ -10,7 +10,7 @@ namespace IdleAGI.Core.Persistence
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int Version = CurrentVersion;
         public long SavedAtUtcTicks;
@@ -30,6 +30,17 @@ namespace IdleAGI.Core.Persistence
         /// <summary>Added in version 4: RL progress, focus and minigame freshness per domain.</summary>
         public RlEntry[] Rl = Array.Empty<RlEntry>();
 
+        /// <summary>Added in version 5: story beats that have arrived, and those still waiting in the inbox.</summary>
+        public string[] SeenStory = Array.Empty<string>();
+
+        public string[] PendingStory = Array.Empty<string>();
+
+        /// <summary>Added in version 5: the running rival event (zero or one entry).</summary>
+        public RivalEntry[] Rival = Array.Empty<RivalEntry>();
+
+        /// <summary>Added in version 5: play time until the next rival event; -1 = not scheduled.</summary>
+        public double NextRivalInSeconds = -1;
+
         /// <summary>Ids of purchased upgrades. Added in version 2; null or missing in version 1 saves.</summary>
         public string[] Upgrades = Array.Empty<string>();
     }
@@ -47,6 +58,17 @@ namespace IdleAGI.Core.Persistence
         public int Focus = -1;
 
         public double Freshness = 1;
+    }
+
+    [Serializable]
+    public sealed class RivalEntry
+    {
+        public string RivalName;
+        public string DomainId;
+        public double TargetCapability;
+        public double RemainingSeconds;
+        public double FundingMultiplier = 1;
+        public bool CatchUp;
     }
 
     [Serializable]

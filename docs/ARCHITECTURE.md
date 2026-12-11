@@ -12,7 +12,8 @@ Assets/IdleAGI/
 │   │   ├── Numbers/      Number formatting
 │   │   ├── Persistence/  SaveData DTO, mapper (validation + migrations), ISaveStore
 │   │   ├── Presentation/ Testable display rules (rows, sections, teasers, domains, training texts)
-│   │   ├── Simulation/   GameSimulation (the rules, incl. RL and minigame rewards), Modifiers (all multipliers combined),
+│   │   ├── Simulation/   GameSimulation (the rules, incl. RL and minigame rewards; story beats and rivals in
+│   │   │                 GameSimulation.Story.cs), Modifiers (all multipliers combined),
 │   │   │                 buffs and papers, offline progress, tap limiter
 │   │   └── State/        GameState: mutable run data, no logic
 │   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves

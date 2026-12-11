@@ -39,6 +39,24 @@ namespace IdleAGI.Core.Persistence
             var upgrades = new List<string>(state.PurchasedUpgrades);
             upgrades.Sort(string.CompareOrdinal);
 
+            var seenStory = new List<string>(state.SeenStory);
+            seenStory.Sort(string.CompareOrdinal);
+            RivalChallenge rival = state.Rival;
+            RivalEntry[] rivals = rival == null
+                ? Array.Empty<RivalEntry>()
+                : new[]
+                {
+                    new RivalEntry
+                    {
+                        RivalName = rival.RivalName,
+                        DomainId = rival.DomainId,
+                        TargetCapability = rival.TargetCapability,
+                        RemainingSeconds = rival.RemainingSeconds,
+                        FundingMultiplier = rival.FundingMultiplier,
+                        CatchUp = rival.CatchUp,
+                    },
+                };
+
             return new SaveData
             {
                 Version = SaveData.CurrentVersion,
@@ -53,6 +71,10 @@ namespace IdleAGI.Core.Persistence
                 Upgrades = upgrades.ToArray(),
                 RlCompute = state.RlCompute,
                 Rl = rl.ToArray(),
+                SeenStory = seenStory.ToArray(),
+                PendingStory = new List<string>(state.PendingStory).ToArray(),
+                Rival = rivals,
+                NextRivalInSeconds = state.NextRivalInSeconds,
             };
         }
 
@@ -75,6 +97,7 @@ namespace IdleAGI.Core.Persistence
             // Version 1 had no upgrades: its Upgrades field is null or empty, which reads as "none bought".
             // Versions 1-2 had no Funding: it reads as 0, and investor income starts on the next tick.
             // Versions 1-3 had no RL: RlCompute reads as 0 and Rl as null, i.e. no RL progress yet.
+            // Versions 1-4 had no story: StoryStarted is false, so beats already due are marked seen quietly.
 
             var state = new GameState
             {
@@ -85,6 +108,13 @@ namespace IdleAGI.Core.Persistence
                 TotalTaps = Math.Max(0, data.TotalTaps),
                 PlaySeconds = Sanitize(data.PlaySeconds),
             };
+
+            state.StoryStarted = data.Version >= 5;
+            ReadStory(data, content, state);
+            state.Rival = ReadRival(data, content);
+            state.NextRivalInSeconds = double.IsNaN(data.NextRivalInSeconds) || double.IsInfinity(data.NextRivalInSeconds)
+                ? -1d
+                : data.NextRivalInSeconds;
 
             state.RlCompute = Sanitize(data.RlCompute);
             if (data.Rl != null)
@@ -158,6 +188,56 @@ namespace IdleAGI.Core.Persistence
             }
 
             return false;
+        }
+
+        private static void ReadStory(SaveData data, ContentCatalog content, GameState state)
+        {
+            // Pending first: AddStory only queues a beat the first time it is seen.
+            if (data.PendingStory != null)
+            {
+                foreach (string id in data.PendingStory)
+                {
+                    if (id != null && content.TryGetStory(id, out _))
+                    {
+                        state.AddStory(id, true);
+                    }
+                }
+            }
+
+            if (data.SeenStory != null)
+            {
+                foreach (string id in data.SeenStory)
+                {
+                    if (id != null)
+                    {
+                        state.AddStory(id, false);
+                    }
+                }
+            }
+        }
+
+        private static RivalChallenge ReadRival(SaveData data, ContentCatalog content)
+        {
+            if (data.Rival == null || data.Rival.Length == 0)
+            {
+                return null;
+            }
+
+            RivalEntry entry = data.Rival[0];
+            if (entry == null || entry.DomainId == null || !IsDomain(content, entry.DomainId) || !(entry.RemainingSeconds > 0d))
+            {
+                return null;
+            }
+
+            return new RivalChallenge
+            {
+                RivalName = entry.RivalName ?? string.Empty,
+                DomainId = entry.DomainId,
+                TargetCapability = Sanitize(entry.TargetCapability),
+                RemainingSeconds = Sanitize(entry.RemainingSeconds),
+                FundingMultiplier = Math.Max(0d, Math.Min(1d, double.IsNaN(entry.FundingMultiplier) ? 1d : entry.FundingMultiplier)),
+                CatchUp = entry.CatchUp,
+            };
         }
 
         private static double Sanitize(double value)

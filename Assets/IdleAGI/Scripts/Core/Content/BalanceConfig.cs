@@ -1,5 +1,15 @@
 namespace IdleAGI.Core.Content
 {
+    /// <summary>The two rival-event versions to compare in playtests.</summary>
+    public enum RivalMode
+    {
+        /// <summary>A short Funding debuff; nothing to do about it.</summary>
+        Debuff = 0,
+
+        /// <summary>Funding drops until one of your benchmarks beats the rival's announced score.</summary>
+        CatchUp = 1,
+    }
+
     /// <summary>
     /// Global tuning knobs. Kept in one place so balancing never means hunting through gameplay code.
     /// Defaults follow the GDD where it gives numbers; everything marked "tune" is a placeholder.
@@ -76,6 +86,43 @@ namespace IdleAGI.Core.Content
 
         /// <summary>Seconds to answer one round before it counts as wrong.</summary>
         public double MinigameSecondsPerRound { get; set; } = 6;
+
+        /// <summary>Which rival version runs (Design v2, section 8: both are to be tested).</summary>
+        public RivalMode RivalMode { get; set; } = RivalMode.CatchUp;
+
+        /// <summary>Rival events start in this era.</summary>
+        public int RivalStartEra { get; set; } = 2;
+
+        /// <summary>Play time between rival events, at random between min and max (offline time does not count).</summary>
+        public double RivalMinIntervalSeconds { get; set; } = 1200;
+
+        public double RivalMaxIntervalSeconds { get; set; } = 2400;
+
+        /// <summary>Debuff version: Funding multiplier and duration (play time).</summary>
+        public double RivalDebuffMultiplier { get; set; } = 0.8;
+
+        public double RivalDebuffSeconds { get; set; } = 300;
+
+        /// <summary>Catch-up version: Funding multiplier until the rival's score is beaten, and the longest it lasts (play time).</summary>
+        public double RivalCatchUpMultiplier { get; set; } = 0.75;
+
+        public double RivalCatchUpMaxSeconds { get; set; } = 900;
+
+        /// <summary>
+        /// Catch-up version: how far ahead the rival is, in skill points: the larger of the base and a share
+        /// of your current skill in that domain.
+        /// </summary>
+        public double RivalLeadBase { get; set; } = 0.5;
+
+        public double RivalLeadShare { get; set; } = 0.05;
+
+        /// <summary>Catch-up version: a counter-launch ends the event at once for this many seconds of Funding income.</summary>
+        public double RivalCounterLaunchSeconds { get; set; } = 120;
+
+        /// <summary>Catch-up version: beating the rival gives Funding x this for <see cref="RivalWinSeconds"/>.</summary>
+        public double RivalWinMultiplier { get; set; } = 2;
+
+        public double RivalWinSeconds { get; set; } = 60;
 
         /// <summary>GDD: tap rate capped at 20/s.</summary>
         public int MaxTapsPerSecond { get; set; } = 20;

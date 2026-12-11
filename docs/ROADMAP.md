@@ -79,6 +79,16 @@ Writing with +95 skill; hence the **practice limit**. Now: active 2 h = 20 runs,
 engaged 30 days = 298 runs, Writing at its limit (+14.2), Chat product +175% Funding vs. +142% for casual players
 who never play. Minigames give a clear edge without making idle players hopeless; tune after playtests.
 
+### Balance findings (story and rival events, step 2.10)
+Story choices (the bot always takes the first) bring Era 2 forward to 18.6 min active (21 before); later eras unchanged.
+Rival events: active 2 h sees 4, engaged 43 in 30 days, casual 16. With timers on wall-clock time, rivals faded while
+session players were away, so both versions felt the same; timers now run on play time only, and rivals neither
+count down nor lower income offline. In the catch-up version, the skill path works while skill still grows
+(active player: 2 of 4 beaten), but in the long Era 2 plateau (days 1–24) skill hardly moves, so even a 0.5-point
+lead cannot be closed; the counter-launch (2 min of Funding income) is the way out there, and a Funding sink.
+Both versions cost session players about 5 min of −20–25% Funding per event. The plateau itself is the real problem
+(see 2.7): more Era 2 content will make the catch-up's skill path matter. Decide the version after playtests.
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -94,8 +104,8 @@ RL and one minigame, buffs and story events.
 | 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up). Six domains with 5-rung ladders; capability = (Intelligence above the opening era) × aptitude; toast per saturated benchmark | ✅ |
 | 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos. Papers every 90–240 s from Era 1, 8 s to tap; six outcomes (Scaling Insight, Viral Demo, Clever Trick, Training Frenzy, Lucky Seed, AI Winter); running buffs shown as chips; dev button "Spawn paper" | ✅ |
 | 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns. From Era 2, 20% of hardware output goes to RL (+2 skill per 10× RL compute, split by focus 0–5 per domain); "Rate the answers": 5 rounds of 6 s, 22 items; each run closes 15% × score × freshness of the gap to a practice limit (2 + half the Intelligence skill); freshness ×0.6 per run, full again after 5 min; save version 4 | ✅ |
-| 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up) | 🔜 |
-| 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | ⬜ |
+| 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up). 8 story beats (Eras 0–2) wait in an Inbox in the header; each choice gives Funding, Research, Compute, a buff or a cost. Rival events from Era 2 every 20–40 min of play; debuff (−20% Funding, 5 min) or catch-up (−25% until a domain beats the rival's announced score, max 15 min; beating it gives Funding ×2 for 60 s; or pay a counter-launch). Dev menu: switch the rival version, start a rival event. Save version 5 | ✅ |
+| 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | 🔜 |
 | 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
 | 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
 | 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
@@ -162,6 +172,9 @@ Global release on iOS and Android.
 | **Randomness goes through `IRandomSource`** | Tests and the balance report are repeatable (fixed seed); the game uses a normal random source |
 | **RL takes 20% of hardware output once Training opens**, automatically. All of it still counts toward Intelligence; only the bank gets 80%. RL skill = 2 points per 10× RL compute, split by focus weights (0–5, default 1) between open domains | No extra button to forget; log scaling matches the scaling-law theme, and focus makes the jagged frontier a choice |
 | **Minigame practice is stored apart from RL and capped** by a limit that rises with Intelligence (2 + half the domain's Intelligence skill). Each run closes a share of the gap; freshness (×0.6 per run, +1 per 5 min, per domain) is the reward-hacking rule | Without a cap, players with many short sessions ran away with a domain. With it, practice keeps a domain ahead of the curve and has to be kept up as Intelligence grows |
+| **Story beats wait in an Inbox** (header button, green dot) instead of interrupting; seen and pending ids are saved; beats already due in an older save are marked seen without a message | Semi-active players answer when they like; nothing pops up over a minigame or a purchase |
+| **Rival events run on play time only** and pause offline (a catch-up rival can still be beaten offline, RL keeps going). Both versions are in the build; the dev menu switches them | Wall-clock timers made rivals fade while players were away, so they were never felt. The version decision needs playtests, which a switch makes cheap |
+| **Catch-up rivals can be answered with a counter-launch** (Funding) | In stretches where skill barely moves, the skill path alone would mean a penalty the player can do nothing about |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD

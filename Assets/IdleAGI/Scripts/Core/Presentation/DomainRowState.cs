@@ -8,7 +8,7 @@ namespace IdleAGI.Core.Presentation
     /// <summary>What one domain row and radar axis on the Benchmarks tab show.</summary>
     public readonly struct DomainRowState
     {
-        private DomainRowState(bool isOpen, string title, string radarLabel, string benchmark, double score, string effect, double radarValue, int rungs)
+        private DomainRowState(bool isOpen, string title, string radarLabel, string benchmark, double score, string effect, double radarValue, int rungs, string rival)
         {
             IsOpen = isOpen;
             Title = title;
@@ -18,6 +18,7 @@ namespace IdleAGI.Core.Presentation
             Effect = effect;
             RadarValue = radarValue;
             Rungs = rungs;
+            Rival = rival;
         }
 
         public bool IsOpen { get; }
@@ -41,13 +42,16 @@ namespace IdleAGI.Core.Presentation
         /// <summary>Benchmarks in the ladder: segments of the row bar and rings of the radar.</summary>
         public int Rungs { get; }
 
+        /// <summary>"Rival: 61% on Essay Writing" while a catch-up rival targets this domain; otherwise empty.</summary>
+        public string Rival { get; }
+
         public static DomainRowState Create(GameSimulation sim, DomainDefinition domain)
         {
             DomainProgress progress = sim.GetDomainProgress(domain);
             if (!progress.IsOpen)
             {
                 string hint = "Opens in " + sim.Content.Eras[domain.OpenEra].DisplayName;
-                return new DomainRowState(false, FeatureTeaser.Label, FeatureTeaser.Label, hint, 0d, string.Empty, 0d, domain.Benchmarks.Count);
+                return new DomainRowState(false, FeatureTeaser.Label, FeatureTeaser.Label, hint, 0d, string.Empty, 0d, domain.Benchmarks.Count, string.Empty);
             }
 
             string benchmark = progress.IsComplete
@@ -62,7 +66,14 @@ namespace IdleAGI.Core.Presentation
                 progress.CurrentScore,
                 DescribeEffect(domain, progress.EffectBonus),
                 progress.LadderShare,
-                domain.Benchmarks.Count);
+                domain.Benchmarks.Count,
+                RivalLine(sim, domain));
+        }
+
+        private static string RivalLine(GameSimulation sim, DomainDefinition domain)
+        {
+            var rival = sim.CurrentRival;
+            return rival != null && rival.CatchUp && rival.DomainId == domain.Id ? StoryText.RivalRow(sim, rival) : string.Empty;
         }
 
         public static string DescribeEffect(DomainDefinition domain, double bonus)

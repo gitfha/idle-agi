@@ -15,6 +15,7 @@ namespace IdleAGI.Runtime.UI
         private readonly VisualElement _fill;
         private int _ticks;
         private readonly Label _effect;
+        private readonly Label _rival;
         private DomainRowState _last;
         private bool _hasRendered;
 
@@ -43,14 +44,19 @@ namespace IdleAGI.Runtime.UI
 
             Root.Add(top);
             Root.Add(_bar);
+            _rival = new Label();
+            _rival.AddToClassList("domain__rival");
+
             Root.Add(_effect);
+            Root.Add(_rival);
         }
 
         public VisualElement Root { get; }
 
         public void Render(DomainRowState state)
         {
-            if (_hasRendered && state.Benchmark == _last.Benchmark && state.Effect == _last.Effect && state.Title == _last.Title)
+            if (_hasRendered && state.Benchmark == _last.Benchmark && state.Effect == _last.Effect && state.Title == _last.Title
+                && state.Rival == _last.Rival)
             {
                 return;
             }
@@ -64,6 +70,8 @@ namespace IdleAGI.Runtime.UI
             EnsureTicks(state.Rungs);
             _effect.text = state.Effect;
             _effect.style.display = state.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            _rival.text = state.Rival;
+            _rival.style.display = string.IsNullOrEmpty(state.Rival) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         // Thin dividers between the benchmark segments, drawn over the fill.

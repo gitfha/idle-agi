@@ -132,8 +132,11 @@ away, and players who never play are not left hopelessly behind.
 - Two versions **(to test)**:
   - **Simple:** a short debuff (e.g. revenue −20% for 5 min).
   - **Catch-up:** your revenue drops until one of your benchmarks beats the rival's announced score.
+  - Both are built (step 2.10) and switchable in the dev menu. Rivals come every 20–40 min of play from Era 2 and
+    pause while you are away. Catch-up: the rival's score is your skill + max(0.5, 5%); beating it gives
+    Funding ×2 for 60 s; a **counter-launch** (2 min of Funding income) ends it at once; at most 15 min of play.
 - **Story beats**: short messages from the board, investors, regulators and your safety team, many with a
-  choice. Examples: "Your model passed the bar exam. The board wants a product launch." "Safety team
+  choice. They wait in an **Inbox** in the header until answered. Examples: "Your model passed the bar exam. The board wants a product launch." "Safety team
   requests two weeks for evals." Choices give buffs, debuffs, Funding or Risk changes.
 
 ## 9. Progressive disclosure
@@ -175,7 +178,7 @@ a silhouette, a one-line hint) shortly before they open.
 
 - [ ] Exact formula for domain scores (aptitude × Intelligence + RL) and how quickly RL saturates
 - [ ] Should benchmark scores decay without RL? (to test)
-- [ ] Rival events: simple debuff or catch-up mechanic? (to test)
+- [ ] Rival events: simple debuff or catch-up mechanic? (to test: both built, switch in the dev menu)
 - [ ] How strong may minigames be relative to idle RL before idle players feel left behind? (First answer: the
   practice limit; by day 30 an engaged player's Writing gives +175% Funding vs. +142% without minigames. Playtest.)
 - [ ] Which extra domains, if any? (Reasoning, Speech, Robotics, Medicine, Games)

@@ -38,6 +38,8 @@ namespace IdleAGI.Runtime.UI
         private readonly BuffChipsView _buffChips;
         private readonly TrainingView _training;
         private readonly MinigameView _minigame;
+        private readonly StoryPopupView _storyPopup;
+        private readonly RivalPopupView _rivalPopup;
         private readonly System.Collections.Generic.IReadOnlyList<PreferenceItem> _preferenceItems = PreferenceContent.CreateWritingItems();
         private readonly IRandomSource _minigameRandom = new SystemRandomSource();
 
@@ -68,6 +70,8 @@ namespace IdleAGI.Runtime.UI
             _buffChips = new BuffChipsView(root);
             _training = new TrainingView(root, game.Simulation.Content);
             _minigame = new MinigameView(root);
+            _storyPopup = new StoryPopupView(root);
+            _rivalPopup = new RivalPopupView(root);
 
             _model.Tapped += OnModelTapped;
             _paper.Tapped += OnPaperTapped;
@@ -87,7 +91,43 @@ namespace IdleAGI.Runtime.UI
             _minigame.Finished += OnMinigameFinished;
             _tabs.TabSelected += OnTabSelected;
             _tabs.TeaserTapped += tab => ShowTeaserHint(FeatureOf(tab));
-            _header.MenuRequested += () => _menu.Show(_preferences);
+            _header.MenuRequested += () =>
+            {
+                _menu.SetRivalMode(_preferences.RivalMode == RivalMode.CatchUp);
+                _menu.Show(_preferences);
+            };
+            _header.InboxRequested += OpenInbox;
+            _storyPopup.ChoicePicked += OnStoryChoice;
+            _rivalPopup.TrainingRequested += () =>
+            {
+                if (Sim.IsFeatureUnlocked(Feature.TrainingTab))
+                {
+                    OnTabSelected(MainTab.Training);
+                }
+            };
+            _rivalPopup.CounterLaunchRequested += () =>
+            {
+                if (Sim.TryCounterLaunch())
+                {
+                    _sfx.Play(Sfx.Purchase);
+                    _haptics.Play(HapticStrength.Medium);
+                }
+            };
+            _buffChips.RivalTapped += ShowRivalPopup;
+            _menu.DevStartRival += () =>
+            {
+                _menu.Hide();
+                if (!Sim.StartRivalNow())
+                {
+                    _toast.Enqueue("No rival event: one is running or no domain is open.");
+                }
+            };
+            _menu.DevToggleRivalMode += () =>
+            {
+                _preferences.RivalMode = _preferences.RivalMode == RivalMode.CatchUp ? RivalMode.Debuff : RivalMode.CatchUp;
+                Sim.Balance.RivalMode = _preferences.RivalMode;
+                _menu.SetRivalMode(_preferences.RivalMode == RivalMode.CatchUp);
+            };
             _offlinePopup.Collected += OnOfflineCollected;
             _menu.ScientificChanged += OnScientificChanged;
             _menu.SoundChanged += OnSoundChanged;
@@ -161,8 +201,13 @@ namespace IdleAGI.Runtime.UI
                 _attached.BenchmarkSaturated -= OnBenchmarkSaturated;
                 _attached.PaperSpawned -= OnPaperSpawned;
                 _attached.PaperCollected -= OnPaperCollected;
+                _attached.StoryArrived -= OnStoryArrived;
+                _attached.RivalStarted -= OnRivalStarted;
+                _attached.RivalEnded -= OnRivalEnded;
                 _paper.Hide();
                 _minigame.Hide();
+                _storyPopup.Hide();
+                _rivalPopup.Hide();
 
                 // A different simulation (e.g. after a reset) may have fewer features open.
                 _upgrades.ShowSection(UpgradeSection.Compute);
@@ -177,6 +222,10 @@ namespace IdleAGI.Runtime.UI
             _attached.BenchmarkSaturated += OnBenchmarkSaturated;
             _attached.PaperSpawned += OnPaperSpawned;
             _attached.PaperCollected += OnPaperCollected;
+            _attached.StoryArrived += OnStoryArrived;
+            _attached.RivalStarted += OnRivalStarted;
+            _attached.RivalEnded += OnRivalEnded;
+            _attached.Balance.RivalMode = _preferences.RivalMode;
         }
 
         private void OnModelTapped(Vector2 panelPosition)
@@ -308,6 +357,89 @@ namespace IdleAGI.Runtime.UI
         {
             Sim.SetFocusWeight(domain, Sim.GetFocusWeight(domain) + delta);
             _sfx.Play(Sfx.Tap);
+            Refresh();
+        }
+
+        private void OnStoryArrived(StoryEventDefinition story)
+        {
+            _toast.Enqueue(StoryText.Arrived(story) + ". Open the inbox at the top.");
+            _sfx.Play(Sfx.Purchase);
+            _haptics.Play(HapticStrength.Light);
+        }
+
+        private void OpenInbox()
+        {
+            StoryEventDefinition next = Sim.NextPendingStory;
+            if (next != null)
+            {
+                _storyPopup.Show(Sim, next, _preferences.Scientific);
+            }
+        }
+
+        private void OnStoryChoice(StoryEventDefinition story, int choiceIndex)
+        {
+            // Describe the effects before they apply: income rates can change with them.
+            string effects = StoryText.Effects(Sim, story.Choices[choiceIndex], _preferences.Scientific);
+            if (!Sim.AnswerStory(story, choiceIndex))
+            {
+                _storyPopup.Hide();
+                return;
+            }
+
+            string reply = story.Choices[choiceIndex].Reply;
+            _toast.Enqueue(string.IsNullOrEmpty(effects) ? reply : reply + " " + effects);
+            _sfx.Play(Sfx.Upgrade);
+            _haptics.Play(HapticStrength.Medium);
+
+            StoryEventDefinition next = Sim.NextPendingStory;
+            if (next != null)
+            {
+                _storyPopup.Show(Sim, next, _preferences.Scientific);
+            }
+            else
+            {
+                _storyPopup.Hide();
+            }
+
+            Refresh();
+        }
+
+        private void OnRivalStarted(Core.State.RivalChallenge rival)
+        {
+            _sfx.Play(Sfx.Purchase);
+            _haptics.Play(HapticStrength.Medium);
+
+            // Never cover a running minigame: its clock keeps going.
+            if (_minigame.IsOpen)
+            {
+                _toast.Enqueue(StoryText.RivalTitle(rival) + ". " + StoryText.RivalBody(Sim, rival));
+            }
+            else
+            {
+                ShowRivalPopup();
+            }
+
+            Refresh();
+        }
+
+        private void ShowRivalPopup()
+        {
+            if (Sim.CurrentRival != null)
+            {
+                _rivalPopup.Show(Sim, Sim.CurrentRival, Sim.IsFeatureUnlocked(Feature.TrainingTab), _preferences.Scientific);
+            }
+        }
+
+        private void OnRivalEnded(Core.State.RivalChallenge rival, RivalOutcome outcome)
+        {
+            _rivalPopup.Hide();
+            _toast.Enqueue(StoryText.RivalEnded(Sim, rival, outcome));
+            if (outcome == RivalOutcome.Beaten)
+            {
+                _sfx.Play(Sfx.Upgrade);
+                _haptics.Play(HapticStrength.Heavy);
+            }
+
             Refresh();
         }
 

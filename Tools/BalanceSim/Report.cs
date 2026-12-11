@@ -6,6 +6,7 @@ using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
 using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Presentation;
+using IdleAGI.Core.Simulation;
 
 namespace IdleAGI.BalanceSim
 {
@@ -49,10 +50,12 @@ namespace IdleAGI.BalanceSim
                 + ", then " + (balance.OfflineReducedRate * 100).ToString("0", CultureInfo.InvariantCulture) + "%"
                 + ", cap " + FormatTime.Duration(balance.OfflineCapSeconds)
                 + " · investors $" + F(balance.InvestorBasePerSecond) + "/s × " + F(balance.InvestorGrowthPerIntelligence) + "^Intelligence"
-                + " · seed $" + F(balance.StartingFunding));
+                + " · seed $" + F(balance.StartingFunding)
+                + " · rival events: " + (balance.RivalMode == RivalMode.CatchUp ? "catch-up" : "debuff"));
             md.AppendLine();
             md.AppendLine("Bot: buys the hardware or hardware upgrade with the lowest time-to-afford + payback time; buys Research upgrades as soon as affordable; hires a researcher whenever one costs under "
-                + (Bot.ResearcherBudgetShare * 100).ToString("0", CultureInfo.InvariantCulture) + "% of the Funding in hand.");
+                + (Bot.ResearcherBudgetShare * 100).ToString("0", CultureInfo.InvariantCulture) + "% of the Funding in hand. Answers every message with its first choice. During a rival event it puts all RL focus on the rival's domain and, in the catch-up version, pays for a counter-launch after "
+                + FormatTime.Duration(SimulationRun.CounterLaunchAfterSeconds) + " of play.");
             md.AppendLine();
 
             foreach (SimulationRun run in runs)
@@ -112,6 +115,12 @@ namespace IdleAGI.BalanceSim
                 md.AppendLine("Papers caught: " + run.PapersCaught + " (the bot taps every paper that appears while it plays).");
                 md.AppendLine();
                 md.AppendLine("Minigames played: " + run.MinigamesPlayed + ". RL compute: " + NumberFormatter.FormatFlop(run.Simulation.State.RlCompute) + ".");
+                md.AppendLine();
+                md.AppendLine("Messages answered: " + run.StoryAnswered + " of " + run.Simulation.Content.Story.Count + ".");
+                md.AppendLine();
+                md.AppendLine("Rival events: " + run.RivalsStarted + " (" + run.RivalsBeaten + " beaten, " + run.RivalsCountered + " counter-launched, " + run.RivalsFaded + " ran out); "
+                    + "Funding lowered for " + FormatTime.Duration(run.RivalSeconds) + " of play time in total"
+                    + (run.RivalsStarted > 0 ? ", " + FormatTime.Duration(run.RivalSeconds / run.RivalsStarted) + " per event" : string.Empty) + ".");
                 md.AppendLine();
                 md.AppendLine("### Benchmarks at the end");
                 md.AppendLine();

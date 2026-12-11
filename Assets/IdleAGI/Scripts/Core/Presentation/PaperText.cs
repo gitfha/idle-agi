@@ -55,9 +55,17 @@ namespace IdleAGI.Core.Presentation
             }
         }
 
-        private static string Seconds(double seconds)
+        /// <summary>"30s" under two minutes, "5m" or "4m 47s" above.</summary>
+        public static string Seconds(double seconds)
         {
-            return seconds.ToString("0", CultureInfo.InvariantCulture) + "s";
+            if (seconds < 120d)
+            {
+                return seconds.ToString("0", CultureInfo.InvariantCulture) + "s";
+            }
+
+            int total = (int)Math.Ceiling(seconds);
+            int rest = total % 60;
+            return rest == 0 ? (total / 60) + "m" : (total / 60) + "m " + rest + "s";
         }
     }
 }
