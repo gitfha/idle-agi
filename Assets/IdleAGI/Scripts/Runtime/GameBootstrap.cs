@@ -137,7 +137,7 @@ namespace IdleAGI.Runtime
         private void ApplyOffline(double awaySeconds)
         {
             OfflineReport report = Simulation.ApplyOfflineProgress(awaySeconds);
-            if (report.AwaySeconds >= Simulation.Balance.OfflineReportMinimumSeconds && report.ComputeGained + report.ResearchGained > 0d)
+            if (report.AwaySeconds >= Simulation.Balance.OfflineReportMinimumSeconds && report.HasGains)
             {
                 PendingOfflineReport = report;
             }

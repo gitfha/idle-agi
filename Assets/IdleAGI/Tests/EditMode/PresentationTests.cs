@@ -41,7 +41,7 @@ namespace IdleAGI.Core.Tests
             Assert.That(row.Title, Is.EqualTo("Beige Desktop"));
             Assert.That(row.Detail, Is.EqualTo("1 FLOP/s each"));
             Assert.That(row.BuyLabel, Is.EqualTo("Buy 1"));
-            Assert.That(row.CostLabel, Is.EqualTo("100 FLOP"));
+            Assert.That(row.CostLabel, Is.EqualTo("$100"));
             Assert.That(row.CanBuy, Is.False);
         }
 
@@ -51,7 +51,7 @@ namespace IdleAGI.Core.Tests
             var sim = TestFactory.CreateSimulation();
             GeneratorDefinition desktop = sim.Content.GetGenerator("hw.beige_desktop");
             sim.State.SetOwned(desktop.Id, 3);
-            sim.State.Compute = 1e6;
+            sim.State.Funding = 1e6;
 
             var row = GeneratorRowState.Create(sim, desktop, BuyMode.Ten, false);
 

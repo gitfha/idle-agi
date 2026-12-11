@@ -7,10 +7,11 @@ namespace IdleAGI.BalanceSim
 {
     /// <summary>
     /// A greedy buyer, close to how a sensible player plays an idle game:
-    /// - Compute: picks the hardware or hardware upgrade with the lowest
+    /// - Hardware (Funding) and hardware upgrades (Compute): picks the option with the lowest
     ///   "time to afford + time to pay back" (cost / Compute/s gained), buys it as soon as it can, repeats.
+    ///   Waiting time is measured in the option's own currency.
     /// - Research: buys any Research upgrade it can afford straight away.
-    /// - Researchers: hires one whenever it costs under <see cref="ResearcherBudgetShare"/> of the Compute
+    /// - Researchers: hires one whenever it costs under <see cref="ResearcherBudgetShare"/> of the Funding
     ///   in hand, so Research keeps trickling in without starving hardware.
     /// </summary>
     public static class Bot
@@ -28,8 +29,7 @@ namespace IdleAGI.BalanceSim
                     continue;
                 }
 
-                double income = sim.ComputePerSecond + tapIncomePerSecond;
-                double compute = sim.State.Compute;
+                double computeIncome = sim.ComputePerSecond + tapIncomePerSecond;
                 double bestScore = double.MaxValue;
                 GeneratorDefinition bestGenerator = null;
                 UpgradeDefinition bestUpgrade = null;
@@ -42,7 +42,7 @@ namespace IdleAGI.BalanceSim
                     }
 
                     double gain = generator.BaseOutputPerSecond * sim.Modifiers.ForGenerator(generator);
-                    double score = Score(sim.GetCost(generator, 1), gain, compute, income);
+                    double score = Score(sim.GetCost(generator, 1), gain, sim.GetBalance(generator.CostCurrency), IncomeOf(sim, generator.CostCurrency, computeIncome));
                     if (score < bestScore)
                     {
                         bestScore = score;
@@ -53,13 +53,13 @@ namespace IdleAGI.BalanceSim
 
                 foreach (UpgradeDefinition upgrade in sim.Content.Upgrades)
                 {
-                    if (upgrade.CostCurrency != Currency.Compute || !sim.IsUpgradeAvailable(upgrade))
+                    if (upgrade.CostCurrency == Currency.Research || !sim.IsUpgradeAvailable(upgrade))
                     {
                         continue;
                     }
 
                     double gain = sim.ComputePerSecondWith(upgrade) - sim.ComputePerSecond;
-                    double score = Score(upgrade.Cost, gain, compute, income);
+                    double score = Score(upgrade.Cost, gain, sim.GetBalance(upgrade.CostCurrency), IncomeOf(sim, upgrade.CostCurrency, computeIncome));
                     if (score < bestScore)
                     {
                         bestScore = score;
@@ -82,14 +82,27 @@ namespace IdleAGI.BalanceSim
             return bought;
         }
 
-        private static double Score(double cost, double gainPerSecond, double compute, double income)
+        private static double IncomeOf(GameSimulation sim, Currency currency, double computeIncome)
+        {
+            switch (currency)
+            {
+                case Currency.Compute:
+                    return computeIncome;
+                case Currency.Funding:
+                    return sim.FundingPerSecond;
+                default:
+                    return sim.ResearchPerSecond;
+            }
+        }
+
+        private static double Score(double cost, double gainPerSecond, double balance, double income)
         {
             if (gainPerSecond <= 0d)
             {
                 return double.MaxValue;
             }
 
-            double wait = cost > compute ? (cost - compute) / Math.Max(income, 1e-9) : 0d;
+            double wait = cost > balance ? (cost - balance) / Math.Max(income, 1e-9) : 0d;
             return cost / gainPerSecond + wait;
         }
 
@@ -127,7 +140,7 @@ namespace IdleAGI.BalanceSim
             }
 
             return cheapest != null
-                && sim.GetCost(cheapest, 1) <= sim.State.Compute * ResearcherBudgetShare
+                && sim.GetCost(cheapest, 1) <= sim.GetBalance(cheapest.CostCurrency) * ResearcherBudgetShare
                 && sim.TryBuy(cheapest, 1);
         }
     }

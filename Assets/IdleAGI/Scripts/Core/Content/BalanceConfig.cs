@@ -15,6 +15,18 @@ namespace IdleAGI.Core.Content
         /// <summary>Compute earned per tap before upgrades. Tune.</summary>
         public double BaseComputePerTap { get; set; } = 1.0;
 
+        /// <summary>Funding a new lab starts with (Design v2: Funding). Tune.</summary>
+        public double StartingFunding { get; set; } = 15;
+
+        /// <summary>Investor income at Intelligence 0, in $/s. Tune.</summary>
+        public double InvestorBasePerSecond { get; set; } = 1;
+
+        /// <summary>
+        /// Investor income grows by this factor per point of Intelligence: $/s = base * growth^Intelligence.
+        /// Investors pay for progress, so smarter models attract exponentially more money. Tune.
+        /// </summary>
+        public double InvestorGrowthPerIntelligence { get; set; } = 1.4;
+
         /// <summary>GDD: tap rate capped at 20/s.</summary>
         public int MaxTapsPerSecond { get; set; } = 20;
 

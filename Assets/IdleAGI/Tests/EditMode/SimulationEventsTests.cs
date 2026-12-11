@@ -13,7 +13,7 @@ namespace IdleAGI.Core.Tests
         {
             var sim = TestFactory.CreateSimulation();
             GeneratorDefinition calculator = sim.Content.GetGenerator("hw.pocket_calculator");
-            sim.State.Compute = 1000;
+            sim.State.Funding = 1000;
             GeneratorDefinition bought = null;
             int amount = 0;
             sim.Purchased += (g, n) => { bought = g; amount = n; };
@@ -29,6 +29,7 @@ namespace IdleAGI.Core.Tests
         {
             var sim = TestFactory.CreateSimulation();
             int fired = 0;
+            sim.State.Funding = 0;
             sim.Purchased += (g, n) => fired++;
 
             sim.TryBuy(sim.Content.GetGenerator("hw.pocket_calculator"), 1);

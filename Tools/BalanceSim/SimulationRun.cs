@@ -149,7 +149,8 @@ namespace IdleAGI.BalanceSim
                 hardware,
                 _sim.GetBalance(Currency.Research),
                 _sim.State.PurchasedUpgrades.Count,
-                _sim.ResearchPerSecond);
+                _sim.ResearchPerSecond,
+                _sim.FundingPerSecond);
         }
     }
 
@@ -173,7 +174,7 @@ namespace IdleAGI.BalanceSim
     {
         public Sample(string label, double wallSeconds, double activeSeconds, double intelligence, int era,
             double computePerSecond, double lifetimeCompute, double tapShare, int hardwareOwned, double research,
-            int upgradesOwned, double researchPerSecond)
+            int upgradesOwned, double researchPerSecond, double fundingPerSecond)
         {
             Label = label;
             WallSeconds = wallSeconds;
@@ -187,7 +188,10 @@ namespace IdleAGI.BalanceSim
             Research = research;
             UpgradesOwned = upgradesOwned;
             ResearchPerSecond = researchPerSecond;
+            FundingPerSecond = fundingPerSecond;
         }
+
+        public double FundingPerSecond { get; }
 
         public int UpgradesOwned { get; }
 

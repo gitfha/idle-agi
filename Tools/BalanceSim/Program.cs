@@ -32,6 +32,14 @@ namespace IdleAGI.BalanceSim
                         balance.BaseComputePerTap = double.Parse(value, CultureInfo.InvariantCulture);
                         i++;
                         break;
+                    case "--investor-base":
+                        balance.InvestorBasePerSecond = double.Parse(value, CultureInfo.InvariantCulture);
+                        i++;
+                        break;
+                    case "--investor-growth":
+                        balance.InvestorGrowthPerIntelligence = double.Parse(value, CultureInfo.InvariantCulture);
+                        i++;
+                        break;
                     case "--profile":
                         profileFilter = value;
                         i++;
@@ -42,7 +50,7 @@ namespace IdleAGI.BalanceSim
                         break;
                     default:
                         Console.Error.WriteLine("Unknown argument: " + args[i]);
-                        Console.Error.WriteLine("Usage: [--k 2.5] [--growth 1.15] [--tap 1] [--profile active|engaged|casual] [--report path.md]");
+                        Console.Error.WriteLine("Usage: [--k 2.5] [--growth 1.15] [--tap 1] [--investor-base 1] [--investor-growth 1.4] [--profile active|engaged|casual] [--report path.md]");
                         return 1;
                 }
             }

@@ -52,6 +52,13 @@ What this shows:
 2. **Research piles up** once the 8 technique upgrades are bought (about 3,000 RP/s by day 30 with nothing to spend it on).
    Breakthroughs are the Research sink.
 
+### Balance findings (Funding, step 2.4)
+Investor income is `$1/s × 1.4^Intelligence`, plus $15 seed money. Tried growth 1.3, 1.35 and 1.4 and base 0.5–2:
+1.4 keeps the pacing of the upgrades step (Era 1 after 1.3–2.2 min, Era 2 after 26 min active and 3–6 h
+for regular players, Era 3 around day 27–29). Lower growth slows the active player down (Era 2 after 45 min at 1.3).
+Funding grows to millions per second by day 30 because the content runs out (same stall as before): more
+tiers, breakthroughs and product revenue will need Funding sinks.
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -61,8 +68,8 @@ RL and one minigame, buffs and story events.
 | 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. *Done for permanent effects (`Modifiers`); timed buffs come with 2.8* | ✅ |
 | 2.2 | **Upgrades** with long-press explainers, unlock thresholds, save version 2. Also: softer, throttled tap sound | ✅ |
 | 2.3 | **Design v2** ([DESIGN.md](DESIGN.md)): lab story, benchmarks and jagged frontier, RL minigames, Funding, tapping arc, progressive disclosure, new layout | ✅ |
-| 2.4 | **Funding.** New currency; hardware and researchers cost Funding; investor income from Intelligence; save migration (v3); balance sim and report updated | 🔜 |
-| 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder | ⬜ |
+| 2.4 | **Funding.** New currency; hardware and researchers cost Funding; investor income from Intelligence; save migration (v3); balance sim and report updated | ✅ |
+| 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder | 🔜 |
 | 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts | ⬜ |
 | 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up) | ⬜ |
 | 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos | ⬜ |
@@ -125,6 +132,8 @@ Global release on iOS and Android.
 | **Two kinds of upgrade.** Hardware upgrades cost **Compute**, unlock at owning 1 / 10 / 25 of a tier and double it (price 10× / 40× / 250× the tier's base cost). Technique upgrades cost **Research** and are the GDD's named techniques | Cookie Clicker-style thresholds give a boost every few minutes. Research-priced techniques give researchers a purpose before breakthroughs exist |
 | **Modifiers stack multiplicatively**; tap shares (Data Pipeline) add up | One rule for upgrades, breakthroughs, buffs and perks. `Modifiers` is rebuilt only when the upgrade set changes |
 | **Design v2 replaces parts of the GDD** ([DESIGN.md](DESIGN.md)): Funding buys hardware; benchmarks per domain make the model jagged; RL focus plus important minigames with diminishing returns; tapping is meta early and late (combos), minigames in the middle; Risk is a separate track; no rival progress bar, rivals appear as events; everything opens gradually with teasers | The user's redesign: a frontier-lab story with strategy, not a Cookie Clicker reskin. Aimed at semi-active players |
+| **Investor income grows exponentially with Intelligence** (`base × 1.4^Intelligence` $/s), and a new lab starts with $15 | Since Intelligence is a log of compute, this is a power of total compute, so money keeps up with the exponential hardware prices. Investors paying for progress also fits the story. Product revenue adds to it with benchmarks |
+| **Compute stays a spendable currency** (hardware upgrades cost Compute; hardware itself costs Funding) | Each currency has its own purchases, so buying hardware and buying upgrades don't compete. RL will spend Compute later |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD

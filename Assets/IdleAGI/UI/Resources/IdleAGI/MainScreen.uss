@@ -11,6 +11,7 @@
     --c-research: #7fd4ff;
     --c-intelligence: #c59bff;
     --c-ok: #5be37d;
+    --c-funding: #5be37d;
     --c-danger: #ff6b6b;
     --c-disabled: #4a5070;
 }
@@ -72,6 +73,7 @@
 .stat__rate { font-size: 9px; color: var(--c-muted); }
 .stat--compute .stat__value { color: var(--c-compute); }
 .stat--research .stat__value { color: var(--c-research); }
+.stat--funding .stat__value { color: var(--c-funding); }
 .stat--compute .stat__value { transition-property: scale; transition-duration: 0.08s; transform-origin: left; }
 .stat--compute .stat__value--punch { scale: 1.12 1.12; }
 .top-bar__menu { justify-content: center; }
@@ -286,6 +288,7 @@
 .popup__gain { font-size: 13px; -unity-font-style: bold; }
 .popup__gain--compute { color: var(--c-compute); }
 .popup__gain--research { color: var(--c-research); }
+.popup__gain--funding { color: var(--c-funding); }
 .popup__button { height: 28px; margin-top: 8px; font-size: 11px; }
 .popup__button--small { height: 22px; margin-top: 4px; font-size: 9px; }
 .popup__button--danger { color: var(--c-danger); }

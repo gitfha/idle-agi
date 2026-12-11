@@ -6,8 +6,9 @@ namespace IdleAGI.Core.Simulation
     /// <summary>What the player earned while the app was closed.</summary>
     public readonly struct OfflineReport
     {
-        public OfflineReport(double awaySeconds, double effectiveSeconds, double computeGained, double researchGained)
+        public OfflineReport(double awaySeconds, double effectiveSeconds, double computeGained, double researchGained, double fundingGained = 0d)
         {
+            FundingGained = fundingGained;
             AwaySeconds = awaySeconds;
             EffectiveSeconds = effectiveSeconds;
             ComputeGained = computeGained;
@@ -22,6 +23,10 @@ namespace IdleAGI.Core.Simulation
         public double ComputeGained { get; }
 
         public double ResearchGained { get; }
+
+        public double FundingGained { get; }
+
+        public bool HasGains => ComputeGained + ResearchGained + FundingGained > 0d;
     }
 
     /// <summary>Offline earnings rules (GDD: Mobile-specific rules).</summary>

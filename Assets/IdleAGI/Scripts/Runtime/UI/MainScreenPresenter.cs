@@ -243,6 +243,7 @@ namespace IdleAGI.Runtime.UI
         private void OnDevGrantCompute()
         {
             Sim.Grant(Currency.Compute, Sim.State.Compute * 9d + 1000d);
+            Sim.Grant(Currency.Funding, Sim.State.Funding * 9d + 1000d);
             Refresh();
         }
 

@@ -192,7 +192,7 @@ namespace IdleAGI.Core.Tests
             sim.State.AddUpgrade("up.overclocking");
 
             SaveData data = SaveMapper.ToSaveData(sim.State, DateTime.UtcNow);
-            Assert.That(data.Version, Is.EqualTo(2));
+            Assert.That(data.Version, Is.EqualTo(SaveData.CurrentVersion));
             data.Upgrades = new[] { "up.overclocking", "up.removed", null };
 
             GameState loaded = SaveMapper.FromSaveData(data, sim.Content);

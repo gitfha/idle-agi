@@ -11,6 +11,7 @@ namespace IdleAGI.Runtime.UI
     {
         private readonly VisualElement _overlay;
         private readonly Label _text;
+        private readonly Label _funding;
         private readonly Label _compute;
         private readonly Label _research;
 
@@ -18,6 +19,7 @@ namespace IdleAGI.Runtime.UI
         {
             _overlay = root.Q<VisualElement>("offline-popup");
             _text = root.Q<Label>("offline-text");
+            _funding = root.Q<Label>("offline-funding");
             _compute = root.Q<Label>("offline-compute");
             _research = root.Q<Label>("offline-research");
             root.Q<Button>("offline-collect").clicked += () => Collected?.Invoke();
@@ -29,6 +31,8 @@ namespace IdleAGI.Runtime.UI
         {
             _text.text = "While you were away (" + NumberFormatter.FormatDuration(report.AwaySeconds)
                 + "), your cluster trained for " + NumberFormatter.FormatDuration(report.EffectiveSeconds) + ".";
+            _funding.text = "+" + CurrencyFormatter.Format(Currency.Funding, report.FundingGained, scientific);
+            _funding.style.display = report.FundingGained > 0d ? DisplayStyle.Flex : DisplayStyle.None;
             _compute.text = "+" + CurrencyFormatter.Format(Currency.Compute, report.ComputeGained, scientific);
             _research.text = "+" + CurrencyFormatter.Format(Currency.Research, report.ResearchGained, scientific);
             _research.style.display = report.ResearchGained > 0d ? DisplayStyle.Flex : DisplayStyle.None;

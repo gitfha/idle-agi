@@ -27,6 +27,7 @@ namespace IdleAGI.Core.Persistence
                 SavedAtUtcTicks = utcNow.ToUniversalTime().Ticks,
                 Compute = state.Compute,
                 Research = state.Research,
+                Funding = state.Funding,
                 LifetimeCompute = state.LifetimeCompute,
                 TotalTaps = state.TotalTaps,
                 PlaySeconds = state.PlaySeconds,
@@ -52,11 +53,13 @@ namespace IdleAGI.Core.Persistence
             }
 
             // Version 1 had no upgrades: its Upgrades field is null or empty, which reads as "none bought".
+            // Versions 1-2 had no Funding: it reads as 0, and investor income starts on the next tick.
 
             var state = new GameState
             {
                 Compute = Sanitize(data.Compute),
                 Research = Sanitize(data.Research),
+                Funding = Sanitize(data.Funding),
                 LifetimeCompute = Sanitize(data.LifetimeCompute),
                 TotalTaps = Math.Max(0, data.TotalTaps),
                 PlaySeconds = Sanitize(data.PlaySeconds),

@@ -3,7 +3,7 @@ using IdleAGI.Core.Economy;
 
 namespace IdleAGI.Core.Numbers
 {
-    /// <summary>Formats an amount in the right style for its currency: FLOP for Compute, RP for Research.</summary>
+    /// <summary>Formats an amount in its currency's style: FLOP for Compute, RP for Research, $ for Funding.</summary>
     public static class CurrencyFormatter
     {
         public static string Format(Currency currency, double amount, bool scientific = false)
@@ -14,6 +14,8 @@ namespace IdleAGI.Core.Numbers
                     return NumberFormatter.FormatFlop(amount, scientific);
                 case Currency.Research:
                     return NumberFormatter.FormatShort(amount, scientific) + " RP";
+                case Currency.Funding:
+                    return "$" + NumberFormatter.FormatShort(amount, scientific);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(currency), currency, null);
             }

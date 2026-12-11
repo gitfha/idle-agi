@@ -10,12 +10,15 @@ namespace IdleAGI.Core.Persistence
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int Version = CurrentVersion;
         public long SavedAtUtcTicks;
         public double Compute;
         public double Research;
+
+        /// <summary>Added in version 3 (Design v2). Older saves read as 0.</summary>
+        public double Funding;
         public double LifetimeCompute;
         public long TotalTaps;
         public double PlaySeconds;

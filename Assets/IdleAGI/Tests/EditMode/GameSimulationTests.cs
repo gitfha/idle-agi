@@ -54,24 +54,25 @@ namespace IdleAGI.Core.Tests
         {
             var sim = TestFactory.CreateSimulation();
             GeneratorDefinition calculator = sim.Content.GetGenerator("hw.pocket_calculator");
-            sim.State.Compute = 100;
+            sim.State.Funding = 100;
 
             Assert.That(sim.TryBuy(calculator, 1), Is.True);
 
             Assert.That(sim.GetOwned(calculator), Is.EqualTo(1));
-            Assert.That(sim.State.Compute, Is.EqualTo(85).Within(1e-9));
+            Assert.That(sim.State.Funding, Is.EqualTo(85).Within(1e-9));
             Assert.That(sim.GetCost(calculator, 1), Is.EqualTo(17.25).Within(1e-9), "next unit costs 15% more");
         }
 
         [Test]
-        public void Buy_FailsWithoutEnoughCompute()
+        public void Buy_FailsWithoutEnoughFunding()
         {
             var sim = TestFactory.CreateSimulation();
             GeneratorDefinition calculator = sim.Content.GetGenerator("hw.pocket_calculator");
-            sim.State.Compute = 14;
+            sim.State.Funding = 14;
+            sim.State.Compute = 1e6; // hardware is paid with Funding, not Compute
 
             Assert.That(sim.TryBuy(calculator, 1), Is.False);
-            Assert.That(sim.State.Compute, Is.EqualTo(14));
+            Assert.That(sim.State.Funding, Is.EqualTo(14));
             Assert.That(sim.GetOwned(calculator), Is.EqualTo(0));
         }
 
@@ -80,7 +81,7 @@ namespace IdleAGI.Core.Tests
         {
             var sim = TestFactory.CreateSimulation();
             GeneratorDefinition gpu = sim.Content.GetGenerator("hw.gaming_gpu");
-            sim.State.Compute = 5_000; // affordable, but Era 1 is not reached yet
+            sim.State.Funding = 5_000; // affordable, but Era 1 is not reached yet
 
             Assert.That(sim.IsUnlocked(gpu), Is.False);
             Assert.That(sim.TryBuy(gpu, 1), Is.False);
@@ -140,7 +141,7 @@ namespace IdleAGI.Core.Tests
 
             Assert.That(sim.ResolveBuyAmount(calculator, BuyMode.Max), Is.EqualTo(1));
 
-            sim.State.Compute = sim.GetCost(calculator, 7);
+            sim.State.Funding = sim.GetCost(calculator, 7);
             Assert.That(sim.ResolveBuyAmount(calculator, BuyMode.Max), Is.EqualTo(7));
             Assert.That(sim.ResolveBuyAmount(calculator, BuyMode.Ten), Is.EqualTo(10));
         }

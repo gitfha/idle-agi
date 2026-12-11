@@ -22,7 +22,7 @@ namespace IdleAGI.Core.Simulation
         {
             Content = content ?? throw new ArgumentNullException(nameof(content));
             Balance = balance ?? throw new ArgumentNullException(nameof(balance));
-            State = state ?? new GameState();
+            State = state ?? new GameState { Funding = balance.StartingFunding };
             _tapLimiter = new TapLimiter(balance.MaxTapsPerSecond);
             _highestEra = CurrentEra;
         }
@@ -45,6 +45,12 @@ namespace IdleAGI.Core.Simulation
         public double ComputePerSecond => ProductionPerSecond(Currency.Compute);
 
         public double ResearchPerSecond => ProductionPerSecond(Currency.Research);
+
+        /// <summary>
+        /// Investor income: base * growth^Intelligence (Design v2, section 3). Product revenue joins
+        /// it once benchmarks exist.
+        /// </summary>
+        public double FundingPerSecond => Balance.InvestorBasePerSecond * Math.Pow(Balance.InvestorGrowthPerIntelligence, Intelligence);
 
         /// <summary>Base tap value times tap multipliers, plus any share of Compute/s (Data Pipeline).</summary>
         public double ComputePerTap
@@ -111,6 +117,7 @@ namespace IdleAGI.Core.Simulation
 
             Earn(Currency.Compute, ComputePerSecond * deltaSeconds);
             Earn(Currency.Research, ResearchPerSecond * deltaSeconds);
+            Earn(Currency.Funding, FundingPerSecond * deltaSeconds);
             State.PlaySeconds += deltaSeconds;
             _tapLimiter.Advance(deltaSeconds);
         }
@@ -134,13 +141,15 @@ namespace IdleAGI.Core.Simulation
             double effective = OfflineProgress.EffectiveSeconds(awaySeconds, Balance);
             double compute = ComputePerSecond * effective;
             double research = ResearchPerSecond * effective;
+            double funding = FundingPerSecond * effective;
             Earn(Currency.Compute, compute);
             Earn(Currency.Research, research);
-            return new OfflineReport(Math.Max(0d, awaySeconds), effective, compute, research);
+            Earn(Currency.Funding, funding);
+            return new OfflineReport(Math.Max(0d, awaySeconds), effective, compute, research, funding);
         }
 
         /// <summary>
-        /// Adds currency from outside the normal loop: arXiv drops, rewards and debug tools.
+        /// Adds currency from outside the normal loop: paper drops, rewards and debug tools.
         /// Compute granted this way counts toward Intelligence like any other compute.
         /// </summary>
         public void Grant(Currency currency, double amount)
@@ -286,6 +295,8 @@ namespace IdleAGI.Core.Simulation
                     return State.Compute;
                 case Currency.Research:
                     return State.Research;
+                case Currency.Funding:
+                    return State.Funding;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(currency), currency, null);
             }
@@ -349,6 +360,9 @@ namespace IdleAGI.Core.Simulation
                 case Currency.Research:
                     State.Research += amount;
                     break;
+                case Currency.Funding:
+                    State.Funding += amount;
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(currency), currency, null);
             }
@@ -373,6 +387,9 @@ namespace IdleAGI.Core.Simulation
                     break;
                 case Currency.Research:
                     State.Research = Math.Max(0d, State.Research - amount);
+                    break;
+                case Currency.Funding:
+                    State.Funding = Math.Max(0d, State.Funding - amount);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(currency), currency, null);

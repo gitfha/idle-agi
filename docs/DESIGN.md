@@ -172,4 +172,4 @@ a silhouette, a one-line hint) shortly before they open.
 - [ ] Rival events: simple debuff or catch-up mechanic? (to test)
 - [ ] How strong may minigames be relative to idle RL before idle players feel left behind?
 - [ ] Which extra domains, if any? (Reasoning, Speech, Robotics, Medicine, Games)
-- [ ] Early Funding: investor income from Intelligence alone, or also small grants per milestone?
+- [x] Early Funding: $15 seed money, then investor income from Intelligence (`$1/s × 1.4^Intelligence`). Funding rounds at milestones may come later

@@ -16,4 +16,5 @@ dotnet run -c Release --project Tools/BalanceSim -- --k 3 --tap 2 --profile casu
 ```
 
 Options: `--k` (Intelligence scale), `--growth` (cost growth per unit), `--tap` (compute per tap),
+`--investor-base` and `--investor-growth` (investor income: base × growth^Intelligence $/s),
 `--profile active|engaged|casual`, `--report <path>`.

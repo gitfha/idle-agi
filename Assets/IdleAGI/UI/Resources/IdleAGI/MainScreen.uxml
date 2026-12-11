@@ -4,8 +4,13 @@
     <ui:VisualElement name="screen" class="screen">
         <ui:VisualElement name="app" class="app">
 
-            <!-- Top bar (~8%): the two spendable currencies. -->
+            <!-- Top bar (~8%): the spendable currencies. Moves to the Benchmarks tab in step 2.5. -->
             <ui:VisualElement name="top-bar" class="top-bar">
+                <ui:VisualElement class="stat stat--funding">
+                    <ui:Label text="FUNDING" class="stat__label" />
+                    <ui:Label name="funding-value" text="$0" class="stat__value" />
+                    <ui:Label name="funding-rate" text="+$0/s" class="stat__rate" />
+                </ui:VisualElement>
                 <ui:VisualElement class="stat stat--compute">
                     <ui:Label text="COMPUTE" class="stat__label" />
                     <ui:Label name="compute-value" text="0 FLOP" class="stat__value" />
@@ -82,6 +87,7 @@
                 <ui:VisualElement class="popup">
                     <ui:Label text="Welcome back" class="popup__title" />
                     <ui:Label name="offline-text" text="" class="popup__text" />
+                    <ui:Label name="offline-funding" text="" class="popup__gain popup__gain--funding" />
                     <ui:Label name="offline-compute" text="" class="popup__gain popup__gain--compute" />
                     <ui:Label name="offline-research" text="" class="popup__gain popup__gain--research" />
                     <ui:Button name="offline-collect" text="Collect" class="popup__button" />
@@ -96,7 +102,7 @@
                     <ui:Toggle name="haptics-toggle" label="Vibration" class="popup__toggle" />
                     <ui:VisualElement name="dev-tools" class="dev-tools">
                         <ui:Label text="Developer" class="popup__section" />
-                        <ui:Button name="dev-compute" text="Compute x10 (+1k)" class="popup__button popup__button--small" />
+                        <ui:Button name="dev-compute" text="Compute and Funding x10" class="popup__button popup__button--small" />
                         <ui:Button name="dev-offline" text="Simulate 1 h away" class="popup__button popup__button--small" />
                         <ui:Button name="dev-reset" text="Reset save" class="popup__button popup__button--small popup__button--danger" />
                     </ui:VisualElement>

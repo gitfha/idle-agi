@@ -4,8 +4,8 @@ namespace IdleAGI.Core.Content
 {
     /// <summary>
     /// Content for Milestone 1 (Prototype): 6 hardware tiers, 3 researchers and the first upgrades.
-    /// Hardware numbers come straight from the GDD tables. Researcher costs and outputs are
-    /// not in the GDD yet: they are placeholders (paid in Compute) to be balanced.
+    /// Hardware numbers come from the GDD tables; since Design v2 hardware and researchers cost Funding.
+    /// Researcher costs and outputs are not in the GDD: they are placeholders to be balanced.
     /// Display names avoid real brands (see the roadmap's naming rule); ids never change once
     /// shipped, which is why "Tensor Pod" keeps the id hw.tpu_pod.
     /// </summary>
@@ -116,12 +116,12 @@ namespace IdleAGI.Core.Content
 
         private static GeneratorDefinition Hardware(string id, string name, string flavor, int era, double cost, double output)
         {
-            return new GeneratorDefinition(id, name, flavor, GeneratorTrack.Hardware, era, Currency.Compute, cost, Currency.Compute, output);
+            return new GeneratorDefinition(id, name, flavor, GeneratorTrack.Hardware, era, Currency.Funding, cost, Currency.Compute, output);
         }
 
         private static GeneratorDefinition Researcher(string id, string name, string flavor, int era, double cost, double output)
         {
-            return new GeneratorDefinition(id, name, flavor, GeneratorTrack.Researcher, era, Currency.Compute, cost, Currency.Research, output);
+            return new GeneratorDefinition(id, name, flavor, GeneratorTrack.Researcher, era, Currency.Funding, cost, Currency.Research, output);
         }
     }
 }
