@@ -14,7 +14,6 @@ namespace IdleAGI.Runtime.UI
         private const float LabelSpace = 22f;
         private const float LineWidth = 1f;
         private const float MinimumVisible = 0.03f;
-        private const int Rings = 4;
 
         private static readonly Color32 GridColor = new Color32(0x39, 0x43, 0x7a, 0xff);
         private static readonly Color32 FillColor = new Color32(0xc5, 0x9b, 0xff, 0x55);
@@ -23,10 +22,13 @@ namespace IdleAGI.Runtime.UI
         private readonly List<Label> _labels = new List<Label>();
         private readonly List<Vertex> _vertices = new List<Vertex>();
         private readonly List<ushort> _indices = new List<ushort>();
+        private readonly int _rings;
         private float[] _values = Array.Empty<float>();
 
-        public RadarChart()
+        /// <param name="rings">Grid rings: one per benchmark of the ladder, so each ring is one saturated benchmark.</param>
+        public RadarChart(int rings)
         {
+            _rings = Math.Max(1, rings);
             pickingMode = PickingMode.Ignore;
             generateVisualContent += OnGenerateVisualContent;
             RegisterCallback<GeometryChangedEvent>(evt => PlaceLabels());
@@ -115,9 +117,9 @@ namespace IdleAGI.Runtime.UI
             _vertices.Clear();
             _indices.Clear();
 
-            for (int ring = 1; ring <= Rings; ring++)
+            for (int ring = 1; ring <= _rings; ring++)
             {
-                float share = ring / (float)Rings;
+                float share = ring / (float)_rings;
                 for (int i = 0; i < axes; i++)
                 {
                     AddLine(Point(i, share), Point((i + 1) % axes, share), GridColor);

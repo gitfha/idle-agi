@@ -3,12 +3,17 @@ using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
 {
-    /// <summary>One domain on the Benchmarks tab: name, current benchmark with a bar, and its effect.</summary>
+    /// <summary>
+    /// One domain on the Benchmarks tab: name, current benchmark, a bar with one segment per benchmark
+    /// (filled to the same level as the radar), and its effect.
+    /// </summary>
     public sealed class DomainRowView
     {
         private readonly Label _title;
         private readonly Label _benchmark;
+        private readonly VisualElement _bar;
         private readonly VisualElement _fill;
+        private int _ticks;
         private readonly Label _effect;
         private DomainRowState _last;
         private bool _hasRendered;
@@ -27,17 +32,17 @@ namespace IdleAGI.Runtime.UI
             top.Add(_title);
             top.Add(_benchmark);
 
-            var bar = new VisualElement();
-            bar.AddToClassList("domain__bar");
+            _bar = new VisualElement();
+            _bar.AddToClassList("domain__bar");
             _fill = new VisualElement();
             _fill.AddToClassList("domain__bar-fill");
-            bar.Add(_fill);
+            _bar.Add(_fill);
 
             _effect = new Label();
             _effect.AddToClassList("domain__effect");
 
             Root.Add(top);
-            Root.Add(bar);
+            Root.Add(_bar);
             Root.Add(_effect);
         }
 
@@ -55,9 +60,29 @@ namespace IdleAGI.Runtime.UI
             Root.EnableInClassList("domain--locked", !state.IsOpen);
             _title.text = state.Title;
             _benchmark.text = state.Benchmark;
-            _fill.style.width = Length.Percent((float)(state.Score * 100d));
+            _fill.style.width = Length.Percent((float)(state.RadarValue * 100d));
+            EnsureTicks(state.Rungs);
             _effect.text = state.Effect;
             _effect.style.display = state.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Thin dividers between the benchmark segments, drawn over the fill.
+        private void EnsureTicks(int rungs)
+        {
+            if (_ticks == rungs || rungs < 2)
+            {
+                return;
+            }
+
+            _ticks = rungs;
+            for (int i = 1; i < rungs; i++)
+            {
+                var tick = new VisualElement();
+                tick.AddToClassList("domain__bar-tick");
+                tick.style.left = Length.Percent(100f * i / rungs);
+                tick.pickingMode = PickingMode.Ignore;
+                _bar.Add(tick);
+            }
         }
     }
 }

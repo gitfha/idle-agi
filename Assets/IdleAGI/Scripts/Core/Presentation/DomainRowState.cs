@@ -8,7 +8,7 @@ namespace IdleAGI.Core.Presentation
     /// <summary>What one domain row and radar axis on the Benchmarks tab show.</summary>
     public readonly struct DomainRowState
     {
-        private DomainRowState(bool isOpen, string title, string radarLabel, string benchmark, double score, string effect, double radarValue)
+        private DomainRowState(bool isOpen, string title, string radarLabel, string benchmark, double score, string effect, double radarValue, int rungs)
         {
             IsOpen = isOpen;
             Title = title;
@@ -17,6 +17,7 @@ namespace IdleAGI.Core.Presentation
             Score = score;
             Effect = effect;
             RadarValue = radarValue;
+            Rungs = rungs;
         }
 
         public bool IsOpen { get; }
@@ -28,14 +29,17 @@ namespace IdleAGI.Core.Presentation
         /// <summary>"Object Recognition 42%", or the opening hint while locked.</summary>
         public string Benchmark { get; }
 
-        /// <summary>Score on the current benchmark (0..1), for the bar.</summary>
+        /// <summary>Score on the current benchmark (0..1), as in the <see cref="Benchmark"/> text.</summary>
         public double Score { get; }
 
         /// <summary>"Image product: +67% Funding"; empty while locked.</summary>
         public string Effect { get; }
 
-        /// <summary>Radar radius, 0..1.</summary>
+        /// <summary>Progress through the whole ladder, 0..1: the radar radius and the row's segmented bar.</summary>
         public double RadarValue { get; }
+
+        /// <summary>Benchmarks in the ladder: segments of the row bar and rings of the radar.</summary>
+        public int Rungs { get; }
 
         public static DomainRowState Create(GameSimulation sim, DomainDefinition domain)
         {
@@ -43,7 +47,7 @@ namespace IdleAGI.Core.Presentation
             if (!progress.IsOpen)
             {
                 string hint = "Opens in " + sim.Content.Eras[domain.OpenEra].DisplayName;
-                return new DomainRowState(false, FeatureTeaser.Label, FeatureTeaser.Label, hint, 0d, string.Empty, 0d);
+                return new DomainRowState(false, FeatureTeaser.Label, FeatureTeaser.Label, hint, 0d, string.Empty, 0d, domain.Benchmarks.Count);
             }
 
             string benchmark = progress.IsComplete
@@ -57,7 +61,8 @@ namespace IdleAGI.Core.Presentation
                 benchmark,
                 progress.CurrentScore,
                 DescribeEffect(domain, progress.EffectBonus),
-                progress.LadderShare);
+                progress.LadderShare,
+                domain.Benchmarks.Count);
         }
 
         public static string DescribeEffect(DomainDefinition domain, double bonus)

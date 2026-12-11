@@ -30,7 +30,13 @@ namespace IdleAGI.Runtime.UI
         public BenchmarksView(VisualElement root, ContentCatalog content)
         {
             _fundingSplit = root.Q<Label>("funding-split");
-            _radar = new RadarChart();
+            int rungs = 1;
+            foreach (DomainDefinition domain in content.Domains)
+            {
+                rungs = System.Math.Max(rungs, domain.Benchmarks.Count);
+            }
+
+            _radar = new RadarChart(rungs);
             _radar.style.flexGrow = 1;
             root.Q<VisualElement>("radar").Add(_radar);
 

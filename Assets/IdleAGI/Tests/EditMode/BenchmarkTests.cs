@@ -160,7 +160,9 @@ namespace IdleAGI.Core.Tests
             Assert.That(art.Title, Is.EqualTo("Vision & Art"));
             Assert.That(art.Benchmark, Is.EqualTo("Object Recognition 50%"), "7 is halfway from 4 to 10");
             Assert.That(art.Effect, Is.EqualTo("Image product: +30% Funding"));
-            Assert.That(art.RadarValue, Is.EqualTo(0.3d).Within(1e-3));
+            Assert.That(art.RadarValue, Is.EqualTo(0.3d).Within(1e-3), "1.5 of 5 rungs: the radar and the segmented bar agree");
+            Assert.That(art.Score, Is.EqualTo(0.5d).Within(1e-3));
+            Assert.That(art.Rungs, Is.EqualTo(5));
 
             var writing = DomainRowState.Create(sim, Domain(sim, "dom.writing"));
             Assert.That(writing.IsOpen, Is.False);
