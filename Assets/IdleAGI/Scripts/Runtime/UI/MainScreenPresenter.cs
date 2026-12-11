@@ -215,7 +215,7 @@ namespace IdleAGI.Runtime.UI
         private void OnIntelligenceDetails(VisualElement anchor)
         {
             IntelligenceProgress progress = IntelligenceProgress.Create(Sim, _preferences.Scientific);
-            _tooltip.Show(anchor, "Intelligence " + progress.Value, progress.NextPointLabel + "\n" + progress.Explainer);
+            _tooltip.Show(anchor, "Intelligence " + progress.Value, progress.NextEraLabel + "\n" + progress.NextPointLabel + "\n" + progress.Explainer);
         }
 
         private void OnBuyModeChanged(BuyMode mode)

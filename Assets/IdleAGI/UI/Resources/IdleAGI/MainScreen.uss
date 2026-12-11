@@ -103,15 +103,6 @@
 
 .intel__value--punch { scale: 1.06 1.06; }
 
-.intel-bar {
-    width: 180px;
-    height: 4px;
-    margin-top: 6px;
-    background-color: var(--c-panel-2);
-}
-
-.intel-bar__fill { height: 100%; width: 0; background-color: var(--c-intelligence); }
-.intel__next { margin-top: 4px; font-size: 9px; color: var(--c-muted); }
 
 .model-area { flex-grow: 1; align-items: center; justify-content: center; padding-bottom: 40px; }
 
@@ -156,7 +147,8 @@
 
 /* Upgrades page: section buttons, buy modes, a wallet line, then the list */
 .sections { flex-direction: row; flex-grow: 1; }
-.section { height: 22px; padding: 0 8px; margin-right: 2px; font-size: 10px; }
+/* Fixed width: a button with a child (the badge) no longer sizes itself to its text. */
+.section { width: 64px; height: 22px; padding: 0; margin-right: 2px; font-size: 10px; -unity-text-align: middle-center; }
 .section--selected { background-color: var(--c-intelligence); color: var(--c-bg); border-color: var(--c-intelligence); }
 .buy-modes { flex-direction: row; }
 .buy-mode { width: 34px; height: 18px; padding: 0; margin-left: 2px; }

@@ -18,10 +18,6 @@
                     <ui:VisualElement name="intelligence" class="intel">
                         <ui:Label text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
                         <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
-                        <ui:VisualElement class="intel-bar" picking-mode="Ignore">
-                            <ui:VisualElement name="intelligence-fill" class="intel-bar__fill" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:Label name="next-era" text="" class="intel__next" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:VisualElement class="model-area">
                         <ui:VisualElement name="model" class="model">
