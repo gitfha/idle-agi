@@ -4,7 +4,7 @@ namespace IdleAGI.Core.Content
 {
     /// <summary>
     /// Content for Milestone 1 (Prototype): 6 hardware tiers and 3 researchers.
-    /// Hardware numbers come straight from the GDD tables. Researcher costs and outputs are
+    /// Hardware follows the GDD except for the faster starter calculator. Researcher costs and outputs are
     /// not in the GDD yet: they are placeholders (paid in Compute) to be balanced.
     /// </summary>
     public static class PrototypeContent
@@ -18,7 +18,7 @@ namespace IdleAGI.Core.Content
         {
             return new[]
             {
-                Hardware("hw.pocket_calculator", "Pocket Calculator", "Hand-tuned weights, one at a time.", 0, 15, 0.1),
+                Hardware("hw.pocket_calculator", "Pocket Calculator", "Hand-tuned weights, one at a time.", 0, 15, 0.4),
                 Hardware("hw.beige_desktop", "Beige Desktop", "Runs backprop overnight. Loudly.", 0, 100, 1),
                 Hardware("hw.gaming_gpu", "Gaming GPU", "Built for games, perfect for matrix math.", 1, 1_100, 8),
                 Hardware("hw.gpu_rig", "GPU Rig", "Two cards, one dorm room, AlexNet vibes.", 1, 12_000, 47),

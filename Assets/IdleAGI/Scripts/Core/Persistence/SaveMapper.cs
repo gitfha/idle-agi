@@ -24,6 +24,7 @@ namespace IdleAGI.Core.Persistence
                 SavedAtUtcTicks = utcNow.ToUniversalTime().Ticks,
                 Compute = state.Compute,
                 Research = state.Research,
+                HasPerceptron = state.HasPerceptron,
                 LifetimeCompute = state.LifetimeCompute,
                 TotalTaps = state.TotalTaps,
                 PlaySeconds = state.PlaySeconds,
@@ -47,12 +48,12 @@ namespace IdleAGI.Core.Persistence
                 throw new NotSupportedException("Save version " + data.Version + " is newer than this build supports.");
             }
 
-            // Future: if (data.Version < 2) MigrateV1ToV2(data); ...
-
             var state = new GameState
             {
                 Compute = Sanitize(data.Compute),
                 Research = Sanitize(data.Research),
+                // Version 1 predates breakthroughs. Keep its full RP balance.
+                HasPerceptron = data.Version >= 2 && data.HasPerceptron,
                 LifetimeCompute = Sanitize(data.LifetimeCompute),
                 TotalTaps = Math.Max(0, data.TotalTaps),
                 PlaySeconds = Sanitize(data.PlaySeconds),

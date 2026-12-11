@@ -10,10 +10,14 @@ namespace IdleAGI.Core.Content
         public double CostGrowth { get; set; } = 1.15;
 
         /// <summary>k in Capability = k * log10(total FLOP) * multipliers. Tune.</summary>
-        public double CapabilityScale { get; set; } = 2.5;
+        public double CapabilityScale { get; set; } = 3.2;
 
         /// <summary>Compute earned per tap before upgrades. Tune.</summary>
         public double BaseComputePerTap { get; set; } = 1.0;
+
+        public double PerceptronCost { get; set; } = 4;
+
+        public double PerceptronTapMultiplier { get; set; } = 2;
 
         /// <summary>GDD: tap rate capped at 20/s.</summary>
         public int MaxTapsPerSecond { get; set; } = 20;

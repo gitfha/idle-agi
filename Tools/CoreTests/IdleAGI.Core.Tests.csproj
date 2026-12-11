@@ -15,6 +15,10 @@
 
   <ItemGroup>
     <Compile Include="../../Assets/IdleAGI/Scripts/Core/**/*.cs" />
+    <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/GarageScreen.cs" />
+    <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/GarageArt.cs" />
+    <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/PixelCanvas.cs" />
+    <Compile Include="GarageScreenTests.cs" />
     <Compile Include="../../Assets/IdleAGI/Tests/EditMode/**/*.cs" />
   </ItemGroup>
 

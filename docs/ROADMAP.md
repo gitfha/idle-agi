@@ -14,10 +14,11 @@ Legend: ✅ done · 🔜 next · ⬜ planned
 | # | Step | Status |
 |---|------|--------|
 | 1.1 | **Foundation.** Project layout and assemblies, pure-C# simulation core, cost curve, number formatting (SI FLOP units, scientific toggle), Capability and eras, offline progress, save/load with backup, unit tests, CI, temporary debug HUD | ✅ |
-| 1.2 | **Verify in Unity.** Open the project, run the EditMode tests in Test Runner, press Play, commit Unity's generated files | 🔜 *(you)* |
-| 1.3 | **Real UI shell.** `Main` scene, portrait 360×640 pixel-perfect camera, the 5 layout zones from the GDD (top bar, diorama placeholder, model, bottom sheet, tab bar), Hardware and Research tabs, buy ×1/×10/×max. Replaces `DebugHud` | ⬜ |
-| 1.4 | **Game feel.** Tap pixel burst, counter tick, haptics, long-press tooltips, purchase chirp. Adds a presentation event channel (Core raises events, Runtime reacts) | ⬜ |
-| 1.5 | **Balance simulator.** Headless console tool in `Tools/` that plays the Core with a bot and reports time-to-era, so balancing uses numbers, not guesses | ⬜ |
+| 1.2 | **Verify in Unity.** Generated project settings are checked in. Run the EditMode tests and play Main in portrait. | 🔜 *(local verification)* |
+| 1.3 | **Garage screen.** Main scene, 360×640 integer-scaled pixel canvas, lab, neuron, Hardware / Research / Lab tabs, paged shop, ×1/×10/Max. | ✅ implemented, Unity playtest pending |
+| 1.4 | **Game feel.** Animated model, rain, grouped purchases, tap bursts, audio, optional purchase vibration. Long-press explainers, counter tweens and device tuning remain. | 🔜 |
+| 1.4b | **First breakthrough.** Perceptron doubles taps for 4 RP. Version 1 saves keep their existing balances. | ✅ |
+| 1.5 | **Balance simulator.** Run `dotnet run --project Tools/Balance -c Release` for the starter strategy and time to Eras 1 and 2. | ✅ |
 | 1.6 | **Prototype playtest** on a real phone (Android dev build first) | ⬜ |
 
 ## Milestone 2 — Vertical slice: Eras 0–2 *(GDD: ~8 weeks)*
@@ -64,7 +65,7 @@ Global release on iOS and Android.
 ## Decisions log
 | Decision | Why |
 |---|---|
-| **Unity 6 (6000.6) instead of Godot** (the GDD suggests Godot) | The team's chosen engine. Pixel-perfect scaling comes from URP's Pixel Perfect Camera |
+| **Unity 6 (6000.6) instead of Godot** (the GDD suggests Godot) | The team's chosen engine. The prototype uses a point-filtered software overlay scaled to the safe area |
 | **Game rules in a pure C# assembly** (`IdleAGI.Core`, no UnityEngine) | Testable in milliseconds, runs in CI without a Unity license, enables the headless balance simulator, and keeps rules out of MonoBehaviours |
 | **`double` for all currencies** | Max ≈ 1.8×10³⁰⁸. The GDD's largest named unit (Matrioshka) is far below that. Revisit only if prestige multipliers push past ~10³⁰⁰ |
 | **Content defined in C# catalogs** (for now) | Diffable, reviewable in PRs, validated by tests, and editable without the Unity editor. Revisit ScriptableObjects or JSON if a non-programmer needs to edit balance in-editor |
@@ -74,8 +75,8 @@ Global release on iOS and Android.
 ## Open questions
 From the GDD (still open) plus ones found while building:
 - [ ] **Researcher costs** are not in the GDD. Assumed: paid in **Compute**, with placeholder prices. Confirm currency and numbers
-- [ ] **Capability scale k** is set to 2.5 (Era 1 ≈ 10⁴ FLOP, Era 2 ≈ 10¹⁰ FLOP). Needs the balance simulator
-- [ ] **Perceptron breakthrough "unlocks taps ×2"**: tapping currently works from the start. Is that the intent?
+- [ ] **Capability scale k** is provisionally 3.2. At 2 taps/s until Perceptron and continuous automated purchases afterwards, the simulator reaches Era 1 in 4m45s and Era 2 in 8h44m. Retune when more breakthroughs arrive.
+- [x] **Perceptron** doubles taps. The first calculator costs 15 FLOP and produces 0.4 FLOP/s for a 37.5 s payback.
 - [ ] Should the Alignment Gap stay hidden until Interpretability?
 - [ ] How punishing should incidents be?
 - [ ] One rival lab or several with personalities?

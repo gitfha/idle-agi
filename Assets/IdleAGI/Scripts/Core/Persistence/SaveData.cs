@@ -10,12 +10,13 @@ namespace IdleAGI.Core.Persistence
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int Version = CurrentVersion;
         public long SavedAtUtcTicks;
         public double Compute;
         public double Research;
+        public bool HasPerceptron;
         public double LifetimeCompute;
         public long TotalTaps;
         public double PlaySeconds;

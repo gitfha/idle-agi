@@ -32,7 +32,22 @@ namespace IdleAGI.Core.Simulation
 
         public double ResearchPerSecond => ProductionPerSecond(Currency.Research);
 
-        public double ComputePerTap => Balance.BaseComputePerTap;
+        public double ComputePerTap => Balance.BaseComputePerTap *
+            (State.HasPerceptron ? Balance.PerceptronTapMultiplier : 1d);
+
+        public bool CanResearchPerceptron => !State.HasPerceptron && State.Research >= Balance.PerceptronCost;
+
+        public bool TryResearchPerceptron()
+        {
+            if (!CanResearchPerceptron)
+            {
+                return false;
+            }
+
+            Spend(Currency.Research, Balance.PerceptronCost);
+            State.HasPerceptron = true;
+            return true;
+        }
 
         /// <summary>Capability = k * log10(total FLOP). Breakthrough multipliers arrive in Milestone 2.</summary>
         public double Capability => Balance.CapabilityScale * Math.Log10(1d + State.LifetimeCompute);

@@ -15,6 +15,8 @@ namespace IdleAGI.Core.State
 
         public double Research { get; set; }
 
+        public bool HasPerceptron { get; set; }
+
         /// <summary>All compute earned this run, spent or not. Drives Capability.</summary>
         public double LifetimeCompute { get; set; }
 

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "Assets/IdleAGI/Scripts/Core/**"
+      - "Assets/IdleAGI/Scripts/Runtime/**"
       - "Assets/IdleAGI/Tests/**"
       - "Tools/CoreTests/**"
       - ".github/workflows/core-tests.yml"

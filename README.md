@@ -10,6 +10,11 @@ A portrait pixel-art idle clicker about growing an AI lab. Unity 6000.6.11f1.
 1. Install [Git LFS](https://git-lfs.com) once: `git lfs install`
 2. Clone this repo.
 3. In **Unity Hub** → **Projects** → **Add** → **Add project from disk** → pick this folder.
-4. If Hub says the editor version isn't installed, pick any Unity 6 version you have.
-   Unity fills in `Packages/` and the rest of `ProjectSettings/` on first open.
-5. Commit the generated `Packages/` and `ProjectSettings/` files (plus any `.meta` files).
+4. Open with Unity 6000.6.11f1. Open `Assets/IdleAGI/Main.unity`, choose a portrait Game view (e.g. 1080×1920), and press Play.
+5. Tap the glowing neuron. Buy a Pocket Calculator for 15 FLOP, then go to Research to hire a Grad Student for 50 FLOP. At 4 RP learn Perceptron and check that taps now give 2 FLOP. Look for an amber model and listen for a rising chime.
+6. Stop and restart Play to verify the save. After at least a minute away with a generator, collect the offline report. The Lab tab includes sound, vibration, notation, save and reset controls. Reset erases local progress after a second press.
+
+## Checks
+- Unity Editor → Window → General → Test Runner → EditMode → Run All.
+- .NET 8 core and portable UI checks: `dotnet test Tools/CoreTests/IdleAGI.Core.Tests.csproj`.
+- Starter balance benchmark: `dotnet run --project Tools/Balance -c Release`.

@@ -1,11 +1,62 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Simulation;
+using IdleAGI.Core.Persistence;
 using NUnit.Framework;
 
 namespace IdleAGI.Core.Tests
 {
     public class GameSimulationTests
     {
+        [Test]
+        public void FirstMinute_CanFundPerceptronWithTwoTapsPerSecond()
+        {
+            var sim = TestFactory.CreateSimulation();
+            var calculator = sim.Content.GetGenerator("hw.pocket_calculator");
+            var student = sim.Content.GetGenerator("rs.grad_student");
+            for (int second = 0; second < 60 && !sim.State.HasPerceptron; second++)
+            {
+                sim.TryTap();
+                sim.TryTap();
+                if (sim.GetOwned(calculator) == 0)
+                {
+                    sim.TryBuy(calculator, 1);
+                }
+                else if (sim.GetOwned(student) == 0)
+                {
+                    sim.TryBuy(student, 1);
+                }
+
+                sim.Tick(1);
+                sim.TryResearchPerceptron();
+            }
+
+            Assert.That(sim.ComputePerSecond, Is.EqualTo(0.4));
+            Assert.That(sim.ComputePerTap, Is.EqualTo(2));
+            Assert.That(sim.State.Research, Is.EqualTo(0).Within(1e-8));
+        }
+
+        [Test]
+        public void Perceptron_ChargesOnceAndSurvivesReload()
+        {
+            var sim = TestFactory.CreateSimulation();
+            sim.State.Research = 3;
+            Assert.That(sim.TryResearchPerceptron(), Is.False);
+            Assert.That(sim.State.Research, Is.EqualTo(3));
+            sim.State.Research = 10;
+            Assert.That(sim.TryResearchPerceptron(), Is.True);
+            var data = SaveMapper.ToSaveData(sim.State, System.DateTime.UtcNow);
+            var loaded = TestFactory.CreateSimulation(SaveMapper.FromSaveData(data, sim.Content));
+            Assert.That(loaded.TryResearchPerceptron(), Is.False);
+            Assert.That(loaded.State.Research, Is.EqualTo(6));
+            loaded.TryTap();
+            Assert.That(loaded.State.Compute, Is.EqualTo(2));
+
+            data.Version = 1;
+            var legacy = TestFactory.CreateSimulation(SaveMapper.FromSaveData(data, sim.Content));
+            Assert.That(legacy.ComputePerTap, Is.EqualTo(1));
+            Assert.That(legacy.State.Research, Is.EqualTo(6));
+        }
+
         [Test]
         public void NewGame_StartsEmptyInFirstEra()
         {

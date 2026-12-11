@@ -41,8 +41,10 @@ Tools/CoreTests/   .NET project that compiles Core + tests for CI and Unity-less
   ```
 
 ## Runtime flow
-1. `GameBootstrap` is created on Play. For now it is auto-spawned in any scene; a proper
-   `Main` scene comes in step 1.3.
+1. `Assets/IdleAGI/Main.unity` contains the camera, `GameBootstrap` and `GarageHud`. An empty editor scene also auto-spawns the bootstrap and HUD on Play.
 2. It loads `save.json` (or the `.bak`), rebuilds `GameState`, and applies offline progress.
 3. Each frame: `Simulation.Tick(dt)`, with dt clamped to 1 s. It autosaves every 30 s and on
    pause and quit. On resume, the time away is credited through the offline rules.
+
+4. `GarageHud` maps safe-area input to the 360×640 screen. `GarageScreen` handles actions and draws the interface using `PixelCanvas` and `GarageArt`. The point-filtered texture overlays the garage background. Only the presenter uses Unity APIs. The .NET test project also compiles these three portable presentation files and exercises them in `Tools/CoreTests/GarageScreenTests.cs`.
+5. `Tools/Balance` runs the same Core in one-second increments. It buys a calculator and a student, then picks the unlocked hardware with the shortest payback. It stops tapping after Perceptron. This is a continuous-session benchmark, not an offline player model.

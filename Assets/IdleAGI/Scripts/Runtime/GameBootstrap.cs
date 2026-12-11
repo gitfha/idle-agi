@@ -29,7 +29,7 @@ namespace IdleAGI.Runtime
         /// <summary>Set when the player returns after a meaningful absence; the UI shows and clears it.</summary>
         public OfflineReport? PendingOfflineReport { get; set; }
 
-        // Until the real scene exists (Milestone 1, step 3), spawn the game in whatever scene is open.
+        // Also support quick Play from an empty editor scene.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureExists()
         {
@@ -37,7 +37,7 @@ namespace IdleAGI.Runtime
             {
                 var root = new GameObject("IdleAGI");
                 root.AddComponent<GameBootstrap>();
-                root.AddComponent<DebugHud>();
+                root.AddComponent<GarageHud>();
             }
         }
 
