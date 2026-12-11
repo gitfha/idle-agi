@@ -9,8 +9,9 @@ namespace IdleAGI.Core.Presentation
     /// <summary>What one domain row on the Training tab shows.</summary>
     public readonly struct TrainingRowState
     {
-        private TrainingRowState(bool isOpen, string title, string share, string rlBonus, bool canDecrease, bool canIncrease)
+        private TrainingRowState(bool isOpen, string title, string share, string rlBonus, bool canDecrease, bool canIncrease, string benefit = "")
         {
+            Benefit = benefit;
             IsOpen = isOpen;
             Title = title;
             Share = share;
@@ -18,6 +19,8 @@ namespace IdleAGI.Core.Presentation
             CanDecrease = canDecrease;
             CanIncrease = canIncrease;
         }
+
+        public string Benefit { get; }
 
         public bool IsOpen { get; }
 
@@ -41,13 +44,23 @@ namespace IdleAGI.Core.Presentation
             }
 
             int weight = sim.GetFocusWeight(domain);
+            var progress = sim.GetDomainProgress(domain);
+            string benefit = DomainRowState.DescribeEffect(domain, progress.EffectBonus)
+                + "\n" + (progress.IsComplete ? "Ladder complete" : "Target: " + progress.CurrentBenchmark.DisplayName);
+            if (sim.CurrentRival != null && sim.CurrentRival.CatchUp && sim.RivalDomain == domain)
+            {
+                benefit += "\n" + StoryText.RivalRow(sim, sim.CurrentRival)
+                    + "\n" + (sim.IsDefendingRival
+                        ? "Defending · " + PaperText.Seconds(System.Math.Ceiling(sim.CurrentRival.RemainingSeconds / sim.RivalRecoveryRate)) + " left"
+                        : "Defend with at least " + TrainingText.Percent(sim.Balance.RivalFocusShare) + " of RL");
+            }
             return new TrainingRowState(
                 true,
                 domain.DisplayName,
                 TrainingText.Percent(sim.GetFocusShare(domain)) + " of RL",
                 Bonus(sim, domain),
                 weight > 0,
-                weight < sim.Balance.RlMaxFocus);
+                weight < sim.Balance.RlMaxFocus, benefit);
         }
 
         private static string Bonus(GameSimulation sim, DomainDefinition domain)

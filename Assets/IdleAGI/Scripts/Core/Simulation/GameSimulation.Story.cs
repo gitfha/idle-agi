@@ -55,6 +55,13 @@ namespace IdleAGI.Core.Simulation
             }
         }
 
+        /// <summary>Only productive training in the contested domain speeds up recovery.</summary>
+        public bool IsDefendingRival => CurrentRival != null && CurrentRival.CatchUp
+            && RivalDomain != null && RlComputePerSecond > 0
+            && GetFocusShare(RivalDomain) >= Balance.RivalFocusShare;
+
+        public double RivalRecoveryRate => IsDefendingRival ? Balance.RivalFocusSpeed : 1d;
+
         /// <summary>The benchmark position the rival announced (catch-up version), for display.</summary>
         public DomainProgress RivalTarget(RivalChallenge rival)
         {
@@ -240,7 +247,7 @@ namespace IdleAGI.Core.Simulation
                     return;
                 }
 
-                rival.RemainingSeconds -= seconds;
+                rival.RemainingSeconds -= seconds * RivalRecoveryRate;
                 if (rival.RemainingSeconds <= 0d)
                 {
                     EndRival(RivalOutcome.Faded);

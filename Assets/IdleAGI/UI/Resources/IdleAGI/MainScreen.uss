@@ -6,14 +6,14 @@
     --c-panel-2: #283057;
     --c-line: #39437a;
     --c-text: #e8ecff;
-    --c-muted: #8a93c0;
+    --c-muted: #b2badc;
     --c-compute: #ffcc4d;
     --c-research: #7fd4ff;
     --c-intelligence: #c59bff;
     --c-ok: #5be37d;
     --c-funding: #5be37d;
     --c-danger: #ff6b6b;
-    --c-disabled: #4a5070;
+    --c-disabled: #838db6;
 }
 
 .hidden { display: none; }
@@ -69,9 +69,9 @@
 }
 
 .header__era { flex-grow: 1; font-size: 10px; color: var(--c-muted); }
-.menu-button { height: 22px; font-size: 9px; padding: 0 6px; -unity-text-align: middle-center; }
+.menu-button { height: 26px; font-size: 9px; padding: 0 6px; -unity-text-align: middle-center; }
 /* Fixed size, like the menu button; the count and the green outline say there is something new. */
-.inbox-button { width: 60px; height: 22px; font-size: 9px; padding: 0; margin-right: 4px; -unity-text-align: middle-center; }
+.inbox-button { width: 60px; height: 26px; font-size: 9px; padding: 0; margin-right: 4px; -unity-text-align: middle-center; }
 .inbox-button--new { border-color: var(--c-ok); color: var(--c-ok); }
 
 /* Pages: one per tab, filling the space between header and tab bar */
@@ -93,7 +93,7 @@
 .page--lab { align-items: center; }
 
 /* Readout: small caption over a big number; hold it for the scaling-law explainer. */
-.intel { align-items: center; margin-top: 36px; padding: 4px 16px; }
+.intel { align-items: center; margin-top: 9px; padding: 4px 16px; }
 .intel__label { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; }
 .intel__value {
     font-size: 32px;
@@ -107,24 +107,19 @@
 .intel__value--punch { scale: 1.06 1.06; }
 
 
-.model-area { flex-grow: 1; align-items: center; justify-content: center; padding-bottom: 40px; }
-
-.model {
-    width: 140px;
-    height: 140px;
-    border-radius: 70px;
-    border-width: 4px;
+.lab-art { position: absolute; width: 360px; height: 556px; left: 0; top: 0; }
+.lab-hint { position: absolute; top: 76px; color: var(--c-muted); font-size: 10px; }
+.model-area { position: absolute; left: 90px; top: 194px; width: 180px; height: 188px; }
+.model { flex-grow: 1; align-items: center; justify-content: flex-end; }
+.model__tap {
+    padding: 4px 10px;
+    background-color: #10152a;
+    border-bottom-width: 2px;
     border-color: var(--c-compute);
-    background-color: #3a2f12;
-    align-items: center;
-    justify-content: center;
-    transition-property: scale;
-    transition-duration: 0.06s;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: var(--c-compute);
 }
-
-.model--pressed { scale: 0.92 0.92; }
-.model__label { font-size: 22px; -unity-font-style: bold; color: var(--c-compute); }
-.model__tap { font-size: 10px; color: var(--c-compute); }
 
 /* Toast banner under the header, over every page */
 .toast {
@@ -151,10 +146,10 @@
 /* Upgrades page: section buttons, buy modes, a wallet line, then the list */
 .sections { flex-direction: row; flex-grow: 1; }
 /* Fixed width: a button with a child (the badge) no longer sizes itself to its text. */
-.section { width: 64px; height: 22px; padding: 0; margin-right: 2px; font-size: 10px; -unity-text-align: middle-center; }
+.section { width: 64px; height: 26px; padding: 0; margin-right: 2px; font-size: 10px; -unity-text-align: middle-center; }
 .section--selected { background-color: var(--c-intelligence); color: var(--c-bg); border-color: var(--c-intelligence); }
 .buy-modes { flex-direction: row; }
-.buy-mode { width: 34px; height: 18px; padding: 0; margin-left: 2px; }
+.buy-mode { width: 38px; height: 26px; padding: 0; margin-left: 2px; }
 .buy-mode--selected { background-color: var(--c-compute); color: var(--c-bg); border-color: var(--c-compute); }
 
 .wallet {
@@ -174,16 +169,16 @@
 .row {
     flex-direction: row;
     align-items: center;
-    height: 38px;
+    min-height: 54px;
     padding: 0 6px;
     border-bottom-width: 1px;
     border-color: var(--c-panel-2);
 }
 
-.row__text { flex-grow: 1; }
+.row__text { flex-grow: 1; flex-shrink: 1; padding: 5px 0; }
 .row__title { font-size: 11px; -unity-font-style: bold; }
 .row__detail { font-size: 9px; color: var(--c-muted); }
-.row__buy { width: 104px; height: 30px; -unity-text-align: middle-center; white-space: normal; }
+.row__buy { width: 100px; height: 38px; flex-shrink: 0; -unity-text-align: middle-center; white-space: normal; }
 .row--locked .row__title { color: var(--c-disabled); }
 .row { transition-property: background-color; transition-duration: 0.25s; }
 .row--flash { background-color: var(--c-line); transition-duration: 0.02s; }
@@ -254,7 +249,7 @@
 .training-row__text { flex-grow: 1; flex-shrink: 1; }
 .training-row__title { font-size: 11px; -unity-font-style: bold; }
 .training-row__bonus { font-size: 9px; color: var(--c-muted); }
-.training-row__button { width: 24px; height: 22px; padding: 0; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.training-row__button { width: 32px; height: 32px; padding: 0; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .training-row__share { width: 64px; font-size: 10px; -unity-text-align: middle-center; color: var(--c-compute); }
 .training-row--locked .training-row__title { color: var(--c-disabled); }
 
@@ -445,3 +440,25 @@
 .popup__button--danger { color: var(--c-danger); }
 .popup__toggle { margin: 4px 0; }
 .popup__toggle .unity-base-field__label { color: var(--c-text); font-size: 10px; min-width: 0; }
+
+/* These selectors also override the built-in .unity-button and .unity-label defaults. */
+.pixel-icon { width: 32px; height: 32px; flex-shrink: 0; margin-right: 7px; }
+.unity-button.tab { padding: 20px 0 0 0; -unity-text-align: middle-center; align-items: center; }
+.tab-icon { position: absolute; top: 5px; width: 16px; height: 16px; margin-right: 0; }
+.tab--teased .tab-icon { display: none; }
+.unity-button.tab--teased { padding-top: 0; }
+.unity-button.tab--selected { border-top-width: 2px; border-top-color: var(--c-compute); }
+.unity-label.row__detail, .unity-label.training-row__bonus { font-size: 10px; white-space: normal; }
+.unity-label.row__title { white-space: normal; }
+.purchase-preview, .training-benefit { font-size: 10px; margin-top: 2px; color: var(--c-research); white-space: normal; }
+.unity-button.row__buy:enabled { color: var(--c-funding); border-color: var(--c-funding); }
+.row--upgrade .unity-button.row__buy:enabled { border-color: var(--c-intelligence); color: var(--c-intelligence); }
+.row--breakthrough .unity-button.row__buy:enabled { border-color: var(--c-compute); color: var(--c-compute); }
+.training-row { padding-top: 7px; padding-bottom: 7px; }
+.training-row__share { width: 58px; }
+.domain--rival { border-left-width: 3px; border-left-color: var(--c-danger); background-color: #35203a; }
+.eureka-emblem .pixel-icon { width: 48px; height: 48px; margin: 0 0 6px 0; }
+.archive-card { border-left-width: 3px; border-left-color: var(--c-compute); }
+.archive-card--locked { border-left-color: var(--c-line); }
+.archive-card__text, .archive-card__effect { white-space: normal; font-size: 11px; }
+.archive-card__tag { font-size: 9px; }

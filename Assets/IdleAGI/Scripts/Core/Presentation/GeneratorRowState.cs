@@ -1,4 +1,5 @@
 using IdleAGI.Core.Content;
+using IdleAGI.Core.Economy;
 using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Simulation;
 
@@ -17,7 +18,7 @@ namespace IdleAGI.Core.Presentation
             string buyLabel,
             string costLabel,
             bool canBuy,
-            int buyAmount)
+            int buyAmount, string preview = "")
         {
             IsLocked = isLocked;
             Title = title;
@@ -26,6 +27,7 @@ namespace IdleAGI.Core.Presentation
             CostLabel = costLabel;
             CanBuy = canBuy;
             BuyAmount = buyAmount;
+            Preview = preview;
         }
 
         public bool IsLocked { get; }
@@ -40,6 +42,8 @@ namespace IdleAGI.Core.Presentation
         public string CostLabel { get; }
 
         public bool CanBuy { get; }
+
+        public string Preview { get; }
 
         public int BuyAmount { get; }
 
@@ -58,14 +62,28 @@ namespace IdleAGI.Core.Presentation
                 ? "Owned " + owned + " · " + CurrencyFormatter.FormatRate(generator.Produces, sim.GetOutputPerSecond(generator), scientific)
                 : each + " each";
 
+            // Gross output includes active buffs. Training allocation affects the bank, not gross output.
+            double gain = amount * generator.BaseOutputPerSecond * sim.Modifiers.ForGenerator(generator);
+            gain *= generator.Produces == Currency.Compute
+                ? sim.Buffs.Multiplier(BuffTarget.ComputeOutput)
+                : sim.ResearchMultiplier * sim.Buffs.Multiplier(BuffTarget.Research);
+            string preview = "+" + CurrencyFormatter.FormatRate(generator.Produces, gain, scientific);
+            double cost = sim.GetCost(generator, amount);
+            double missing = cost - sim.GetBalance(generator.CostCurrency);
+            if (missing > 0 && generator.CostCurrency == Currency.Funding && sim.FundingPerSecond > 0)
+            {
+                double wait = System.Math.Ceiling(missing / sim.FundingPerSecond);
+                if (wait <= 86400) preview += "  ·  ~" + NumberFormatter.FormatDuration(wait);
+            }
+
             return new GeneratorRowState(
                 false,
                 generator.DisplayName,
                 detail,
                 "Buy " + amount,
-                CurrencyFormatter.Format(generator.CostCurrency, sim.GetCost(generator, amount), scientific),
+                CurrencyFormatter.Format(generator.CostCurrency, cost, scientific),
                 sim.CanBuy(generator, amount),
-                amount);
+                amount, preview);
         }
     }
 }

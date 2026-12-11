@@ -23,6 +23,16 @@ namespace IdleAGI.Runtime.UI
         private readonly List<Vertex> _vertices = new List<Vertex>();
         private readonly List<ushort> _indices = new List<ushort>();
         private readonly int _rings;
+        private static readonly Color32[] AxisColors =
+        {
+            new Color32(255, 190, 96, 255), new Color32(209, 157, 255, 255), new Color32(99, 245, 204, 255),
+            new Color32(109, 200, 255, 255), new Color32(255, 148, 183, 255), new Color32(191, 220, 114, 255),
+        };
+        private float[] _targets = Array.Empty<float>();
+        private float[] _previous = Array.Empty<float>();
+        private bool[] _open = Array.Empty<bool>();
+        private int _rival = -1;
+        private float _goal;
         private float[] _values = Array.Empty<float>();
 
         /// <param name="rings">Grid rings: one per benchmark of the ladder, so each ring is one saturated benchmark.</param>
@@ -35,20 +45,28 @@ namespace IdleAGI.Runtime.UI
         }
 
         /// <summary>Sets one value (0..1) and label per axis. Redraws only when something changed.</summary>
-        public void SetAxes(IReadOnlyList<string> labels, IReadOnlyList<float> values, IReadOnlyList<bool> open)
+        public void SetAxes(IReadOnlyList<string> labels, IReadOnlyList<float> values, IReadOnlyList<bool> open, int rival, float goal)
         {
             bool changed = _values.Length != values.Count;
             if (changed)
             {
                 _values = new float[values.Count];
+                _targets = new float[values.Count];
+                _previous = new float[values.Count];
+                _open = new bool[values.Count];
             }
 
+            changed |= _rival != rival || _goal != goal;
+            _rival = rival;
+            _goal = goal;
             for (int i = 0; i < values.Count; i++)
             {
                 float value = Mathf.Clamp01(values[i]);
-                if (Mathf.Abs(_values[i] - value) > 0.001f)
+                if (_open[i] != open[i] || Mathf.Abs(_targets[i] - value) > 0.001f)
                 {
-                    _values[i] = value;
+                    _open[i] = open[i];
+                    _targets[i] = value;
+                    if (!open[i]) _values[i] = _previous[i] = 0f;
                     changed = true;
                 }
             }
@@ -69,7 +87,9 @@ namespace IdleAGI.Runtime.UI
                     _labels[i].text = labels[i];
                 }
 
-                _labels[i].EnableInClassList("radar__label--locked", !open[i]);
+                Color32 tint = i == rival ? new Color32(255, 107, 107, 255)
+                    : open[i] ? AxisColors[i % AxisColors.Length] : new Color32(131, 141, 182, 255);
+                _labels[i].style.color = (Color)tint;
             }
 
             if (changed)
@@ -77,6 +97,32 @@ namespace IdleAGI.Runtime.UI
                 PlaceLabels();
                 MarkDirtyRepaint();
             }
+        }
+
+        // Keep a faint comparison outline from the last visit to Benchmarks.
+        public void Remember()
+        {
+            Array.Copy(_targets, _previous, _targets.Length);
+            MarkDirtyRepaint();
+        }
+
+        public void ResetHistory()
+        {
+            Array.Clear(_previous, 0, _previous.Length);
+            Array.Clear(_values, 0, _values.Length);
+            MarkDirtyRepaint();
+        }
+
+        public void Tick(float seconds)
+        {
+            bool redraw = false;
+            for (int i = 0; i < _values.Length; i++)
+            {
+                if (_values[i] == _targets[i]) continue;
+                _values[i] = Mathf.MoveTowards(_values[i], _targets[i], seconds * 2f);
+                redraw = true;
+            }
+            if (redraw) MarkDirtyRepaint();
         }
 
         private float Radius => Mathf.Max(0f, Mathf.Min(contentRect.width, contentRect.height) * 0.5f - LabelSpace);
@@ -140,7 +186,20 @@ namespace IdleAGI.Runtime.UI
             for (int i = 0; i < axes; i++)
             {
                 int next = (i + 1) % axes;
+                if (_previous[i] > 0f || _previous[next] > 0f)
+                    AddLine(Point(i, _previous[i]), Point(next, _previous[next]), new Color32(148, 161, 210, 156));
                 AddLine(Point(i, Shown(i)), Point(next, Shown(next)), OutlineColor);
+            }
+
+            // Keep a single active domain legible before the polygon has much area.
+            for (int i = 0; i < axes; i++)
+            {
+                if (!_open[i]) continue;
+                Color32 color = AxisColors[i % AxisColors.Length];
+                Vector2 at = Point(i, Shown(i));
+                AddLine(Center, at, color);
+                Marker(at, 3f, color);
+                if (i == _rival) Marker(Point(i, _goal), 4f, new Color32(255, 107, 107, 255));
             }
 
             MeshWriteData mesh = context.Allocate(_vertices.Count, _indices.Count);
@@ -153,6 +212,14 @@ namespace IdleAGI.Runtime.UI
             {
                 mesh.SetNextIndex(index);
             }
+        }
+
+        private void Marker(Vector2 at, float size, Color32 color)
+        {
+            Vector2 x = Vector2.right * size;
+            Vector2 y = Vector2.up * size;
+            AddTriangle(at - x, at + y, at + x, color);
+            AddTriangle(at - x, at - y, at + x, color);
         }
 
         private float Shown(int axis)

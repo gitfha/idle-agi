@@ -70,7 +70,10 @@ namespace IdleAGI.Core.Presentation
             DomainDefinition domain = sim.RivalDomain;
             string name = domain != null ? domain.DisplayName : rival.DomainId;
             return "It scores " + TargetText(sim, rival) + ". Customers are switching: " + penalty + " until our "
-                + name + " beats that (at most " + PaperText.Seconds(Math.Ceiling(rival.RemainingSeconds)) + "). RL focus and practice help.";
+                + name + " beats that (at most " + PaperText.Seconds(Math.Ceiling(rival.RemainingSeconds)) + "). "
+                + "Send at least " + TrainingText.Percent(sim.Balance.RivalFocusShare) + " of active RL to " + name
+                + " for " + sim.Balance.RivalFocusSpeed.ToString("0.#", CultureInfo.InvariantCulture)
+                + "× faster recovery. Only beating the score earns a bonus.";
         }
 
         /// <summary>The counter-launch button: "Counter-launch ($12.4K)".</summary>
@@ -83,6 +86,12 @@ namespace IdleAGI.Core.Presentation
         public static string RivalChip(GameSimulation sim, RivalChallenge rival)
         {
             string penalty = "Funding " + Penalty(rival.FundingMultiplier);
+            if (rival.CatchUp && sim.IsDefendingRival)
+            {
+                return "Defending " + sim.RivalDomain.DisplayName + " · " + penalty + " · "
+                    + PaperText.Seconds(Math.Ceiling(rival.RemainingSeconds / sim.RivalRecoveryRate)) + " left";
+            }
+
             return rival.CatchUp
                 ? "Rival · beat " + TargetText(sim, rival) + " · " + penalty
                 : "Rival launch · " + penalty + " · " + PaperText.Seconds(Math.Ceiling(rival.RemainingSeconds));

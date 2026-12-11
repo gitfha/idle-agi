@@ -54,6 +54,7 @@ namespace IdleAGI.Runtime.UI
 
             var top = new VisualElement();
             top.AddToClassList("archive-card__top");
+            top.Add(PixelIcon.Create(entry.IconId));
             top.Add(MakeLabel(entry.Title, "archive-card__title"));
             top.Add(MakeLabel(entry.Tag, "archive-card__tag"));
             card.Add(top);

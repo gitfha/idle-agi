@@ -16,9 +16,11 @@ namespace IdleAGI.Runtime.UI
 
         private readonly VisualElement _readout;
         private readonly Label _value;
+        private readonly Label _hint;
 
         public IntelligenceView(VisualElement root)
         {
+            _hint = root.Q<Label>("lab-hint");
             _readout = root.Q<VisualElement>("intelligence");
             _value = root.Q<Label>("intelligence-value");
 
@@ -42,6 +44,9 @@ namespace IdleAGI.Runtime.UI
         {
             IntelligenceProgress progress = IntelligenceProgress.Create(sim, scientific);
             _value.text = progress.Value;
+            _hint.text = progress.EraProgress >= 0.85f && sim.CurrentEra + 1 < sim.Content.Eras.Count
+                ? progress.NextEraLabel
+                : sim.State.TotalTaps < 10 ? "Hold Intelligence for details" : string.Empty;
         }
     }
 }

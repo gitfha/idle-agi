@@ -21,6 +21,7 @@ dotnet run -c Release --project Tools/BalanceSim -- --k 3 --tap 2 --profile casu
 Options: `--k` (Intelligence scale), `--growth` (cost growth per unit), `--tap` (compute per tap),
 `--investor-base` and `--investor-growth` (investor income: base × growth^Intelligence $/s),
 `--rival catchup|debuff` (which rival-event version runs), `--profile active|engaged|casual`, `--report <path>`.
+The bot waits for the Upgrades tab and Research section to unlock before buying from them.
 The bot answers every message with its first choice; during a rival event it puts all RL focus on the rival's domain
-and, in the catch-up version, pays for a counter-launch after 5 minutes of play. Breakthroughs are bought like other
+and, in the catch-up version, speeds up recovery. It tries a counter-launch if the challenge is still active after 5 minutes of play. Breakthroughs are bought like other
 Research upgrades; each profile's report has a table of when each one was discovered.

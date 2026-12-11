@@ -97,6 +97,17 @@ breakthrough (Perceptron, 25 RP) at about 1 min (target under 60 s). The first c
 (1.4^Intelligence), so Era 3 timing barely depends on the Era 2 costs; the last Era 2 breakthrough (Protein Folding)
 comes on day 13 engaged, after Era 3, and keeps Research useful for the plateau's end.
 
+### Lab and pacing update (step 2.12)
+The bot now waits for Upgrades and Research to unlock. With these gates, the original 25 RP
+Perceptron took 84 s of active play. At 5 RP it takes 51 s active, 56 s engaged and about 72 s casual.
+Era 3 still arrives at 36 h engaged and two days casual. See the [current report](balance/REPORT.md).
+
+The Lab changes with purchases, breakthroughs and training focus. Shop previews show the output gain
+and estimated wait. Benchmarks compare visits, Training shows the economic effects, and the Archive
+shares illustrations with the discovery cards. Check portrait layout, tap feedback and transitions in Unity.
+The bot now focuses training enough to clear catch-up penalties before its five-minute counter-launch
+decision. Playtest whether paying for instant relief is still appealing.
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -114,8 +125,8 @@ RL and one minigame, buffs and story events.
 | 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns. From Era 2, 20% of hardware output goes to RL (+2 skill per 10× RL compute, split by focus 0–5 per domain); "Rate the answers": 5 rounds of 6 s, 22 items; each run closes 15% × score × freshness of the gap to a practice limit (2 + half the Intelligence skill); freshness ×0.6 per run, full again after 5 min; save version 4 | ✅ |
 | 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up). 8 story beats (Eras 0–2) wait in an Inbox in the header; each choice gives Funding, Research, Compute, a buff or a cost. Rival events from Era 2 every 20–40 min of play; debuff (−20% Funding, 5 min) or catch-up (−25% until a domain beats the rival's announced score, max 15 min; beating it gives Funding ×2 for 60 s; or pay a counter-launch). Dev menu: switch the rival version, start a rival event. Save version 5 | ✅ |
 | 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive. 12 breakthroughs (4 per era, Eras 0–2), each needing the one before it in its era; they sit at the top of the Research section. Effects: hardware, researcher and tap multipliers, Intelligence ×1.05–1.1, papers twice as often. Buying one shows a "Eureka!" card; the Archive tab opens with the first and lists discovered cards ("???" for undiscovered ones of eras reached; later eras hidden) | ✅ |
-| 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | 🔜 |
-| 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
+| 2.12 | **Era transitions.** Animated pixel rooms and evolving model for Eras 0–2, using the existing unlock schedule. Device review pending | ✅ |
+| 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | 🔜 |
 | 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
 | 2.15 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
 

@@ -198,6 +198,47 @@ namespace IdleAGI.Core.Tests
         }
 
         [Test]
+        public void FocusedDefense_RequiresHardwareAndShare_PausesOfflineAndIsNotAWin()
+        {
+            var sim = RivalSim(RivalMode.CatchUp);
+            sim.StartRivalNow();
+            var domain = sim.RivalDomain;
+            sim.SetFocusWeight(domain, 3);
+            Assert.That(sim.IsDefendingRival, Is.False, "no hardware to train with");
+            sim.State.SetOwned("hw.pocket_calculator", 1);
+            sim.SetFocusWeight(domain, 2);
+            sim.Tick(1);
+            Assert.That(sim.CurrentRival.RemainingSeconds, Is.EqualTo(899));
+            sim.SetFocusWeight(domain, 3);
+            Assert.That(sim.GetFocusShare(domain), Is.EqualTo(0.6).Within(1e-8));
+            Assert.That(sim.IsDefendingRival, Is.True);
+            Assert.That(TrainingRowState.Create(sim, domain).Benefit, Contains.Substring("Defending"));
+            sim.Tick(1);
+            Assert.That(sim.CurrentRival.RemainingSeconds, Is.EqualTo(895));
+            sim.ApplyOfflineProgress(60);
+            Assert.That(sim.CurrentRival.RemainingSeconds, Is.EqualTo(895));
+            sim.SetFocusWeight(domain, 1);
+            sim.Tick(3);
+            Assert.That(sim.CurrentRival.RemainingSeconds, Is.EqualTo(892));
+            sim.SetFocusWeight(domain, 3);
+            sim.Tick(223);
+            Assert.That(sim.CurrentRival, Is.Null);
+            Assert.That(sim.Buffs.Multiplier(BuffTarget.Funding), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SimpleRival_IgnoresFocusedDefense()
+        {
+            var sim = RivalSim(RivalMode.Debuff);
+            sim.StartRivalNow();
+            sim.State.SetOwned("hw.beige_desktop", 1);
+            sim.SetFocusWeight(sim.RivalDomain, 5);
+            sim.Tick(5);
+            Assert.That(sim.IsDefendingRival, Is.False);
+            Assert.That(sim.CurrentRival.RemainingSeconds, Is.EqualTo(295));
+        }
+
+        [Test]
         public void RivalCatchUp_FadesAfterItsLongestTime()
         {
             var sim = RivalSim(RivalMode.CatchUp);

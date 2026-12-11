@@ -20,9 +20,9 @@
                         <ui:Label text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
                         <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
                     </ui:VisualElement>
-                    <ui:VisualElement class="model-area">
+                    <ui:Label name="lab-hint" class="lab-hint" picking-mode="Ignore" />
+                    <ui:VisualElement class="model-area" picking-mode="Ignore">
                         <ui:VisualElement name="model" class="model">
-                            <ui:Label text="TAP" class="model__label" picking-mode="Ignore" />
                             <ui:Label name="tap-value" text="+1 FLOP" class="model__tap" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -171,6 +171,7 @@
             <ui:VisualElement name="eureka-popup" class="overlay hidden">
                 <ui:VisualElement class="popup popup--eureka">
                     <ui:Label name="eureka-headline" text="EUREKA!" class="eureka__headline" />
+                    <ui:VisualElement name="eureka-emblem" class="eureka-emblem" picking-mode="Ignore" />
                     <ui:Label name="eureka-title" text="" class="popup__title eureka__title" />
                     <ui:Label name="eureka-tag" text="" class="eureka__tag" />
                     <ui:Label name="eureka-text" text="" class="story__text" />

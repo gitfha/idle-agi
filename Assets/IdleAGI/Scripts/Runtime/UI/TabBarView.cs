@@ -85,6 +85,9 @@ namespace IdleAGI.Runtime.UI
                     TabSelected?.Invoke(tab);
                 }
             };
+            var icon = PixelIcon.Create(tab.ToString());
+            icon.AddToClassList("tab-icon");
+            button.Add(icon);
             _buttons.Add(tab, button);
             _titles.Add(tab, button.text);
             _pages.Add(tab, root.Q<VisualElement>(pageName));

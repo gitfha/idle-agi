@@ -53,9 +53,9 @@ namespace IdleAGI.BalanceSim
                 + " · seed $" + F(balance.StartingFunding)
                 + " · rival events: " + (balance.RivalMode == RivalMode.CatchUp ? "catch-up" : "debuff"));
             md.AppendLine();
-            md.AppendLine("Bot: buys the hardware or hardware upgrade with the lowest time-to-afford + payback time; buys Research upgrades as soon as affordable; hires a researcher whenever one costs under "
-                + (Bot.ResearcherBudgetShare * 100).ToString("0", CultureInfo.InvariantCulture) + "% of the Funding in hand. Answers every message with its first choice. During a rival event it puts all RL focus on the rival's domain and, in the catch-up version, pays for a counter-launch after "
-                + FormatTime.Duration(SimulationRun.CounterLaunchAfterSeconds) + " of play.");
+            md.AppendLine("Bot: waits for Upgrades and Research to unlock before buying from each. Buys the hardware or hardware upgrade with the lowest time-to-afford + payback time; buys Research upgrades as soon as affordable; hires a researcher whenever one costs under "
+                + (Bot.ResearcherBudgetShare * 100).ToString("0", CultureInfo.InvariantCulture) + "% of the Funding in hand. Answers every message with its first choice. During a rival event it puts all RL focus on the rival's domain and, in the catch-up version, accelerates recovery and attempts to pay for a counter-launch after "
+                + FormatTime.Duration(SimulationRun.CounterLaunchAfterSeconds) + " of play if the challenge is still active.");
             md.AppendLine();
 
             foreach (SimulationRun run in runs)

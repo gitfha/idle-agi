@@ -51,12 +51,14 @@ namespace IdleAGI.Runtime.UI
             Root.Add(_rival);
         }
 
+        public bool IsRival => !string.IsNullOrEmpty(_last.Rival);
+
         public VisualElement Root { get; }
 
         public void Render(DomainRowState state)
         {
             if (_hasRendered && state.Benchmark == _last.Benchmark && state.Effect == _last.Effect && state.Title == _last.Title
-                && state.Rival == _last.Rival)
+                && state.Rival == _last.Rival && state.RadarValue == _last.RadarValue)
             {
                 return;
             }
@@ -70,6 +72,7 @@ namespace IdleAGI.Runtime.UI
             EnsureTicks(state.Rungs);
             _effect.text = state.Effect;
             _effect.style.display = state.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            Root.EnableInClassList("domain--rival", !string.IsNullOrEmpty(state.Rival));
             _rival.text = state.Rival;
             _rival.style.display = string.IsNullOrEmpty(state.Rival) ? DisplayStyle.None : DisplayStyle.Flex;
         }

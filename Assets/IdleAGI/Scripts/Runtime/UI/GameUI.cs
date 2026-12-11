@@ -80,6 +80,7 @@ namespace IdleAGI.Runtime.UI
 
         private void OnDestroy()
         {
+            _presenter?.Dispose();
             if (_panelSettings != null)
             {
                 Destroy(_panelSettings);

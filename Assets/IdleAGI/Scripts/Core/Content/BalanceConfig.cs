@@ -108,6 +108,10 @@ namespace IdleAGI.Core.Content
 
         public double RivalCatchUpMaxSeconds { get; set; } = 900;
 
+        // A focused response shortens the penalty without paying or granting a benchmark win.
+        public double RivalFocusShare { get; set; } = 0.6;
+        public double RivalFocusSpeed { get; set; } = 4;
+
         /// <summary>
         /// Catch-up version: how far ahead the rival is, in skill points: the larger of the base and a share
         /// of your current skill in that domain.

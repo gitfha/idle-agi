@@ -150,11 +150,15 @@ namespace IdleAGI.Runtime.UI
             OnTabSelected(MainTab.Lab);
         }
 
+        public void Dispose() => _model.Dispose();
+
         private GameSimulation Sim => _game.Simulation;
 
         /// <summary>Called every frame for animations.</summary>
         public void Tick(float deltaTime)
         {
+            if (_tabs.Current == MainTab.Lab) _model.Tick(deltaTime);
+            if (_tabs.Current == MainTab.Benchmarks) _benchmarks.Tick(deltaTime);
             _fx.Update(deltaTime);
             _toast.Update(deltaTime);
             _paper.Update(Sim.CurrentPaper, deltaTime);
@@ -220,6 +224,7 @@ namespace IdleAGI.Runtime.UI
                 // A different simulation (e.g. after a reset) may have fewer features open.
                 _upgrades.ShowSection(UpgradeSection.Compute);
                 OnTabSelected(MainTab.Lab);
+                _benchmarks.ResetHistory();
             }
 
             _attached = Sim;
@@ -246,6 +251,7 @@ namespace IdleAGI.Runtime.UI
             Vector2 local = _fx.ToLocal(panelPosition);
             _fx.Burst(local);
             _fx.FloatText(local, "+" + CurrencyFormatter.Format(Currency.Compute, Sim.ComputePerTap, _preferences.Scientific));
+            _model.Pulse();
             _intelligence.Punch();
             _sfx.Play(Sfx.Tap);
             _haptics.Play(HapticStrength.Light);
@@ -483,6 +489,13 @@ namespace IdleAGI.Runtime.UI
 
         private void OnFeatureUnlocked(FeatureDefinition feature)
         {
+            // The era banner and Eureka card already introduce these unlocks.
+            if (feature.Feature == Feature.BenchmarksTab || feature.Feature == Feature.PaperDrops ||
+                feature.Feature == Feature.ArchiveTab || feature.Feature == Feature.TrainingTab)
+            {
+                Refresh();
+                return;
+            }
             _toast.Enqueue(feature.Intro);
             _sfx.Play(Sfx.Upgrade);
             _haptics.Play(HapticStrength.Medium);
@@ -528,7 +541,9 @@ namespace IdleAGI.Runtime.UI
 
         private void OnEraReached(int era)
         {
-            _toast.Enqueue("New era: " + Sim.Content.Eras[era].DisplayName);
+            string hint = era == 1 ? " · Benchmarks open. Tap floating papers for boosts."
+                : era == 2 ? " · Training open. Choose a focus for your RL compute." : "";
+            _toast.Enqueue("New era: " + Sim.Content.Eras[era].DisplayName + hint);
             _sfx.Play(Sfx.EraReached);
             _haptics.Play(HapticStrength.Heavy);
             Refresh();
@@ -562,6 +577,7 @@ namespace IdleAGI.Runtime.UI
         private void OnTabSelected(MainTab tab)
         {
             _tooltip.Hide();
+            if (_tabs.Current == MainTab.Benchmarks && tab != MainTab.Benchmarks) _benchmarks.Remember();
             _tabs.Select(tab);
             Refresh();
         }

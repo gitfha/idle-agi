@@ -15,6 +15,7 @@ namespace IdleAGI.Runtime.UI
         private const int Pulses = 6;
 
         private readonly VisualElement _overlay;
+        private readonly VisualElement _emblem;
         private readonly Label _headline;
         private readonly Label _title;
         private readonly Label _tag;
@@ -24,6 +25,7 @@ namespace IdleAGI.Runtime.UI
         public EurekaView(VisualElement root)
         {
             _overlay = root.Q<VisualElement>("eureka-popup");
+            _emblem = root.Q<VisualElement>("eureka-emblem");
             _headline = root.Q<Label>("eureka-headline");
             _title = root.Q<Label>("eureka-title");
             _tag = root.Q<Label>("eureka-tag");
@@ -34,6 +36,8 @@ namespace IdleAGI.Runtime.UI
 
         public void Show(ContentCatalog content, UpgradeDefinition breakthrough)
         {
+            _emblem.Clear();
+            _emblem.Add(PixelIcon.Create(breakthrough.Id));
             _title.text = breakthrough.DisplayName;
             _tag.text = BreakthroughText.Tag(breakthrough.Breakthrough);
             _tag.EnableInClassList("eureka__tag--speculative", breakthrough.Breakthrough.Tag == BreakthroughTag.Speculative);

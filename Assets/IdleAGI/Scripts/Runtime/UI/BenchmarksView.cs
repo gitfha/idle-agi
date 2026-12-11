@@ -56,6 +56,12 @@ namespace IdleAGI.Runtime.UI
             _researchRate = root.Q<Label>("research-rate");
         }
 
+        public void Tick(float seconds) => _radar.Tick(seconds);
+
+        public void ResetHistory() => _radar.ResetHistory();
+
+        public void Remember() => _radar.Remember();
+
         public void Render(GameSimulation sim, bool scientific)
         {
             _fundingValue.text = CurrencyFormatter.Format(Currency.Funding, sim.State.Funding, scientific);
@@ -79,7 +85,10 @@ namespace IdleAGI.Runtime.UI
                 _radarOpen.Add(state.IsOpen);
             }
 
-            _radar.SetAxes(_radarLabels, _radarValues, _radarOpen);
+            int rival = sim.CurrentRival != null && sim.CurrentRival.CatchUp
+                ? _rows.FindIndex(row => row.IsRival) : -1;
+            float target = rival >= 0 ? (float)sim.RivalTarget(sim.CurrentRival).LadderShare : 0f;
+            _radar.SetAxes(_radarLabels, _radarValues, _radarOpen, rival, target);
         }
     }
 }

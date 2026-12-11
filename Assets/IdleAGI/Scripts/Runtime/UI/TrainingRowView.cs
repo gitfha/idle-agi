@@ -9,6 +9,7 @@ namespace IdleAGI.Runtime.UI
     {
         private readonly Label _title;
         private readonly Label _share;
+        private readonly Label _benefit;
         private readonly Label _bonus;
         private readonly Button _less;
         private readonly Button _more;
@@ -25,6 +26,9 @@ namespace IdleAGI.Runtime.UI
             _bonus = new Label();
             _bonus.AddToClassList("training-row__bonus");
             text.Add(_title);
+            _benefit = new Label();
+            _benefit.AddToClassList("training-benefit");
+            text.Add(_benefit);
             text.Add(_bonus);
 
             _less = new Button(() => FocusChanged?.Invoke(-1)) { text = "-" };
@@ -49,6 +53,8 @@ namespace IdleAGI.Runtime.UI
         {
             Root.EnableInClassList("training-row--locked", !state.IsOpen);
             _title.text = state.Title;
+            _benefit.text = state.Benefit;
+            _benefit.style.display = state.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
             _bonus.text = state.RlBonus;
             _share.text = state.Share;
             DisplayStyle controls = state.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;

@@ -257,7 +257,7 @@ namespace IdleAGI.Core.Content
                 // uses Universal Approximation and LSTM instead.
                 Breakthrough("bt.perceptron", "Perceptron", 0, "1958",
                     "A machine that learns to sort inputs by adjusting its weights: the first artificial neuron that learned.",
-                    25, null, UpgradeEffect.Taps(2)),
+                    5, null, UpgradeEffect.Taps(2)),
                 Breakthrough("bt.universal_approximation", "Universal Approximation", 0, "1989",
                     "A proof that one hidden layer of neurons can approximate almost any function, given enough of them.",
                     150, "bt.perceptron", UpgradeEffect.AllOf(GeneratorTrack.Hardware, 2)),

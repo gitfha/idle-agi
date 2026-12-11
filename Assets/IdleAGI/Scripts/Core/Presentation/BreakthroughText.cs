@@ -7,14 +7,17 @@ namespace IdleAGI.Core.Presentation
     /// <summary>One entry of the Archive tab: a discovered breakthrough card, or a "???" placeholder.</summary>
     public readonly struct ArchiveEntryState
     {
-        public ArchiveEntryState(bool discovered, string title, string tag, string text, string effect)
+        public ArchiveEntryState(bool discovered, string title, string tag, string text, string effect, string iconId = null)
         {
+            IconId = iconId;
             Discovered = discovered;
             Title = title;
             Tag = tag;
             Text = text;
             Effect = effect;
         }
+
+        public string IconId { get; }
 
         public bool Discovered { get; }
 
@@ -67,7 +70,7 @@ namespace IdleAGI.Core.Presentation
                 BreakthroughCard card = upgrade.Breakthrough;
                 if (sim.State.HasUpgrade(upgrade.Id))
                 {
-                    entries.Add(new ArchiveEntryState(true, upgrade.DisplayName, Tag(card), card.Text, UpgradeRowState.DescribeEffects(sim.Content, upgrade)));
+                    entries.Add(new ArchiveEntryState(true, upgrade.DisplayName, Tag(card), card.Text, UpgradeRowState.DescribeEffects(sim.Content, upgrade), upgrade.Id));
                 }
                 else if (card.Era <= sim.CurrentEra)
                 {

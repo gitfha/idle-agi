@@ -41,6 +41,7 @@ namespace IdleAGI.Runtime.UI
             _buy = new Button(() => BuyClicked?.Invoke(Upgrade));
             _buy.AddToClassList("row__buy");
 
+            if (upgrade.IsBreakthrough) Root.Add(PixelIcon.Create(upgrade.Id));
             Root.Add(text);
             Root.Add(_buy);
 

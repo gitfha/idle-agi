@@ -20,6 +20,8 @@ Assets/IdleAGI/
 │   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves
 │       ├── Feedback/     SfxPlayer + SfxSynth (generated placeholder sounds), Haptics
 │       └── UI/           GameUI (panel host), MainScreenPresenter, one small View per tab or zone,
+│                         ModelView (12 fps, point-filtered LabScene texture driven by Core's LabState),
+│                         PixelArt (shared drawing code for the Lab and PixelIcon),
 │                         FxLayer (pooled floating numbers + particles), tooltip, toast
 ├── UI/Resources/IdleAGI/ MainScreen.uxml (layout), MainScreen.uss (styles), RuntimeTheme.tss
 └── Tests/

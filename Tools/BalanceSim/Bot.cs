@@ -1,6 +1,7 @@
 using System;
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
+using IdleAGI.Core.Presentation;
 using IdleAGI.Core.Simulation;
 
 namespace IdleAGI.BalanceSim
@@ -20,10 +21,16 @@ namespace IdleAGI.BalanceSim
 
         public static int BuyGreedy(GameSimulation sim, double tapIncomePerSecond)
         {
+            if (!sim.IsFeatureUnlocked(Feature.UpgradesTab))
+            {
+                return 0;
+            }
+
             int bought = 0;
             while (bought < 10_000)
             {
-                if (TryBuyResearch(sim) || TryHireResearcher(sim))
+                if (UpgradeSections.IsOpen(sim, UpgradeSection.Research) &&
+                    (TryBuyResearch(sim) || TryHireResearcher(sim)))
                 {
                     bought++;
                     continue;
@@ -130,7 +137,7 @@ namespace IdleAGI.BalanceSim
                     continue;
                 }
 
-                // Value per Compute: prefer the researcher with the best RP/s per cost.
+                // Value per Funding unit: prefer the researcher with the best RP/s per cost.
                 double cost = sim.GetCost(generator, 1) / (generator.BaseOutputPerSecond * sim.Modifiers.ForGenerator(generator));
                 if (cost < cheapestCost)
                 {

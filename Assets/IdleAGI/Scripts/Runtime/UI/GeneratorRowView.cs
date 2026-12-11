@@ -14,6 +14,8 @@ namespace IdleAGI.Runtime.UI
 
         private readonly Label _title;
         private readonly Label _detail;
+        private readonly Label _preview;
+        private readonly Image _icon;
         private readonly Button _buy;
         private GeneratorRowState _lastState;
         private bool _hasRendered;
@@ -33,6 +35,11 @@ namespace IdleAGI.Runtime.UI
             _detail.AddToClassList("row__detail");
             text.Add(_title);
             text.Add(_detail);
+            _preview = new Label();
+            _preview.AddToClassList("purchase-preview");
+            text.Add(_preview);
+            _icon = PixelIcon.Create(generator.Id);
+            Root.Add(_icon);
 
             _buy = new Button(() => BuyClicked?.Invoke(Generator));
             _buy.AddToClassList("row__buy");
@@ -81,6 +88,9 @@ namespace IdleAGI.Runtime.UI
             _lastState = state;
 
             Root.EnableInClassList(LockedClass, state.IsLocked);
+            _icon.style.display = state.IsLocked ? DisplayStyle.None : DisplayStyle.Flex;
+            _preview.text = state.Preview;
+            _preview.style.display = state.IsLocked ? DisplayStyle.None : DisplayStyle.Flex;
             _title.text = state.Title;
             _detail.text = state.Detail;
             _buy.text = state.BuyLabel + "\n" + state.CostLabel;
@@ -93,6 +103,7 @@ namespace IdleAGI.Runtime.UI
                 && a.CanBuy == b.CanBuy
                 && a.Title == b.Title
                 && a.Detail == b.Detail
+                && a.Preview == b.Preview
                 && a.BuyLabel == b.BuyLabel
                 && a.CostLabel == b.CostLabel;
         }
