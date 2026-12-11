@@ -109,6 +109,8 @@ namespace IdleAGI.BalanceSim
                 }
 
                 md.AppendLine();
+                md.AppendLine("Papers caught: " + run.PapersCaught + " (the bot taps every paper that appears while it plays).");
+                md.AppendLine();
                 md.AppendLine("### Benchmarks at the end");
                 md.AppendLine();
                 md.AppendLine("| Domain | Current benchmark | Level | Effect |");

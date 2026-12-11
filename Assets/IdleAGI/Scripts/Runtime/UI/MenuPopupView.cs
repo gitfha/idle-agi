@@ -23,6 +23,7 @@ namespace IdleAGI.Runtime.UI
             root.Q<Button>("menu-close").clicked += Hide;
 
             root.Q<Button>("dev-compute").clicked += () => DevGrantCompute?.Invoke();
+            root.Q<Button>("dev-paper").clicked += () => DevSpawnPaper?.Invoke();
             root.Q<Button>("dev-offline").clicked += () => DevSimulateAway?.Invoke();
             Button reset = root.Q<Button>("dev-reset");
             reset.clicked += () => OnResetClicked(reset);
@@ -39,6 +40,8 @@ namespace IdleAGI.Runtime.UI
         public event Action<bool> HapticsChanged;
 
         public event Action DevGrantCompute;
+
+        public event Action DevSpawnPaper;
 
         public event Action DevSimulateAway;
 

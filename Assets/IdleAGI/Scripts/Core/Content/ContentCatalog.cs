@@ -24,12 +24,14 @@ namespace IdleAGI.Core.Content
         /// The unlock schedule, in the order features open. Features not listed are open from the start.
         /// </param>
         /// <param name="domains">Benchmark domains; none if null.</param>
+        /// <param name="paperOutcomes">The paper-drop table; none if null.</param>
         public ContentCatalog(
             IEnumerable<GeneratorDefinition> generators,
             IEnumerable<EraDefinition> eras,
             IEnumerable<UpgradeDefinition> upgrades,
             IEnumerable<FeatureDefinition> features,
-            IEnumerable<DomainDefinition> domains = null)
+            IEnumerable<DomainDefinition> domains = null,
+            IEnumerable<PaperOutcomeDefinition> paperOutcomes = null)
         {
             Generators = generators.ToList().AsReadOnly();
             Eras = eras.OrderBy(e => e.Index).ToList().AsReadOnly();
@@ -100,10 +102,27 @@ namespace IdleAGI.Core.Content
             }
 
             ValidateDomains(domains);
+
+            PaperOutcomes = (paperOutcomes ?? Array.Empty<PaperOutcomeDefinition>()).ToList().AsReadOnly();
+            foreach (PaperOutcomeDefinition outcome in PaperOutcomes)
+            {
+                if (outcome.Weight <= 0d || (outcome.Kind == PaperOutcomeKind.Buff && outcome.Buff == null))
+                {
+                    throw new ArgumentException("Paper outcome " + outcome.Id + " needs a positive weight (and a buff for buff outcomes).");
+                }
+
+                if (outcome.Kind == PaperOutcomeKind.Buff && (outcome.Buff.Multiplier <= 0d || outcome.Buff.DurationSeconds <= 0d))
+                {
+                    throw new ArgumentException("Paper outcome " + outcome.Id + " has a bad buff.");
+                }
+            }
         }
 
         /// <summary>The unlock schedule, in opening order.</summary>
         public IReadOnlyList<FeatureDefinition> Features { get; }
+
+        /// <summary>The weighted paper-drop table.</summary>
+        public IReadOnlyList<PaperOutcomeDefinition> PaperOutcomes { get; }
 
         /// <summary>Benchmark domains, in radar order.</summary>
         public IReadOnlyList<DomainDefinition> Domains { get; private set; }

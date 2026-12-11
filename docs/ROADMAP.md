@@ -66,6 +66,11 @@ By day 30: Vision & Art saturates 4 of 5 benchmarks (+80% Funding), Writing 3.3 
 Maths and Science have barely started (Era 3 arrives late) and Agents is still locked. Without RL every player ends up with
 the same profile; RL (2.9) is what makes it a choice.
 
+### Balance findings (paper drops, step 2.8)
+The bot taps every paper while it plays: 45 papers in the active 2 h, ~550 in 30 days (engaged), ~200 (casual).
+Effect is small on purpose for now: Era 2 after 21 min active (23.5 before); later eras unchanged. Papers are a
+"nice surprise", not a requirement; combos and stronger buffs come with the late game (3.7).
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -79,8 +84,8 @@ RL and one minigame, buffs and story events.
 | 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder. Green dot on Upgrades (and its sections) when something is affordable | ✅ |
 | 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts. Upgrades after 5 taps, Research at Intelligence 8, x10/Max at 10 hardware, Benchmarks in Era 1, Training and Archive in Era 2, Safety in Era 3 | ✅ |
 | 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up). Six domains with 5-rung ladders; capability = (Intelligence above the opening era) × aptitude; toast per saturated benchmark | ✅ |
-| 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos | 🔜 |
-| 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns | ⬜ |
+| 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos. Papers every 90–240 s from Era 1, 8 s to tap; six outcomes (Scaling Insight, Viral Demo, Clever Trick, Training Frenzy, Lucky Seed, AI Winter); running buffs shown as chips; dev button "Spawn paper" | ✅ |
+| 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns | 🔜 |
 | 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up) | ⬜ |
 | 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | ⬜ |
 | 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
@@ -145,6 +150,8 @@ Global release on iOS and Android.
 | **Unlocks are derived, not saved.** Each feature opens on a condition that only grows (taps, Intelligence, era, hardware owned); only the next locked feature is teased as "???" | Old saves open everything they have earned without a migration, and the player always sees exactly one "what's next" |
 | **Benchmarks are derived from Intelligence** (plus RL later): capability = (Intelligence − opening era threshold) × aptitude; one ladder level per saturated benchmark | No save change; jaggedness comes from aptitudes until RL lets the player shape it. Products scale with investor income, so revenue keeps up with the exponential economy |
 | **The radar chart is a raw mesh**, not the vector API | The vector API is not in the API version the compile check uses; a mesh works everywhere |
+| **Buffs and papers are not saved** and do not count during offline time | They last seconds; saving them would add save fields for no gameplay gain. Offline progress clears them |
+| **Randomness goes through `IRandomSource`** | Tests and the balance report are repeatable (fixed seed); the game uses a normal random source |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD

@@ -33,8 +33,11 @@ namespace IdleAGI.Runtime.UI
         private readonly FxLayer _fx;
         private readonly TooltipView _tooltip;
         private readonly ToastView _toast;
+        private readonly PaperView _paper;
+        private readonly BuffChipsView _buffChips;
 
         private GameSimulation _attached;
+        private Vector2 _lastPaperTap;
 
         public MainScreenPresenter(GameBootstrap game, VisualElement root, UiPreferences preferences, SfxPlayer sfx, Haptics haptics)
         {
@@ -56,8 +59,11 @@ namespace IdleAGI.Runtime.UI
             _fx = new FxLayer(root.Q<VisualElement>("fx-layer"));
             _tooltip = new TooltipView(root);
             _toast = new ToastView(root);
+            _paper = new PaperView(root);
+            _buffChips = new BuffChipsView(root);
 
             _model.Tapped += OnModelTapped;
+            _paper.Tapped += OnPaperTapped;
             _upgrades.BuyRequested += OnBuyRequested;
             _upgrades.BuyModeChanged += OnBuyModeChanged;
             _upgrades.RowLongPressed += OnRowLongPressed;
@@ -77,6 +83,11 @@ namespace IdleAGI.Runtime.UI
             _menu.HapticsChanged += OnHapticsChanged;
             _menu.DevGrantCompute += OnDevGrantCompute;
             _menu.DevSimulateAway += OnDevSimulateAway;
+            _menu.DevSpawnPaper += () =>
+            {
+                Sim.SpawnPaperNow();
+                _menu.Hide();
+            };
             _menu.DevReset += OnDevReset;
             _game.SimulationChanged += AttachToSimulation;
 
@@ -91,6 +102,7 @@ namespace IdleAGI.Runtime.UI
         {
             _fx.Update(deltaTime);
             _toast.Update(deltaTime);
+            _paper.Update(Sim.CurrentPaper, deltaTime);
         }
 
         /// <summary>Redraws all numbers. Called 10x per second and right after player actions.</summary>
@@ -98,6 +110,7 @@ namespace IdleAGI.Runtime.UI
         {
             bool scientific = _preferences.Scientific;
             _header.Render(Sim);
+            _buffChips.Render(Sim);
             ApplyFeatureStates();
             _tabs.SetUpgradesBadge(Sim.IsFeatureUnlocked(Feature.UpgradesTab) && UpgradeSections.HasAnyAffordable(Sim));
 
@@ -131,6 +144,9 @@ namespace IdleAGI.Runtime.UI
                 _attached.UpgradePurchased -= OnUpgradePurchased;
                 _attached.FeatureUnlocked -= OnFeatureUnlocked;
                 _attached.BenchmarkSaturated -= OnBenchmarkSaturated;
+                _attached.PaperSpawned -= OnPaperSpawned;
+                _attached.PaperCollected -= OnPaperCollected;
+                _paper.Hide();
 
                 // A different simulation (e.g. after a reset) may have fewer features open.
                 _upgrades.ShowSection(UpgradeSection.Compute);
@@ -143,6 +159,8 @@ namespace IdleAGI.Runtime.UI
             _attached.UpgradePurchased += OnUpgradePurchased;
             _attached.FeatureUnlocked += OnFeatureUnlocked;
             _attached.BenchmarkSaturated += OnBenchmarkSaturated;
+            _attached.PaperSpawned += OnPaperSpawned;
+            _attached.PaperCollected += OnPaperCollected;
         }
 
         private void OnModelTapped(Vector2 panelPosition)
@@ -224,6 +242,29 @@ namespace IdleAGI.Runtime.UI
             {
                 _toast.Enqueue(FeatureTeaser.Hint(Sim, definition));
             }
+        }
+
+        private void OnPaperSpawned()
+        {
+            _paper.Show();
+            _sfx.Play(Sfx.Purchase);
+            _haptics.Play(HapticStrength.Light);
+        }
+
+        private void OnPaperTapped(Vector2 panelPosition)
+        {
+            _lastPaperTap = panelPosition;
+            Sim.TryCollectPaper();
+        }
+
+        private void OnPaperCollected(PaperResult result)
+        {
+            _paper.Hide();
+            _fx.Burst(_fx.ToLocal(_lastPaperTap));
+            _toast.Enqueue(PaperText.Describe(result, _preferences.Scientific));
+            _sfx.Play(Sfx.Upgrade);
+            _haptics.Play(HapticStrength.Heavy);
+            Refresh();
         }
 
         private void OnBenchmarkSaturated(DomainDefinition domain, BenchmarkDefinition benchmark)

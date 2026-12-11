@@ -10,6 +10,7 @@ namespace IdleAGI.Core.Content
         TrainingTab = 4,
         ArchiveTab = 5,
         SafetySection = 6,
+        PaperDrops = 7,
     }
 
     public enum FeatureUnlockKind

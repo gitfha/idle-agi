@@ -20,7 +20,9 @@ namespace IdleAGI.BalanceSim
         public SimulationRun(PlayerProfile profile, BalanceConfig balance)
         {
             _profile = profile;
-            _sim = new GameSimulation(PrototypeContent.Create(), balance);
+            // Fixed seed: paper drops are random, but every report run must give the same numbers.
+            _sim = new GameSimulation(PrototypeContent.Create(), balance, null, new SystemRandomSource(12345));
+            _sim.PaperCollected += result => PapersCaught++;
             _sim.EraReached += era => EraReached.Add(new Milestone(_sim.Content.Eras[era].DisplayName + " (era " + era + ")", _wallSeconds, _activeSeconds));
             _sim.Purchased += (generator, amount) =>
             {
@@ -106,8 +108,13 @@ namespace IdleAGI.BalanceSim
             }
         }
 
+        /// <summary>Papers the bot tapped. It catches every paper that appears while it is playing.</summary>
+        public int PapersCaught { get; private set; }
+
         private void PlaySecond(bool tapping)
         {
+            _sim.TryCollectPaper();
+
             int taps = tapping ? _profile.TapsPerSecond : 0;
             Bot.BuyGreedy(_sim, taps * _sim.ComputePerTap);
 

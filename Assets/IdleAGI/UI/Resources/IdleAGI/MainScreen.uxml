@@ -90,6 +90,16 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
+            <!-- Running buffs, just above the tab bar, on every page. -->
+            <ui:VisualElement name="buff-chips" class="buff-chips" picking-mode="Ignore" />
+
+            <!-- A floating paper (paper drop): tap it before it is gone. Shown over every page. -->
+            <ui:VisualElement name="paper" class="paper hidden">
+                <ui:VisualElement class="paper__line" picking-mode="Ignore" />
+                <ui:VisualElement class="paper__line" picking-mode="Ignore" />
+                <ui:VisualElement class="paper__line paper__line--short" picking-mode="Ignore" />
+            </ui:VisualElement>
+
             <!-- Toast banner, visible over every page. -->
             <ui:Label name="toast" text="" class="toast" picking-mode="Ignore" />
 
@@ -134,6 +144,7 @@
                     <ui:VisualElement name="dev-tools" class="dev-tools">
                         <ui:Label text="Developer" class="popup__section" />
                         <ui:Button name="dev-compute" text="Compute and Funding x10" class="popup__button popup__button--small" />
+                        <ui:Button name="dev-paper" text="Spawn paper" class="popup__button popup__button--small" />
                         <ui:Button name="dev-offline" text="Simulate 1 h away" class="popup__button popup__button--small" />
                         <ui:Button name="dev-reset" text="Reset save" class="popup__button popup__button--small popup__button--danger" />
                     </ui:VisualElement>

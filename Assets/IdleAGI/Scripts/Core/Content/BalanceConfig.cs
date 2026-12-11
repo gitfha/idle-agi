@@ -27,6 +27,15 @@ namespace IdleAGI.Core.Content
         /// </summary>
         public double InvestorGrowthPerIntelligence { get; set; } = 1.4;
 
+        /// <summary>Shortest wait between two paper drops, in seconds. Tune.</summary>
+        public double PaperMinIntervalSeconds { get; set; } = 90;
+
+        /// <summary>Longest wait between two paper drops, in seconds. Tune.</summary>
+        public double PaperMaxIntervalSeconds { get; set; } = 240;
+
+        /// <summary>GDD: a paper can be tapped for 8 s before it is gone.</summary>
+        public double PaperWindowSeconds { get; set; } = 8;
+
         /// <summary>GDD: tap rate capped at 20/s.</summary>
         public int MaxTapsPerSecond { get; set; } = 20;
 

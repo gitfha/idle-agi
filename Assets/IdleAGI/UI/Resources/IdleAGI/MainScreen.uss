@@ -227,6 +227,48 @@
 .stat--research .stat__value { color: var(--c-research); }
 .stat--funding .stat__value { color: var(--c-funding); }
 
+/* Paper drop: a small sheet that drifts across the screen and pulses */
+.paper {
+    position: absolute;
+    width: 26px;
+    height: 32px;
+    translate: -50% -50%;
+    padding: 5px 4px;
+    background-color: #f2efe6;
+    border-width: 2px;
+    border-color: var(--c-intelligence);
+    transition-property: scale, rotate;
+    transition-duration: 0.35s;
+}
+
+.paper--pulse { scale: 1.15 1.15; rotate: 8deg; }
+.paper__line { height: 2px; margin-bottom: 3px; background-color: #8a8577; }
+.paper__line--short { width: 60%; }
+
+/* Running buffs */
+.buff-chips {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 56px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.buff-chip {
+    margin: 2px;
+    padding: 2px 6px;
+    background-color: var(--c-panel-2);
+    border-width: 1px;
+    border-color: var(--c-intelligence);
+    color: var(--c-intelligence);
+    font-size: 9px;
+    -unity-font-style: bold;
+}
+
+.buff-chip--debuff { border-color: var(--c-danger); color: var(--c-danger); }
+
 /* "Something to buy" dot on tabs and sections */
 .badge {
     position: absolute;

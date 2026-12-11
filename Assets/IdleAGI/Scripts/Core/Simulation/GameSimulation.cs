@@ -19,14 +19,18 @@ namespace IdleAGI.Core.Simulation
         private int _modifiersVersion = -1;
         private readonly HashSet<Feature> _unlockedFeatures = new HashSet<Feature>();
         private readonly int[] _saturated;
+        private readonly IRandomSource _random;
+        private double _nextPaperIn;
 
-        public GameSimulation(ContentCatalog content, BalanceConfig balance, GameState state = null)
+        public GameSimulation(ContentCatalog content, BalanceConfig balance, GameState state = null, IRandomSource random = null)
         {
+            _random = random ?? new SystemRandomSource();
             Content = content ?? throw new ArgumentNullException(nameof(content));
             Balance = balance ?? throw new ArgumentNullException(nameof(balance));
             State = state ?? new GameState { Funding = balance.StartingFunding };
             _tapLimiter = new TapLimiter(balance.MaxTapsPerSecond);
             _highestEra = CurrentEra;
+            _nextPaperIn = NextPaperInterval();
 
             // Benchmarks already saturated in a loaded save do not announce themselves again.
             _saturated = new int[Content.Domains.Count];
@@ -57,6 +61,15 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Raised once per benchmark that reaches 100% during this session, in ladder order.</summary>
         public event Action<DomainDefinition, BenchmarkDefinition> BenchmarkSaturated;
 
+        /// <summary>A paper appeared and can be tapped (<see cref="CurrentPaper"/>).</summary>
+        public event Action PaperSpawned;
+
+        /// <summary>The current paper was not tapped in time.</summary>
+        public event Action PaperExpired;
+
+        /// <summary>A paper was tapped; carries what it gave.</summary>
+        public event Action<PaperResult> PaperCollected;
+
         /// <summary>Raised after an upgrade is bought.</summary>
         public event Action<UpgradeDefinition> UpgradePurchased;
 
@@ -66,13 +79,20 @@ namespace IdleAGI.Core.Simulation
 
         public GameState State { get; }
 
-        public double ComputePerSecond => ProductionPerSecond(Currency.Compute);
+        /// <summary>Hardware output, including timed buffs.</summary>
+        public double ComputePerSecond => ProductionPerSecond(Currency.Compute) * Buffs.Multiplier(BuffTarget.ComputeOutput);
+
+        /// <summary>Timed buffs currently running (not saved).</summary>
+        public Buffs Buffs { get; } = new Buffs();
+
+        /// <summary>The paper waiting to be tapped, or null.</summary>
+        public PaperDrop CurrentPaper { get; private set; }
 
         /// <summary>Researchers' output times the Research boost from domains (coding assistant, ...).</summary>
-        public double ResearchPerSecond => ProductionPerSecond(Currency.Research) * ResearchMultiplier;
+        public double ResearchPerSecond => ProductionPerSecond(Currency.Research) * ResearchMultiplier * Buffs.Multiplier(BuffTarget.Research);
 
-        /// <summary>Investor income plus product revenue.</summary>
-        public double FundingPerSecond => InvestorFundingPerSecond + ProductFundingPerSecond;
+        /// <summary>Investor income plus product revenue, including timed buffs (e.g. AI Winter).</summary>
+        public double FundingPerSecond => (InvestorFundingPerSecond + ProductFundingPerSecond) * Buffs.Multiplier(BuffTarget.Funding);
 
         /// <summary>Investor income: base * growth^Intelligence (Design v2, section 3).</summary>
         public double InvestorFundingPerSecond => Balance.InvestorBasePerSecond * Math.Pow(Balance.InvestorGrowthPerIntelligence, Intelligence);
@@ -95,7 +115,8 @@ namespace IdleAGI.Core.Simulation
             get
             {
                 Modifiers mods = Modifiers;
-                return Balance.BaseComputePerTap * mods.TapMultiplier + mods.TapShareOfComputePerSecond * ComputePerSecond;
+                return Balance.BaseComputePerTap * mods.TapMultiplier * Buffs.Multiplier(BuffTarget.Taps)
+                    + mods.TapShareOfComputePerSecond * ComputePerSecond;
             }
         }
 
@@ -157,6 +178,75 @@ namespace IdleAGI.Core.Simulation
             Earn(Currency.Funding, FundingPerSecond * deltaSeconds);
             State.PlaySeconds += deltaSeconds;
             _tapLimiter.Advance(deltaSeconds);
+            Buffs.Advance(deltaSeconds);
+            AdvancePapers(deltaSeconds);
+        }
+
+        /// <summary>Makes a paper appear now, whatever the timer or unlocks say (debug tools, tutorials).</summary>
+        public void SpawnPaperNow()
+        {
+            if (CurrentPaper != null || Content.PaperOutcomes.Count == 0)
+            {
+                return;
+            }
+
+            CurrentPaper = new PaperDrop(Balance.PaperWindowSeconds);
+            PaperSpawned?.Invoke();
+        }
+
+        /// <summary>Taps the current paper. Returns false if there is none.</summary>
+        public bool TryCollectPaper()
+        {
+            if (CurrentPaper == null)
+            {
+                return false;
+            }
+
+            CurrentPaper = null;
+            PaperOutcomeDefinition outcome = RollPaperOutcome();
+            if (outcome == null)
+            {
+                return false;
+            }
+
+            double amount = PaperOutcomeValue(outcome);
+            switch (outcome.Kind)
+            {
+                case PaperOutcomeKind.Buff:
+                    Buffs.Add(outcome.Buff);
+                    break;
+                case PaperOutcomeKind.FundingLump:
+                    Earn(Currency.Funding, amount);
+                    break;
+                case PaperOutcomeKind.ResearchLump:
+                    Earn(Currency.Research, amount);
+                    break;
+                case PaperOutcomeKind.ComputeLump:
+                    Earn(Currency.Compute, amount);
+                    break;
+            }
+
+            PaperCollected?.Invoke(new PaperResult(outcome, amount));
+            return true;
+        }
+
+        /// <summary>
+        /// What an outcome would give right now (0 for buffs, which always count as available).
+        /// Outcomes worth nothing (e.g. Research with no researchers) are left out of the roll.
+        /// </summary>
+        public double PaperOutcomeValue(PaperOutcomeDefinition outcome)
+        {
+            switch (outcome.Kind)
+            {
+                case PaperOutcomeKind.FundingLump:
+                    return FundingPerSecond * outcome.Seconds;
+                case PaperOutcomeKind.ResearchLump:
+                    return ResearchPerSecond * outcome.Seconds;
+                case PaperOutcomeKind.ComputeLump:
+                    return Math.Min(State.Compute * outcome.BankShare, ComputePerSecond * outcome.Seconds);
+                default:
+                    return 0d;
+            }
         }
 
         /// <summary>Taps the model. Returns false if the tap was dropped by the rate limit.</summary>
@@ -175,6 +265,9 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Credits income for time spent away, using the offline falloff rules.</summary>
         public OfflineReport ApplyOfflineProgress(double awaySeconds)
         {
+            // Buffs and papers last seconds: they ran out while the player was away.
+            Buffs.Clear();
+            CurrentPaper = null;
             double effective = OfflineProgress.EffectiveSeconds(awaySeconds, Balance);
             double compute = ComputePerSecond * effective;
             double research = ResearchPerSecond * effective;
@@ -363,7 +456,7 @@ namespace IdleAGI.Core.Simulation
                 }
             }
 
-            return total;
+            return total * Buffs.Multiplier(BuffTarget.ComputeOutput);
         }
 
         public double GetBalance(Currency currency)
@@ -393,6 +486,76 @@ namespace IdleAGI.Core.Simulation
             }
 
             return total;
+        }
+
+        private double NextPaperInterval()
+        {
+            double min = Balance.PaperMinIntervalSeconds;
+            return min + (Balance.PaperMaxIntervalSeconds - min) * _random.NextDouble();
+        }
+
+        private void AdvancePapers(double seconds)
+        {
+            if (CurrentPaper != null)
+            {
+                CurrentPaper.RemainingSeconds -= seconds;
+                if (CurrentPaper.RemainingSeconds <= 0d)
+                {
+                    CurrentPaper = null;
+                    PaperExpired?.Invoke();
+                }
+
+                return;
+            }
+
+            if (Content.PaperOutcomes.Count == 0 || !IsFeatureUnlocked(Feature.PaperDrops))
+            {
+                return;
+            }
+
+            _nextPaperIn -= seconds;
+            if (_nextPaperIn <= 0d)
+            {
+                _nextPaperIn = NextPaperInterval();
+                CurrentPaper = new PaperDrop(Balance.PaperWindowSeconds);
+                PaperSpawned?.Invoke();
+            }
+        }
+
+        private PaperOutcomeDefinition RollPaperOutcome()
+        {
+            double total = 0d;
+            foreach (PaperOutcomeDefinition outcome in Content.PaperOutcomes)
+            {
+                if (IsRollable(outcome))
+                {
+                    total += outcome.Weight;
+                }
+            }
+
+            double roll = _random.NextDouble() * total;
+            PaperOutcomeDefinition last = null;
+            foreach (PaperOutcomeDefinition outcome in Content.PaperOutcomes)
+            {
+                if (!IsRollable(outcome))
+                {
+                    continue;
+                }
+
+                last = outcome;
+                roll -= outcome.Weight;
+                if (roll < 0d)
+                {
+                    return outcome;
+                }
+            }
+
+            return last;
+        }
+
+        private bool IsRollable(PaperOutcomeDefinition outcome)
+        {
+            return outcome.Kind == PaperOutcomeKind.Buff || PaperOutcomeValue(outcome) > 0d;
         }
 
         private double DomainBonus(DomainEffectKind kind)

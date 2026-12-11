@@ -13,7 +13,7 @@ namespace IdleAGI.Core.Content
     {
         public static ContentCatalog Create()
         {
-            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures(), CreateDomains());
+            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures(), CreateDomains(), CreatePaperOutcomes());
         }
 
         private static GeneratorDefinition[] CreateGenerators()
@@ -44,6 +44,23 @@ namespace IdleAGI.Core.Content
                 new EraDefinition(4, "Agent Era", 70),
                 new EraDefinition(5, "Takeoff", 100),
                 new EraDefinition(6, "Superintelligence", 150),
+            };
+        }
+
+        /// <summary>The paper-drop table (GDD: arXiv drops). Mostly good, sometimes great, rarely bad.</summary>
+        private static PaperOutcomeDefinition[] CreatePaperOutcomes()
+        {
+            return new[]
+            {
+                new PaperOutcomeDefinition("paper.scaling_insight", "Scaling Insight", PaperOutcomeKind.Buff, 30,
+                    new BuffDefinition("buff.scaling_insight", "Scaling Insight", BuffTarget.ComputeOutput, 3, 30)),
+                new PaperOutcomeDefinition("paper.viral_demo", "Viral Demo", PaperOutcomeKind.FundingLump, 25, seconds: 120),
+                new PaperOutcomeDefinition("paper.clever_trick", "Clever Trick", PaperOutcomeKind.ResearchLump, 15, seconds: 120),
+                new PaperOutcomeDefinition("paper.training_frenzy", "Training Frenzy", PaperOutcomeKind.Buff, 15,
+                    new BuffDefinition("buff.training_frenzy", "Training Frenzy", BuffTarget.Taps, 7, 15)),
+                new PaperOutcomeDefinition("paper.lucky_seed", "Lucky Seed", PaperOutcomeKind.ComputeLump, 10, seconds: 600, bankShare: 0.15),
+                new PaperOutcomeDefinition("paper.ai_winter", "AI Winter", PaperOutcomeKind.Buff, 5,
+                    new BuffDefinition("buff.ai_winter", "AI Winter", BuffTarget.Funding, 0.5, 30)),
             };
         }
 
@@ -99,6 +116,8 @@ namespace IdleAGI.Core.Content
                     "Buy in bulk: x10 and Max are now available."),
                 new FeatureDefinition(Feature.BenchmarksTab, FeatureUnlockKind.Era, 1,
                     "Benchmarks open: see all your resources at a glance."),
+                new FeatureDefinition(Feature.PaperDrops, FeatureUnlockKind.Era, 1,
+                    "Papers are coming out! Tap a floating paper before it is gone."),
                 new FeatureDefinition(Feature.TrainingTab, FeatureUnlockKind.Era, 2,
                     "Training opens: shape what your model is good at."),
                 new FeatureDefinition(Feature.ArchiveTab, FeatureUnlockKind.Era, 2,
