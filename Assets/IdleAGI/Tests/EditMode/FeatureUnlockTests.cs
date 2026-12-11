@@ -52,9 +52,10 @@ namespace IdleAGI.Core.Tests
 
             Assert.That(opened, Is.EqualTo(new[]
             {
-                Feature.UpgradesTab, Feature.ResearchSection, Feature.BenchmarksTab, Feature.PaperDrops, Feature.TrainingTab, Feature.ArchiveTab,
+                Feature.UpgradesTab, Feature.ResearchSection, Feature.BenchmarksTab, Feature.PaperDrops, Feature.TrainingTab,
             }));
-            Assert.That(sim.GetFeatureState(Feature.BulkBuy), Is.EqualTo(FeatureState.Teased), "still needs 10 hardware");
+            Assert.That(sim.GetFeatureState(Feature.ArchiveTab), Is.EqualTo(FeatureState.Teased), "still needs a breakthrough");
+            Assert.That(sim.GetFeatureState(Feature.BulkBuy), Is.EqualTo(FeatureState.Hidden), "still needs 10 hardware");
         }
 
         [Test]

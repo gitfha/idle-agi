@@ -9,13 +9,21 @@ namespace IdleAGI.Core.Presentation
     /// <summary>What an upgrade row shows. Display rules live here so they are unit-tested.</summary>
     public readonly struct UpgradeRowState
     {
-        private UpgradeRowState(string title, string effect, string costLabel, bool canBuy)
+        private UpgradeRowState(string title, string effect, string costLabel, bool canBuy, string kicker, string buyLabel)
         {
             Title = title;
             Effect = effect;
             CostLabel = costLabel;
             CanBuy = canBuy;
+            Kicker = kicker;
+            BuyLabel = buyLabel;
         }
+
+        /// <summary>"BREAKTHROUGH · REAL · 1958" above a breakthrough's title; empty for other upgrades.</summary>
+        public string Kicker { get; }
+
+        /// <summary>The buy button: "Upgrade" or, for breakthroughs, "Discover", then the cost.</summary>
+        public string BuyLabel { get; }
 
         public string Title { get; }
 
@@ -28,11 +36,14 @@ namespace IdleAGI.Core.Presentation
 
         public static UpgradeRowState Create(GameSimulation sim, UpgradeDefinition upgrade, bool scientific)
         {
+            string cost = CurrencyFormatter.Format(upgrade.CostCurrency, upgrade.Cost, scientific);
             return new UpgradeRowState(
                 upgrade.DisplayName,
                 DescribeEffects(sim.Content, upgrade),
-                CurrencyFormatter.Format(upgrade.CostCurrency, upgrade.Cost, scientific),
-                sim.CanBuyUpgrade(upgrade));
+                cost,
+                sim.CanBuyUpgrade(upgrade),
+                upgrade.IsBreakthrough ? BreakthroughText.Kicker + " · " + BreakthroughText.Tag(upgrade.Breakthrough) : string.Empty,
+                (upgrade.IsBreakthrough ? "Discover\n" : "Upgrade\n") + cost);
         }
 
         /// <summary>
@@ -100,6 +111,10 @@ namespace IdleAGI.Core.Presentation
                     return "Taps " + Times(effect.Value);
                 case UpgradeEffectKind.TapShareOfComputePerSecond:
                     return "Taps also give " + (effect.Value * 100d).ToString("0.#", CultureInfo.InvariantCulture) + "% of Compute/s";
+                case UpgradeEffectKind.IntelligenceMultiplier:
+                    return "Intelligence " + Times(effect.Value);
+                case UpgradeEffectKind.PaperFrequency:
+                    return "Papers " + Times(effect.Value) + " as often";
                 default:
                     return string.Empty;
             }

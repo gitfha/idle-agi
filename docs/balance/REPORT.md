@@ -15,7 +15,7 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15, a minigame
 | Era | Time since install | Time actually played |
 |---|---|---|
 | Deep Learning Spark (era 1) | 49s | 49s |
-| Transformer Era (era 2) | 18.6 min | 18.6 min |
+| Transformer Era (era 2) | 13.5 min | 13.5 min |
 | Assistant Era (era 3, needs 45) | not reached | |
 | Agent Era (era 4, needs 70) | not reached | |
 | Takeoff (era 5, needs 100) | not reached | |
@@ -29,38 +29,51 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15, a minigame
 | Grad Student | 2s | 2s |
 | Beige Desktop | 2s | 2s |
 | Gaming GPU | 1 min | 1 min |
-| Postdoc | 2.9 min | 2.9 min |
-| GPU Rig | 2.9 min | 2.9 min |
-| Server Rack | 18.7 min | 18.7 min |
-| Research Engineer | 26.7 min | 26.7 min |
-| Tensor Pod | 34.8 min | 34.8 min |
+| Postdoc | 2.7 min | 2.7 min |
+| GPU Rig | 2.7 min | 2.7 min |
+| Server Rack | 13.8 min | 13.8 min |
+| Research Engineer | 21.9 min | 21.9 min |
+| Tensor Pod | 24.7 min | 24.7 min |
+
+### Breakthroughs
+
+| Breakthrough | Time since install | Time played |
+|---|---|---|
+| Perceptron (era 0) | 1 min | 1 min |
+| Universal Approximation (era 0) | 3 min | 3 min |
+| Convolutional Nets (era 0) | 4.4 min | 4.4 min |
+| Long Short-Term Memory (era 0) | 8.2 min | 8.2 min |
+| AlexNet (era 1) | 14.4 min | 14.4 min |
+| Word Embeddings (era 1) | 24.6 min | 24.6 min |
+| Residual Networks (era 1) | 29.7 min | 29.7 min |
+| Superhuman Go (era 1) | 54.2 min | 54.2 min |
 
 ### Progress over time
 
 | When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 min played | 1 min | 10.3 | 1 | 6.4 FLOP | 904.3 FLOP | 61.04% | 10 | $66.1/s | 1.2 | 1/26 |
-| 5 min played | 5 min | 17.0 | 1 | 914.1 FLOP | 73.1 kFLOP | 17.37% | 51 | $400/s | 9.6 | 10/26 |
-| 15 min played | 15 min | 23.7 | 1 | 22.7 kFLOP | 5.80 MFLOP | 2.6% | 81 | $4.24K/s | 67.2 | 15/26 |
-| 30 min played | 30 min | 27.7 | 2 | 131 kFLOP | 79.5 MFLOP | 4.93% | 133 | $33.3K/s | 150.6 | 20/26 |
-| 1 h played | 1 h | 31.4 | 2 | 695 kFLOP | 916 MFLOP | 6.25% | 177 | $96.7K/s | 707.1 | 25/26 |
-| 2 h played | 2 h | 34.0 | 2 | 1.55 MFLOP | 5.27 GFLOP | 7.23% | 238 | $199K/s | 1498.3 | 26/26 |
+| 1 min played | 1 min | 10.3 | 1 | 6.4 FLOP | 904.3 FLOP | 61.04% | 10 | $66.1/s | 1.2 | 1/38 |
+| 5 min played | 5 min | 18.8 | 1 | 3.52 kFLOP | 239 kFLOP | 14.6% | 59 | $766.9/s | 18 | 14/38 |
+| 15 min played | 15 min | 26.1 | 2 | 118 kFLOP | 29.5 MFLOP | 1.74% | 110 | $11.4K/s | 198.8 | 23/38 |
+| 30 min played | 30 min | 31.5 | 2 | 556 kFLOP | 377 MFLOP | 5.29% | 169 | $99.3K/s | 2038.4 | 28/38 |
+| 1 h played | 1 h | 35.2 | 2 | 2.09 MFLOP | 3.82 GFLOP | 6.79% | 251 | $398K/s | 5221.8 | 33/38 |
+| 2 h played | 2 h | 38.2 | 2 | 4.31 MFLOP | 24.5 GFLOP | 6.45% | 322 | $1.18M/s | 8835.4 | 34/38 |
 
-Papers caught: 42 (the bot taps every paper that appears while it plays).
+Papers caught: 68 (the bot taps every paper that appears while it plays).
 
-Minigames played: 21. RL compute: 975 MFLOP.
+Minigames played: 22. RL compute: 4.00 GFLOP.
 
 Messages answered: 8 of 8.
 
-Rival events: 4 (2 beaten, 1 counter-launched, 0 ran out); Funding lowered for 13.1 min of play time in total, 3.3 min per event.
+Rival events: 2 (1 beaten, 1 counter-launched, 0 ran out); Funding lowered for 13.6 min of play time in total, 6.8 min per event.
 
 ### Benchmarks at the end
 
 | Domain | Current benchmark | Level | From RL | Practice | Effect |
 |---|---|---|---|---|---|
-| Vision & Art | Image Generation 39% | 3.4 | 1.8 | 0.0 | Image product: +67% Funding |
-| Writing | Essay Writing 90% | 2.9 | 2.1 | 6.1 | Chat product: +116% Funding |
-| Coding | Contest Problems 1% | 2.0 | 2.0 | 0.0 | Coding assistant: +50% Research |
+| Vision & Art | Image Generation 72% | 3.7 | 2.7 | 0.0 | Image product: +74% Funding |
+| Writing | Expert Exams 44% | 3.4 | 2.3 | 8.5 | Chat product: +137% Funding |
+| Coding | Contest Problems 40% | 2.4 | 2.2 | 0.0 | Coding assistant: +60% Research |
 | Maths | Opens in Assistant Era | 0.0 | 0.0 | 0.0 |  |
 | Science | Opens in Assistant Era | 0.0 | 0.0 | 0.0 |  |
 | Agents | Opens in Agent Era | 0.0 | 0.0 | 0.0 |  |
@@ -74,8 +87,8 @@ Rival events: 4 (2 beaten, 1 counter-launched, 0 ran out); Funding lowered for 1
 | Era | Time since install | Time actually played |
 |---|---|---|
 | Deep Learning Spark (era 1) | 55s | 55s |
-| Transformer Era (era 2) | 3 h | 10 min |
-| Assistant Era (era 3) | 24.4 days | 20.6 h |
+| Transformer Era (era 2) | 1.5 h | 5.5 min |
+| Assistant Era (era 3) | 36 h | 1.5 h |
 | Agent Era (era 4, needs 70) | not reached | |
 | Takeoff (era 5, needs 100) | not reached | |
 | Superintelligence (era 6, needs 150) | not reached | |
@@ -88,42 +101,59 @@ Rival events: 4 (2 beaten, 1 counter-launched, 0 ran out); Funding lowered for 1
 | Grad Student | 2s | 2s |
 | Beige Desktop | 2s | 2s |
 | Gaming GPU | 1.1 min | 1.1 min |
-| Postdoc | 3.7 min | 3.7 min |
-| GPU Rig | 3.7 min | 3.7 min |
-| Research Engineer | 3 h | 10 min |
-| Server Rack | 3 h | 10 min |
-| Tensor Pod | 3 h | 10.5 min |
+| Postdoc | 3.5 min | 3.5 min |
+| GPU Rig | 3.5 min | 3.5 min |
+| Server Rack | 1.5 h | 7.7 min |
+| Research Engineer | 1.6 h | 9 min |
+| Tensor Pod | 3 h | 10 min |
+
+### Breakthroughs
+
+| Breakthrough | Time since install | Time played |
+|---|---|---|
+| Perceptron (era 0) | 1.1 min | 1.1 min |
+| Universal Approximation (era 0) | 3.5 min | 3.5 min |
+| Convolutional Nets (era 0) | 4.9 min | 4.9 min |
+| Long Short-Term Memory (era 0) | 1.5 h | 5 min |
+| AlexNet (era 1) | 1.5 h | 5 min |
+| Word Embeddings (era 1) | 3 h | 10 min |
+| Residual Networks (era 1) | 3 h | 10 min |
+| Superhuman Go (era 1) | 4.5 h | 15 min |
+| Attention Is All You Need (era 2) | 7.5 h | 25 min |
+| Pretraining (era 2) | 28.5 h | 1.1 h |
+| Scaling Laws (era 2) | 3 days | 2.5 h |
+| Protein Folding (era 2) | 13.3 days | 11.3 h |
 
 ### Progress over time
 
 | When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |
 |---|---|---|---|---|---|---|---|---|---|---|
-| end of day 1 | 50 min | 37.8 | 2 | 2.58 MFLOP | 64.5 GFLOP | 0.2% | 357 | $769K/s | 3275.3 | 26/26 |
-| end of day 2 | 1.7 h | 40.0 | 2 | 9.80 MFLOP | 267 GFLOP | 0.17% | 445 | $2.27M/s | 3848 | 26/26 |
-| end of day 3 | 2.5 h | 40.9 | 2 | 3.59 MFLOP | 497 GFLOP | 0.16% | 482 | $3.21M/s | 4316.7 | 26/26 |
-| end of day 5 | 4.2 h | 42.0 | 2 | 3.94 MFLOP | 1.01 TFLOP | 0.15% | 529 | $3.54M/s | 4690.7 | 26/26 |
-| end of day 7 | 5.8 h | 42.7 | 2 | 4.17 MFLOP | 1.57 TFLOP | 0.15% | 554 | $5.98M/s | 5045.1 | 26/26 |
-| end of day 14 | 11.7 h | 44.0 | 2 | 4.57 MFLOP | 3.68 TFLOP | 0.15% | 607 | $9.43M/s | 5620.8 | 26/26 |
-| end of day 21 | 17.5 h | 44.7 | 2 | 4.82 MFLOP | 5.92 TFLOP | 0.15% | 637 | $12.1M/s | 5909.9 | 26/26 |
-| end of day 30 | 25 h | 45.3 | 3 | 5.01 MFLOP | 8.97 TFLOP | 0.15% | 661 | $15.1M/s | 6262.9 | 26/26 |
+| end of day 1 | 50 min | 42.8 | 2 | 19.1 MFLOP | 445 GFLOP | 0.24% | 447 | $5.98M/s | 17074.5 | 35/38 |
+| end of day 2 | 1.7 h | 45.1 | 3 | 23.7 MFLOP | 1.90 TFLOP | 0.18% | 541 | $13.9M/s | 40207.2 | 36/38 |
+| end of day 3 | 2.5 h | 46.2 | 3 | 25.7 MFLOP | 3.68 TFLOP | 0.17% | 578 | $20.2M/s | 44557.6 | 36/38 |
+| end of day 5 | 4.2 h | 52.8 | 3 | 61.5 MFLOP | 11.2 TFLOP | 0.17% | 680 | $200M/s | 64882.2 | 37/38 |
+| end of day 7 | 5.8 h | 53.8 | 3 | 65.6 MFLOP | 20.1 TFLOP | 0.16% | 722 | $283M/s | 69699.8 | 37/38 |
+| end of day 14 | 11.7 h | 58.3 | 3 | 72.3 MFLOP | 54.2 TFLOP | 0.16% | 793 | $1.31B/s | 84300.9 | 38/38 |
+| end of day 21 | 17.5 h | 59.3 | 3 | 78.0 MFLOP | 91.1 TFLOP | 0.16% | 848 | $1.81B/s | 93684.6 | 38/38 |
+| end of day 30 | 25 h | 60.1 | 3 | 81.5 MFLOP | 141 TFLOP | 0.16% | 884 | $2.38B/s | 98561.5 | 38/38 |
 
-Papers caught: 552 (the bot taps every paper that appears while it plays).
+Papers caught: 1087 (the bot taps every paper that appears while it plays).
 
-Minigames played: 298. RL compute: 1.76 TFLOP.
+Minigames played: 299. RL compute: 27.2 TFLOP.
 
 Messages answered: 8 of 8.
 
-Rival events: 43 (1 beaten, 42 counter-launched, 0 ran out); Funding lowered for 3.6 h of play time in total, 5 min per event.
+Rival events: 41 (1 beaten, 40 counter-launched, 0 ran out); Funding lowered for 3.4 h of play time in total, 5 min per event.
 
 ### Benchmarks at the end
 
 | Domain | Current benchmark | Level | From RL | Practice | Effect |
 |---|---|---|---|---|---|
-| Vision & Art | Photorealism 24% | 4.2 | 4.5 | 0.0 | Image product: +84% Funding |
-| Writing | Novel Writing 37% | 4.4 | 4.0 | 14.2 | Chat product: +175% Funding |
-| Coding | Real Bug Fixes 14% | 3.1 | 3.9 | 0.0 | Coding assistant: +78% Research |
-| Maths | Grade-School Maths 6% | 0.1 | 0.0 | 0.0 | Maths assistant: +1% Research |
-| Science | Science Quiz 6% | 0.1 | 0.0 | 0.0 | Science assistant: +0% Research |
+| Vision & Art | Photorealism 96% | 5.0 | 4.3 | 0.0 | Image product: +99% Funding |
+| Writing | All benchmarks saturated | 5.0 | 4.4 | 23.0 | Chat product: +200% Funding |
+| Coding | Whole Projects 6% | 4.1 | 4.7 | 0.0 | Coding assistant: +101% Research |
+| Maths | Olympiad Problems 12% | 2.1 | 0.7 | 0.0 | Maths assistant: +31% Research |
+| Science | Graduate Questions 96% | 2.0 | 0.8 | 0.0 | Science assistant: +29% Research |
 | Agents | Opens in Agent Era | 0.0 | 0.0 | 0.0 |  |
 
 ## Profile: casual
@@ -136,7 +166,7 @@ Rival events: 43 (1 beaten, 42 counter-launched, 0 ran out); Funding lowered for
 |---|---|---|
 | Deep Learning Spark (era 1) | 1.5 min | 1.5 min |
 | Transformer Era (era 2) | 6 h | 6 min |
-| Assistant Era (era 3) | 26.5 days | 8 h |
+| Assistant Era (era 3) | 2 days | 36 min |
 | Agent Era (era 4, needs 70) | not reached | |
 | Takeoff (era 5, needs 100) | not reached | |
 | Superintelligence (era 6, needs 150) | not reached | |
@@ -153,37 +183,54 @@ Rival events: 43 (1 beaten, 42 counter-launched, 0 ran out); Funding lowered for
 | GPU Rig | 3 h | 3 min |
 | Research Engineer | 6 h | 6 min |
 | Server Rack | 6 h | 6 min |
-| Tensor Pod | 6 h | 7.3 min |
+| Tensor Pod | 6 h | 6 min |
+
+### Breakthroughs
+
+| Breakthrough | Time since install | Time played |
+|---|---|---|
+| Perceptron (era 0) | 1.5 min | 1.5 min |
+| Universal Approximation (era 0) | 3 h | 3 min |
+| Convolutional Nets (era 0) | 3 h | 3 min |
+| Long Short-Term Memory (era 0) | 3 h | 3 min |
+| AlexNet (era 1) | 3 h | 4.6 min |
+| Word Embeddings (era 1) | 6 h | 6 min |
+| Residual Networks (era 1) | 6 h | 6 min |
+| Superhuman Go (era 1) | 9 h | 9 min |
+| Attention Is All You Need (era 2) | 12 h | 12 min |
+| Pretraining (era 2) | 36 h | 30 min |
+| Scaling Laws (era 2) | 3.4 days | 1.1 h |
+| Protein Folding (era 2) | 14.4 days | 4.4 h |
 
 ### Progress over time
 
 | When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |
 |---|---|---|---|---|---|---|---|---|---|---|
-| end of day 1 | 18 min | 36.5 | 2 | 2.05 MFLOP | 27.4 GFLOP | 0.05% | 295 | $604K/s | 2932.3 | 26/26 |
-| end of day 2 | 36 min | 39.5 | 2 | 3.08 MFLOP | 190 GFLOP | 0.03% | 422 | $1.74M/s | 3887.5 | 26/26 |
-| end of day 3 | 54 min | 40.6 | 2 | 3.46 MFLOP | 396 GFLOP | 0.03% | 469 | $2.59M/s | 4191.8 | 26/26 |
-| end of day 5 | 1.5 h | 41.8 | 2 | 11.5 MFLOP | 867 GFLOP | 0.03% | 517 | $3.95M/s | 4569.8 | 26/26 |
-| end of day 7 | 2.1 h | 42.5 | 2 | 4.07 MFLOP | 1.37 TFLOP | 0.03% | 542 | $5.06M/s | 4921.1 | 26/26 |
-| end of day 14 | 4.2 h | 43.8 | 2 | 4.51 MFLOP | 3.31 TFLOP | 0.03% | 596 | $8.11M/s | 5558.8 | 26/26 |
-| end of day 21 | 6.3 h | 44.6 | 2 | 4.75 MFLOP | 5.40 TFLOP | 0.03% | 626 | $7.89M/s | 5849.4 | 26/26 |
-| end of day 30 | 9 h | 45.2 | 3 | 4.96 MFLOP | 8.20 TFLOP | 0.03% | 655 | $13.1M/s | 6236 | 26/26 |
+| end of day 1 | 18 min | 41.3 | 2 | 15.9 MFLOP | 172 GFLOP | 0.05% | 382 | $3.31M/s | 14984.3 | 35/38 |
+| end of day 2 | 36 min | 44.7 | 2 | 22.5 MFLOP | 1.42 TFLOP | 0.03% | 517 | $10.8M/s | 39281.3 | 36/38 |
+| end of day 3 | 54 min | 45.8 | 3 | 24.9 MFLOP | 2.93 TFLOP | 0.03% | 565 | $16.2M/s | 43268.4 | 36/38 |
+| end of day 5 | 1.5 h | 52.3 | 3 | 59.3 MFLOP | 8.69 TFLOP | 0.03% | 661 | $156M/s | 62855.9 | 37/38 |
+| end of day 7 | 2.1 h | 53.5 | 3 | 64.0 MFLOP | 16.7 TFLOP | 0.03% | 709 | $232M/s | 68485.8 | 37/38 |
+| end of day 14 | 4.2 h | 55.3 | 3 | 71.1 MFLOP | 47.6 TFLOP | 0.03% | 781 | $439M/s | 78151.4 | 37/38 |
+| end of day 21 | 6.3 h | 59.0 | 3 | 77.0 MFLOP | 81.2 TFLOP | 0.03% | 841 | $1.60B/s | 91172.1 | 38/38 |
+| end of day 30 | 9 h | 59.9 | 3 | 80.5 MFLOP | 127 TFLOP | 0.03% | 877 | $2.13B/s | 97510.3 | 38/38 |
 
-Papers caught: 201 (the bot taps every paper that appears while it plays).
+Papers caught: 392 (the bot taps every paper that appears while it plays).
 
-Minigames played: 0. RL compute: 1.62 TFLOP.
+Minigames played: 0. RL compute: 25.0 TFLOP.
 
 Messages answered: 8 of 8.
 
-Rival events: 16 (0 beaten, 16 counter-launched, 0 ran out); Funding lowered for 1.3 h of play time in total, 5 min per event.
+Rival events: 14 (0 beaten, 14 counter-launched, 0 ran out); Funding lowered for 1.2 h of play time in total, 5 min per event.
 
 ### Benchmarks at the end
 
 | Domain | Current benchmark | Level | From RL | Practice | Effect |
 |---|---|---|---|---|---|
-| Vision & Art | Photorealism 21% | 4.2 | 4.1 | 0.0 | Image product: +84% Funding |
-| Writing | Expert Exams 56% | 3.6 | 4.2 | 0.0 | Chat product: +142% Funding |
-| Coding | Real Bug Fixes 15% | 3.2 | 4.1 | 0.0 | Coding assistant: +78% Research |
-| Maths | Grade-School Maths 3% | 0.0 | 0.0 | 0.0 | Maths assistant: +0% Research |
-| Science | Science Quiz 3% | 0.0 | 0.0 | 0.0 | Science assistant: +0% Research |
+| Vision & Art | Photorealism 96% | 5.0 | 4.4 | 0.0 | Image product: +99% Funding |
+| Writing | Novel Writing 56% | 4.6 | 4.4 | 0.0 | Chat product: +182% Funding |
+| Coding | Whole Projects 3% | 4.0 | 4.4 | 0.0 | Coding assistant: +100% Research |
+| Maths | Olympiad Problems 11% | 2.1 | 0.8 | 0.0 | Maths assistant: +31% Research |
+| Science | Graduate Questions 96% | 2.0 | 0.8 | 0.0 | Science assistant: +29% Research |
 | Agents | Opens in Agent Era | 0.0 | 0.0 | 0.0 |  |
 

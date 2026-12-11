@@ -140,8 +140,8 @@ namespace IdleAGI.Core.Simulation
             }
         }
 
-        /// <summary>Intelligence = k * log10(total FLOP). Breakthrough multipliers arrive in Milestone 2.</summary>
-        public double Intelligence => Balance.IntelligenceScale * Math.Log10(1d + State.LifetimeCompute);
+        /// <summary>Intelligence = k * log10(total FLOP) * breakthrough multipliers (GDD).</summary>
+        public double Intelligence => Balance.IntelligenceScale * Math.Log10(1d + State.LifetimeCompute) * Modifiers.IntelligenceMultiplier;
 
         /// <summary>
         /// Inverse of <see cref="Intelligence"/>: the lifetime compute at which a given Intelligence is reached.
@@ -149,7 +149,7 @@ namespace IdleAGI.Core.Simulation
         /// </summary>
         public double LifetimeComputeForIntelligence(double intelligence)
         {
-            return Math.Max(0d, Math.Pow(10d, intelligence / Balance.IntelligenceScale) - 1d);
+            return Math.Max(0d, Math.Pow(10d, intelligence / (Balance.IntelligenceScale * Modifiers.IntelligenceMultiplier)) - 1d);
         }
 
         public int CurrentEra
@@ -509,14 +509,26 @@ namespace IdleAGI.Core.Simulation
             switch (unlock.Kind)
             {
                 case UnlockKind.Always:
-                    return true;
+                    break;
                 case UnlockKind.OwnedAtLeast:
-                    return State.GetOwned(unlock.GeneratorId) >= unlock.Amount;
+                    if (State.GetOwned(unlock.GeneratorId) < unlock.Amount)
+                    {
+                        return false;
+                    }
+
+                    break;
                 case UnlockKind.EraAtLeast:
-                    return CurrentEra >= unlock.Amount;
+                    if (CurrentEra < unlock.Amount)
+                    {
+                        return false;
+                    }
+
+                    break;
                 default:
                     return false;
             }
+
+            return upgrade.Requires == null || State.HasUpgrade(upgrade.Requires);
         }
 
         /// <summary>Unlocked and not yet bought: the upgrade should be shown in the shop.</summary>
@@ -540,6 +552,11 @@ namespace IdleAGI.Core.Simulation
             Spend(upgrade.CostCurrency, upgrade.Cost);
             State.AddUpgrade(upgrade.Id);
             UpgradePurchased?.Invoke(upgrade);
+
+            // Breakthroughs can raise Intelligence (and so the era) and open the Archive.
+            CheckEraProgress();
+            CheckFeatureUnlocks();
+            CheckSkills();
             return true;
         }
 
@@ -655,7 +672,7 @@ namespace IdleAGI.Core.Simulation
         private double NextPaperInterval()
         {
             double min = Balance.PaperMinIntervalSeconds;
-            return min + (Balance.PaperMaxIntervalSeconds - min) * _random.NextDouble();
+            return (min + (Balance.PaperMaxIntervalSeconds - min) * _random.NextDouble()) / Modifiers.PaperFrequency;
         }
 
         private void AdvancePapers(double seconds)
@@ -784,9 +801,26 @@ namespace IdleAGI.Core.Simulation
                     return CurrentEra >= feature.Amount;
                 case FeatureUnlockKind.HardwareOwned:
                     return HardwareOwned() >= feature.Amount;
+                case FeatureUnlockKind.BreakthroughsOwned:
+                    return BreakthroughsOwned() >= feature.Amount;
                 default:
                     return false;
             }
+        }
+
+        /// <summary>Breakthroughs bought so far.</summary>
+        public int BreakthroughsOwned()
+        {
+            int total = 0;
+            foreach (UpgradeDefinition upgrade in PurchasedUpgradeDefinitions())
+            {
+                if (upgrade.IsBreakthrough)
+                {
+                    total++;
+                }
+            }
+
+            return total;
         }
 
         private int HardwareOwned()

@@ -22,6 +22,8 @@ namespace IdleAGI.Core.Presentation
                     return "Opens in " + sim.Content.Eras[(int)feature.Amount].DisplayName + ".";
                 case FeatureUnlockKind.HardwareOwned:
                     return "Opens when you own " + amount + " hardware.";
+                case FeatureUnlockKind.BreakthroughsOwned:
+                    return "Opens with your first breakthrough (Research section).";
                 default:
                     return string.Empty;
             }

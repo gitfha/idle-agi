@@ -16,6 +16,8 @@ namespace IdleAGI.Core.Simulation
         public Modifiers(IEnumerable<UpgradeEffect> effects)
         {
             TapMultiplier = 1d;
+            IntelligenceMultiplier = 1d;
+            PaperFrequency = 1d;
             foreach (UpgradeEffect effect in effects)
             {
                 switch (effect.Kind)
@@ -32,6 +34,12 @@ namespace IdleAGI.Core.Simulation
                     case UpgradeEffectKind.TapShareOfComputePerSecond:
                         TapShareOfComputePerSecond += effect.Value;
                         break;
+                    case UpgradeEffectKind.IntelligenceMultiplier:
+                        IntelligenceMultiplier *= effect.Value;
+                        break;
+                    case UpgradeEffectKind.PaperFrequency:
+                        PaperFrequency *= effect.Value;
+                        break;
                 }
             }
         }
@@ -39,6 +47,12 @@ namespace IdleAGI.Core.Simulation
         public double TapMultiplier { get; }
 
         public double TapShareOfComputePerSecond { get; }
+
+        /// <summary>Product of all Intelligence multipliers (breakthroughs).</summary>
+        public double IntelligenceMultiplier { get; }
+
+        /// <summary>How many times as often papers drop.</summary>
+        public double PaperFrequency { get; }
 
         public double ForGenerator(GeneratorDefinition generator)
         {

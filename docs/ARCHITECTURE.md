@@ -11,7 +11,8 @@ Assets/IdleAGI/
 │   │   ├── Minigames/    Minigame rules and their content (PreferenceGame: pick the better answer)
 │   │   ├── Numbers/      Number formatting
 │   │   ├── Persistence/  SaveData DTO, mapper (validation + migrations), ISaveStore
-│   │   ├── Presentation/ Testable display rules (rows, sections, teasers, domains, training texts)
+│   │   ├── Presentation/ Testable display rules (rows, sections, teasers, domains, training texts,
+│   │   │                 breakthrough tags and Archive entries)
 │   │   ├── Simulation/   GameSimulation (the rules, incl. RL and minigame rewards; story beats and rivals in
 │   │   │                 GameSimulation.Story.cs), Modifiers (all multipliers combined),
 │   │   │                 buffs and papers, offline progress, tap limiter

@@ -98,9 +98,11 @@
                     <ui:ScrollView name="training-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
+                <!-- Archive: the breakthrough cards discovered so far. -->
                 <ui:VisualElement name="page-archive" class="page hidden">
-                    <ui:Label text="Archive" class="page__title" />
-                    <ui:Label text="Breakthroughs you discover will be collected here." class="page__placeholder" />
+                    <ui:Label text="ARCHIVE" class="page__title" />
+                    <ui:Label name="archive-progress" text="" class="archive__progress" />
+                    <ui:ScrollView name="archive-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -162,6 +164,19 @@
                     <ui:Label name="mg-feedback" text="" class="mg-feedback" />
                     <ui:Label name="mg-result" text="" class="mg-result hidden" />
                     <ui:Button name="mg-close" text="Done" class="popup__button hidden" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Breakthrough card ("Eureka!"). -->
+            <ui:VisualElement name="eureka-popup" class="overlay hidden">
+                <ui:VisualElement class="popup popup--eureka">
+                    <ui:Label name="eureka-headline" text="EUREKA!" class="eureka__headline" />
+                    <ui:Label name="eureka-title" text="" class="popup__title eureka__title" />
+                    <ui:Label name="eureka-tag" text="" class="eureka__tag" />
+                    <ui:Label name="eureka-text" text="" class="story__text" />
+                    <ui:Label name="eureka-effect" text="" class="eureka__effect" />
+                    <ui:Label text="Saved to the Archive." class="eureka__note" />
+                    <ui:Button name="eureka-close" text="Continue" class="popup__button" />
                 </ui:VisualElement>
             </ui:VisualElement>
 

@@ -313,6 +313,29 @@
 
 .buff-chip--debuff { border-color: var(--c-danger); color: var(--c-danger); }
 
+/* Breakthroughs: shop rows, the Eureka card, the Archive */
+.row--breakthrough { border-left-color: var(--c-compute); background-color: var(--c-panel); }
+.row--breakthrough .unity-label.row__effect { color: var(--c-compute); }
+.row__kicker { font-size: 8px; color: var(--c-compute); -unity-font-style: bold; letter-spacing: 1px; }
+.popup--eureka { border-color: var(--c-compute); align-items: center; }
+.eureka__headline { font-size: 26px; -unity-font-style: bold; color: var(--c-compute); margin-bottom: 6px; }
+.eureka__headline--flash { color: var(--c-text); }
+.eureka__title { -unity-text-align: middle-center; white-space: normal; margin-bottom: 2px; }
+.eureka__tag { font-size: 9px; -unity-font-style: bold; letter-spacing: 1px; color: var(--c-ok); margin-bottom: 8px; }
+.eureka__tag--speculative { color: var(--c-intelligence); }
+.eureka__effect { font-size: 11px; -unity-font-style: bold; color: var(--c-compute); white-space: normal; margin-bottom: 4px; }
+.eureka__note { font-size: 9px; color: var(--c-muted); }
+.archive__progress { margin: 0 8px 4px 8px; font-size: 10px; color: var(--c-muted); }
+.archive-card { margin: 3px 8px; padding: 6px 8px; background-color: var(--c-panel); border-width: 1px; border-color: var(--c-line); }
+.archive-card__top { flex-direction: row; align-items: center; }
+.archive-card__title { flex-grow: 1; flex-shrink: 1; font-size: 11px; -unity-font-style: bold; white-space: normal; }
+.archive-card__tag { font-size: 8px; color: var(--c-ok); -unity-font-style: bold; letter-spacing: 1px; margin-left: 6px; }
+.archive-card__text { margin-top: 2px; font-size: 9px; color: var(--c-text); white-space: normal; }
+.archive-card__effect { margin-top: 2px; font-size: 9px; color: var(--c-compute); }
+.archive-card--locked .archive-card__title { color: var(--c-disabled); }
+.archive-card--locked .archive-card__tag { color: var(--c-muted); }
+.archive-card--locked .archive-card__text { color: var(--c-muted); }
+
 /* Story beats and rival news */
 .story__speaker { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; margin-bottom: 4px; }
 .story__speaker--rival { color: var(--c-danger); }

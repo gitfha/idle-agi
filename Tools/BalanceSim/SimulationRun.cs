@@ -24,6 +24,13 @@ namespace IdleAGI.BalanceSim
             // Fixed seed: paper drops are random, but every report run must give the same numbers.
             _sim = new GameSimulation(PrototypeContent.Create(), balance, null, new SystemRandomSource(12345));
             _sim.PaperCollected += result => PapersCaught++;
+            _sim.UpgradePurchased += upgrade =>
+            {
+                if (upgrade.IsBreakthrough)
+                {
+                    Breakthroughs.Add(new Milestone(upgrade.DisplayName + " (era " + upgrade.Breakthrough.Era + ")", _wallSeconds, _activeSeconds));
+                }
+            };
             _sim.StoryAnswered += (story, choice) => StoryAnswered++;
             // The bot reacts like a player would: all RL focus on the rival's domain, back to even afterwards.
             _sim.RivalStarted += rival =>
@@ -70,6 +77,8 @@ namespace IdleAGI.BalanceSim
         public List<Milestone> EraReached { get; } = new List<Milestone>();
 
         public List<Milestone> FirstPurchases { get; } = new List<Milestone>();
+
+        public List<Milestone> Breakthroughs { get; } = new List<Milestone>();
 
         public List<Sample> Samples { get; } = new List<Sample>();
 

@@ -150,8 +150,9 @@ a silhouette, a one-line hint) shortly before they open.
 | 5 taps | Upgrades tab: Funding and hardware |
 | Intelligence 8 (~1–3 min) | Researchers and Research |
 | 10 hardware owned | Bulk buying (x10, Max) |
+| First breakthrough (~1 min) | Archive tab: Eureka cards, "???" for those still to find |
 | Era 1 | Benchmarks tab (Vision/Art only), first paper drops |
-| Era 2 | Training tab and Archive; Writing and Coding, RL focus, first minigames, product revenue, first rival event |
+| Era 2 | Training tab; Writing and Coding, RL focus, first minigames, product revenue, first rival event |
 | Era 2–3 | Safety sub-tab, Risk revealed later by interpretability |
 | Era 3 | Maths and Science, story beats with bigger choices |
 | Era 4 | Agents, self-improvement, combo-focused buffs |

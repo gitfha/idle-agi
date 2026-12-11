@@ -40,6 +40,8 @@ namespace IdleAGI.Runtime.UI
         private readonly MinigameView _minigame;
         private readonly StoryPopupView _storyPopup;
         private readonly RivalPopupView _rivalPopup;
+        private readonly EurekaView _eureka;
+        private readonly ArchiveView _archive;
         private readonly System.Collections.Generic.IReadOnlyList<PreferenceItem> _preferenceItems = PreferenceContent.CreateWritingItems();
         private readonly IRandomSource _minigameRandom = new SystemRandomSource();
 
@@ -72,6 +74,8 @@ namespace IdleAGI.Runtime.UI
             _minigame = new MinigameView(root);
             _storyPopup = new StoryPopupView(root);
             _rivalPopup = new RivalPopupView(root);
+            _eureka = new EurekaView(root);
+            _archive = new ArchiveView(root);
 
             _model.Tapped += OnModelTapped;
             _paper.Tapped += OnPaperTapped;
@@ -182,6 +186,9 @@ namespace IdleAGI.Runtime.UI
                 case MainTab.Training:
                     _training.Render(Sim, MinigameDomain);
                     break;
+                case MainTab.Archive:
+                    _archive.Render(Sim);
+                    break;
             }
 
             if (_game.PendingOfflineReport.HasValue)
@@ -208,6 +215,7 @@ namespace IdleAGI.Runtime.UI
                 _minigame.Hide();
                 _storyPopup.Hide();
                 _rivalPopup.Hide();
+                _eureka.Hide();
 
                 // A different simulation (e.g. after a reset) may have fewer features open.
                 _upgrades.ShowSection(UpgradeSection.Compute);
@@ -489,9 +497,19 @@ namespace IdleAGI.Runtime.UI
         private void OnUpgradePurchased(UpgradeDefinition upgrade)
         {
             _tooltip.Hide();
-            _toast.Enqueue(upgrade.DisplayName + ": " + UpgradeRowState.DescribeEffects(Sim.Content, upgrade));
-            _sfx.Play(Sfx.Upgrade);
-            _haptics.Play(HapticStrength.Medium);
+            if (upgrade.IsBreakthrough)
+            {
+                _eureka.Show(Sim.Content, upgrade);
+                _sfx.Play(Sfx.EraReached);
+                _haptics.Play(HapticStrength.Heavy);
+            }
+            else
+            {
+                _toast.Enqueue(upgrade.DisplayName + ": " + UpgradeRowState.DescribeEffects(Sim.Content, upgrade));
+                _sfx.Play(Sfx.Upgrade);
+                _haptics.Play(HapticStrength.Medium);
+            }
+
             Refresh();
         }
 

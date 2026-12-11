@@ -17,6 +17,42 @@ namespace IdleAGI.Core.Content
 
         /// <summary>Each tap also earns this share of the current Compute/s (GDD: Data Pipeline).</summary>
         TapShareOfComputePerSecond = 3,
+
+        /// <summary>Multiplies Intelligence itself (GDD: "Capability × breakthrough multipliers").</summary>
+        IntelligenceMultiplier = 4,
+
+        /// <summary>Papers drop this many times as often.</summary>
+        PaperFrequency = 5,
+    }
+
+    /// <summary>Breakthrough cards say honestly whether something happened or is imagined (GDD).</summary>
+    public enum BreakthroughTag
+    {
+        Real = 0,
+        Speculative = 1,
+    }
+
+    /// <summary>The card shown on a breakthrough ("Eureka!") and kept in the Archive.</summary>
+    public sealed class BreakthroughCard
+    {
+        public BreakthroughCard(int era, BreakthroughTag tag, string year, string text)
+        {
+            Era = era;
+            Tag = tag;
+            Year = year ?? string.Empty;
+            Text = text ?? string.Empty;
+        }
+
+        /// <summary>The era whose tech tree it belongs to.</summary>
+        public int Era { get; }
+
+        public BreakthroughTag Tag { get; }
+
+        /// <summary>"1958", "1970s"; empty for speculative ones.</summary>
+        public string Year { get; }
+
+        /// <summary>One or two plain sentences.</summary>
+        public string Text { get; }
     }
 
     /// <summary>One effect of an upgrade. Immutable; created through the factory methods.</summary>
@@ -58,6 +94,16 @@ namespace IdleAGI.Core.Content
         public static UpgradeEffect TapShare(double shareOfComputePerSecond)
         {
             return new UpgradeEffect(UpgradeEffectKind.TapShareOfComputePerSecond, shareOfComputePerSecond, null, default);
+        }
+
+        public static UpgradeEffect Intelligence(double multiplier)
+        {
+            return new UpgradeEffect(UpgradeEffectKind.IntelligenceMultiplier, multiplier, null, default);
+        }
+
+        public static UpgradeEffect PaperFrequency(double multiplier)
+        {
+            return new UpgradeEffect(UpgradeEffectKind.PaperFrequency, multiplier, null, default);
         }
     }
 
@@ -138,5 +184,31 @@ namespace IdleAGI.Core.Content
         public UnlockCondition Unlock { get; }
 
         public IReadOnlyList<UpgradeEffect> Effects { get; }
+
+        /// <summary>Set for breakthroughs: the card shown when bought and kept in the Archive.</summary>
+        public BreakthroughCard Breakthrough { get; private set; }
+
+        public bool IsBreakthrough => Breakthrough != null;
+
+        /// <summary>Another upgrade that must be bought first (a breakthrough's place in its era's tech tree), or null.</summary>
+        public string Requires { get; private set; }
+
+        /// <summary>
+        /// A breakthrough: costs Research, appears in its era once <paramref name="requires"/> is bought,
+        /// and shows <paramref name="card"/>.
+        /// </summary>
+        public static UpgradeDefinition CreateBreakthrough(string id, string displayName, BreakthroughCard card, double cost, string requires, params UpgradeEffect[] effects)
+        {
+            if (card == null)
+            {
+                throw new ArgumentNullException(nameof(card));
+            }
+
+            return new UpgradeDefinition(id, displayName, card.Text, Currency.Research, cost, UnlockCondition.Era(card.Era), effects)
+            {
+                Breakthrough = card,
+                Requires = requires,
+            };
+        }
     }
 }

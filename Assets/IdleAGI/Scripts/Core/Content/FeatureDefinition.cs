@@ -19,6 +19,9 @@ namespace IdleAGI.Core.Content
         Intelligence = 1,
         Era = 2,
         HardwareOwned = 3,
+
+        /// <summary>Amount = breakthroughs bought.</summary>
+        BreakthroughsOwned = 4,
     }
 
     /// <summary>

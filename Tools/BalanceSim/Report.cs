@@ -92,6 +92,16 @@ namespace IdleAGI.BalanceSim
                 }
 
                 md.AppendLine();
+                md.AppendLine("### Breakthroughs");
+                md.AppendLine();
+                md.AppendLine("| Breakthrough | Time since install | Time played |");
+                md.AppendLine("|---|---|---|");
+                foreach (Milestone milestone in run.Breakthroughs)
+                {
+                    md.AppendLine("| " + milestone.Name + " | " + FormatTime.Duration(milestone.WallSeconds) + " | " + FormatTime.Duration(milestone.ActiveSeconds) + " |");
+                }
+
+                md.AppendLine();
                 md.AppendLine("### Progress over time");
                 md.AppendLine();
                 md.AppendLine("| When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |");

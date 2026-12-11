@@ -89,6 +89,14 @@ lead cannot be closed; the counter-launch (2 min of Funding income) is the way o
 Both versions cost session players about 5 min of −20–25% Funding per event. The plateau itself is the real problem
 (see 2.7): more Era 2 content will make the catch-up's skill path matter. Decide the version after playtests.
 
+### Balance findings (breakthroughs, step 2.11)
+Breakthroughs fix most of the Era 2 plateau: Era 3 now comes after 36 h for the engaged player and 2 days for the
+casual one (before: day 24–26; target 2–3 days). Active: Era 1 at 49 s, Era 2 at 13.5 min (18.6 before), first
+breakthrough (Perceptron, 25 RP) at about 1 min (target under 60 s). The first costs (about ×5 per step) gave Era 3 at
+4.5 h engaged, so costs now rise about ×10 per step. Intelligence multipliers feed back through investor income
+(1.4^Intelligence), so Era 3 timing barely depends on the Era 2 costs; the last Era 2 breakthrough (Protein Folding)
+comes on day 13 engaged, after Era 3, and keeps Research useful for the plateau's end.
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -100,13 +108,13 @@ RL and one minigame, buffs and story events.
 | 2.3 | **Design v2** ([DESIGN.md](DESIGN.md)): lab story, benchmarks and jagged frontier, RL minigames, Funding, tapping arc, progressive disclosure, new layout | ✅ |
 | 2.4 | **Funding.** New currency; hardware and researchers cost Funding; investor income from Intelligence; save migration (v3); balance sim and report updated | ✅ |
 | 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder. Green dot on Upgrades (and its sections) when something is affordable | ✅ |
-| 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts. Upgrades after 5 taps, Research at Intelligence 8, x10/Max at 10 hardware, Benchmarks in Era 1, Training and Archive in Era 2, Safety in Era 3 | ✅ |
+| 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts. Upgrades after 5 taps, Research at Intelligence 8, x10/Max at 10 hardware, Benchmarks in Era 1, Training and Archive in Era 2 (since 2.11 the Archive opens with the first breakthrough), Safety in Era 3 | ✅ |
 | 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up). Six domains with 5-rung ladders; capability = (Intelligence above the opening era) × aptitude; toast per saturated benchmark | ✅ |
 | 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos. Papers every 90–240 s from Era 1, 8 s to tap; six outcomes (Scaling Insight, Viral Demo, Clever Trick, Training Frenzy, Lucky Seed, AI Winter); running buffs shown as chips; dev button "Spawn paper" | ✅ |
 | 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns. From Era 2, 20% of hardware output goes to RL (+2 skill per 10× RL compute, split by focus 0–5 per domain); "Rate the answers": 5 rounds of 6 s, 22 items; each run closes 15% × score × freshness of the gap to a practice limit (2 + half the Intelligence skill); freshness ×0.6 per run, full again after 5 min; save version 4 | ✅ |
 | 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up). 8 story beats (Eras 0–2) wait in an Inbox in the header; each choice gives Funding, Research, Compute, a buff or a cost. Rival events from Era 2 every 20–40 min of play; debuff (−20% Funding, 5 min) or catch-up (−25% until a domain beats the rival's announced score, max 15 min; beating it gives Funding ×2 for 60 s; or pay a counter-launch). Dev menu: switch the rival version, start a rival event. Save version 5 | ✅ |
-| 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | 🔜 |
-| 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
+| 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive. 12 breakthroughs (4 per era, Eras 0–2), each needing the one before it in its era; they sit at the top of the Research section. Effects: hardware, researcher and tap multipliers, Intelligence ×1.05–1.1, papers twice as often. Buying one shows a "Eureka!" card; the Archive tab opens with the first and lists discovered cards ("???" for undiscovered ones of eras reached; later eras hidden) | ✅ |
+| 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | 🔜 |
 | 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
 | 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
 | 2.15 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
@@ -176,6 +184,10 @@ Global release on iOS and Android.
 | **Rival events run on play time only** and pause offline (a catch-up rival can still be beaten offline, RL keeps going). Both versions are in the build; the dev menu switches them | Wall-clock timers made rivals fade while players were away, so they were never felt. The version decision needs playtests, which a switch makes cheap |
 | **Catch-up rivals can be answered with a counter-launch** (Funding) | In stretches where skill barely moves, the skill path alone would mean a penalty the player can do nothing about |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
+| **Breakthroughs are upgrades with a card**: Research cost, an era gate and `Requires` (the previous breakthrough of the era). Owned ones are saved as upgrade ids, so no new save fields | Reuses the shop, modifiers and saves; the chain gives each era a visible tech-tree order |
+| **Breakthroughs can multiply Intelligence** (×1.05–1.1) and paper frequency | Gives Research a goal beyond more output and makes the era gates move; the multiplier applies to the whole log curve, so it is shown and saved consistently |
+| **The Archive opens with the first breakthrough**, not in Era 2 | The Eureka card has to land somewhere the player can read again; the tab now has content from minute one |
+| **Universal Approximation (1989) and LSTM (1997)** fill Era 0 instead of "Backpropagation" alone; **AlphaGo is "Superhuman Go"** | Four real milestones per era with years; no product names |
 
 ## Naming rule: replacements for brand names in the GDD
 Planned content that uses a company's product or trademark gets a generic name. Proposals, to confirm when each item is built:
@@ -188,7 +200,7 @@ Planned content that uses a company's product or trademark gets a generic name. 
 | CUDA (upgrade) | NVIDIA | **GPU Programming** | ✅ |
 | Tensor Cores (upgrade) | NVIDIA | **Matrix Units** | ✅ |
 | arXiv drops | Cornell University | **Paper drops** ("preprint") | ⬜ |
-| AlphaGo (breakthrough) | Google DeepMind | **Superhuman Go** | ⬜ |
+| AlphaGo (breakthrough) | Google DeepMind | **Superhuman Go** | ✅ |
 | AlphaFold (breakthrough) | Google DeepMind | **Protein Folding** | ⬜ |
 | Constitutional AI (breakthrough) | Anthropic term | **Principle-Based Training** | ⬜ |
 | GPT-3 (milestone toast) | OpenAI | "a famous 2020 language model's training run" | ⬜ |

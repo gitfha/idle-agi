@@ -180,6 +180,8 @@ namespace IdleAGI.Core.Content
                     "Investors noticed your model! Spend Funding on hardware in Upgrades."),
                 new FeatureDefinition(Feature.ResearchSection, FeatureUnlockKind.Intelligence, 8,
                     "Hire researchers in Upgrades: their ideas unlock new techniques."),
+                new FeatureDefinition(Feature.ArchiveTab, FeatureUnlockKind.BreakthroughsOwned, 1,
+                    "Eureka! Your first breakthrough. Its card is kept in the Archive."),
                 new FeatureDefinition(Feature.BulkBuy, FeatureUnlockKind.HardwareOwned, 10,
                     "Buy in bulk: x10 and Max are now available."),
                 new FeatureDefinition(Feature.BenchmarksTab, FeatureUnlockKind.Era, 1,
@@ -188,8 +190,6 @@ namespace IdleAGI.Core.Content
                     "Papers are coming out! Tap a floating paper before it is gone."),
                 new FeatureDefinition(Feature.TrainingTab, FeatureUnlockKind.Era, 2,
                     "Training opens: RL now uses part of your compute. Choose a focus, and rate answers to train Writing."),
-                new FeatureDefinition(Feature.ArchiveTab, FeatureUnlockKind.Era, 2,
-                    "The Archive opens: your discoveries are kept here."),
                 new FeatureDefinition(Feature.SafetySection, FeatureUnlockKind.Era, 3,
                     "Safety research is now available in Upgrades."),
             };
@@ -251,7 +251,54 @@ namespace IdleAGI.Core.Content
                     Currency.Research, 15_000, UnlockCondition.Owned("hw.gpu_rig", 1), UpgradeEffect.Generator("hw.gpu_rig", 2), UpgradeEffect.Generator("hw.server_rack", 2)),
                 new UpgradeDefinition("up.flash_attention", "FlashAttention", "Compute attention in tiles that fit on-chip, never writing the huge matrix to memory.",
                     Currency.Research, 150_000, UnlockCondition.Owned("hw.server_rack", 1), UpgradeEffect.Generator("hw.server_rack", 2), UpgradeEffect.Generator("hw.tpu_pod", 2)),
+
+                // Breakthroughs (GDD: "Eras and breakthroughs"): each era's short tech tree, bought with Research
+                // in a fixed order. Backpropagation and FlashAttention are technique upgrades above, so Era 0
+                // uses Universal Approximation and LSTM instead.
+                Breakthrough("bt.perceptron", "Perceptron", 0, "1958",
+                    "A machine that learns to sort inputs by adjusting its weights: the first artificial neuron that learned.",
+                    25, null, UpgradeEffect.Taps(2)),
+                Breakthrough("bt.universal_approximation", "Universal Approximation", 0, "1989",
+                    "A proof that one hidden layer of neurons can approximate almost any function, given enough of them.",
+                    150, "bt.perceptron", UpgradeEffect.AllOf(GeneratorTrack.Hardware, 2)),
+                Breakthrough("bt.convolutional_nets", "Convolutional Nets", 0, "1989",
+                    "Networks that scan images in small patches. Early versions read handwritten postcodes.",
+                    600, "bt.universal_approximation", UpgradeEffect.Generator("hw.beige_desktop", 3)),
+                Breakthrough("bt.lstm", "Long Short-Term Memory", 0, "1997",
+                    "A network with a memory cell that keeps information over long sequences, like a sentence.",
+                    2_500, "bt.convolutional_nets", UpgradeEffect.AllOf(GeneratorTrack.Researcher, 2)),
+
+                Breakthrough("bt.alexnet", "AlexNet", 1, "2012",
+                    "A deep network trained on two gaming graphics cards crushed an image contest. Deep learning took off overnight.",
+                    25_000, null, UpgradeEffect.Generator("hw.gaming_gpu", 4)),
+                Breakthrough("bt.word_embeddings", "Word Embeddings", 1, "2013",
+                    "Words become points in space, where similar meanings sit close together.",
+                    150_000, "bt.alexnet", UpgradeEffect.AllOf(GeneratorTrack.Researcher, 2)),
+                Breakthrough("bt.residual_networks", "Residual Networks", 1, "2015",
+                    "Shortcut connections let networks grow hundreds of layers deep.",
+                    1_000_000, "bt.word_embeddings", UpgradeEffect.Intelligence(1.05)),
+                Breakthrough("bt.superhuman_go", "Superhuman Go", 1, "2016",
+                    "A system learned Go well enough to beat a world champion, with moves experts called creative.",
+                    5_000_000, "bt.residual_networks", UpgradeEffect.PaperFrequency(2)),
+
+                Breakthrough("bt.transformer", "Attention Is All You Need", 2, "2017",
+                    "The transformer: every word looks at every other word. Nearly every modern language model is built on it.",
+                    100_000_000, null, UpgradeEffect.AllOf(GeneratorTrack.Hardware, 3)),
+                Breakthrough("bt.pretraining", "Pretraining", 2, "2018",
+                    "Read a huge amount of text first, specialise later.",
+                    1_000_000_000, "bt.transformer", UpgradeEffect.AllOf(GeneratorTrack.Researcher, 2)),
+                Breakthrough("bt.scaling_laws", "Scaling Laws", 2, "2020",
+                    "Performance improves predictably with more compute, data and parameters. Labs started betting on size.",
+                    5_000_000_000, "bt.pretraining", UpgradeEffect.Intelligence(1.1), UpgradeEffect.AllOf(GeneratorTrack.Hardware, 2)),
+                Breakthrough("bt.protein_folding", "Protein Folding", 2, "2020",
+                    "Predicting a protein's shape from its sequence: a 50-year-old biology problem, largely cracked.",
+                    50_000_000_000, "bt.scaling_laws", UpgradeEffect.Intelligence(1.05)),
             };
+        }
+
+        private static UpgradeDefinition Breakthrough(string id, string name, int era, string year, string text, double cost, string requires, params UpgradeEffect[] effects)
+        {
+            return UpgradeDefinition.CreateBreakthrough(id, name, new BreakthroughCard(era, BreakthroughTag.Real, year, text), cost, requires, effects);
         }
 
         /// <summary>A hardware upgrade that doubles one tier. Price scales with the tier's base cost and the threshold.</summary>

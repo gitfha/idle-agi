@@ -48,9 +48,9 @@ namespace IdleAGI.Runtime.UI
             BindSection(root, "section-research", UpgradeSection.Research);
             BindSection(root, "section-safety", UpgradeSection.Safety);
 
-            // Cheapest first, so the next affordable upgrade is always at the top.
+            // The next breakthrough on top, then cheapest first, so the next affordable upgrade is near the top.
             var upgrades = new List<UpgradeDefinition>(content.Upgrades);
-            upgrades.Sort((a, b) => a.Cost.CompareTo(b.Cost));
+            upgrades.Sort((a, b) => a.IsBreakthrough != b.IsBreakthrough ? (a.IsBreakthrough ? -1 : 1) : a.Cost.CompareTo(b.Cost));
             foreach (UpgradeDefinition upgrade in upgrades)
             {
                 var row = new UpgradeRowView(upgrade);

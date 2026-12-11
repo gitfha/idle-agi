@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using IdleAGI.Core.Economy;
 
 namespace IdleAGI.Core.Content
 {
@@ -87,6 +88,16 @@ namespace IdleAGI.Core.Content
             foreach (UpgradeDefinition upgrade in Upgrades)
             {
                 ValidateUpgrade(upgrade);
+                if (upgrade.Requires != null && !_upgradesById.ContainsKey(upgrade.Requires))
+                {
+                    throw new ArgumentException("Upgrade " + upgrade.Id + " requires " + upgrade.Requires + ", which must come earlier in the catalog.");
+                }
+
+                if (upgrade.IsBreakthrough && (upgrade.CostCurrency != Currency.Research || upgrade.Breakthrough.Era < 0 || upgrade.Breakthrough.Era >= Eras.Count))
+                {
+                    throw new ArgumentException("Breakthrough " + upgrade.Id + " must cost Research and belong to a known era.");
+                }
+
                 _upgradesById.Add(upgrade.Id, upgrade);
             }
 
