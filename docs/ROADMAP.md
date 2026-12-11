@@ -1,7 +1,8 @@
 # Idle AGI — Roadmap
 
-Built from the [Game Design Document](GameDesignDocument.pdf) (GDD). The milestones follow the GDD's
-own milestones, split into steps that can each be built, tested and played on their own.
+Built from the [Game Design Document](GameDesignDocument.pdf) (GDD) and the newer
+[Design v2](DESIGN.md), which wins where they differ (benchmarks, Funding, minigames, new screen layout).
+Steps are small enough to be built, tested and played on their own.
 How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Legend: ✅ done · 🔜 next · ⬜ planned
@@ -51,31 +52,42 @@ What this shows:
 2. **Research piles up** once the 8 technique upgrades are bought (about 3,000 RP/s by day 30 with nothing to spend it on).
    Breakthroughs are the Research sink.
 
-## Milestone 2 — Vertical slice: Eras 0–2 *(GDD: ~8 weeks)*
+## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
+**Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
+RL and one minigame, buffs and story events.
+
 | # | Step | Status |
 |---|------|--------|
-| 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. Upgrades, breakthroughs, paper drops and Legacy perks all build on it. *Done for permanent effects (`Modifiers`); timed buffs come with 2.5* | ✅ |
-| 2.2 | **Upgrades** (GPU Programming, Mixed Precision, …) with long-press explainers. Unlock at thresholds, shown above the generators; save version 2. Pulled forward after playtest feedback. Also: softer, throttled tap sound | ✅ |
-| 2.3 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" animation, breakthrough card (REAL/SPECULATIVE tag), saved to the Archive | ⬜ |
-| 2.4 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
-| 2.5 | **Paper drops** (GDD: arXiv drops). Timed spawns, 8 s tap window, weighted random table, temporary buffs, AI Winter event | 🔜 |
-| 2.6 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
-| 2.7 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
-| 2.8 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
+| 2.1 | **Modifier system.** One generic way to express "×2 GPUs", "+1% of Compute/s per tap" and timed buffs. *Done for permanent effects (`Modifiers`); timed buffs come with 2.8* | ✅ |
+| 2.2 | **Upgrades** with long-press explainers, unlock thresholds, save version 2. Also: softer, throttled tap sound | ✅ |
+| 2.3 | **Design v2** ([DESIGN.md](DESIGN.md)): lab story, benchmarks and jagged frontier, RL minigames, Funding, tapping arc, progressive disclosure, new layout | ✅ |
+| 2.4 | **Funding.** New currency; hardware and researchers cost Funding; investor income from Intelligence; save migration (v3); balance sim and report updated | 🔜 |
+| 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder | ⬜ |
+| 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts | ⬜ |
+| 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up) | ⬜ |
+| 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos | ⬜ |
+| 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns | ⬜ |
+| 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up) | ⬜ |
+| 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | ⬜ |
+| 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
+| 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
+| 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
+| 2.15 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
 
-## Milestone 3 — Alpha: the whole game *(GDD: ~12 weeks)*
+## Milestone 3 — Alpha: the whole game
 | # | Step |
 |---|------|
-| 3.1 | Eras 3–6 content: generators, researchers, upgrades, breakthroughs |
-| 3.2 | **Alignment and the Gap meter.** Hidden or fuzzy until Interpretability; green/amber/red |
-| 3.3 | **Safety tab.** Projects and the Safety Allocation slider |
-| 3.4 | **Incidents.** Timed rolls on amber/red, pay-or-ignore choices, capped at ~2 min of lost income |
-| 3.5 | **AI researchers and RSI.** Output scales with Intelligence / Intelligence² |
-| 3.6 | **Auto-buy agent.** Model purchase log, Human-in-the-loop toggle, Pause button, "Human contribution: 0.0003%" |
-| 3.7 | **Rival lab** progress bar and Coordination Treaty |
-| 3.8 | **Endings and postcards** (Flourishing, Optimizer, Second Place, The Pause) |
-| 3.9 | **Prestige.** Legacy, perk tree, Alignment Head Start, challenge runs |
-| 3.10 | **Archive tab and glossary** (GDD: Codex) |
+| 3.1 | Eras 3–6 content: hardware, researchers, upgrades, breakthroughs, benchmark ladders; Maths, Science and Agents domains |
+| 3.2 | **Minigames for every domain** and their balance against idle RL |
+| 3.3 | **Risk and Alignment track.** Hidden until interpretability; green/amber/red |
+| 3.4 | **Safety sub-tab.** Projects, evals and the Safety allocation |
+| 3.5 | **Incidents.** Timed rolls on amber/red, pay-or-ignore choices, capped at ~2 min of lost income |
+| 3.6 | **Self-improvement (RSI).** Coding feeds Research; AI researchers scale with Intelligence |
+| 3.7 | **Late-game combos.** Stacking tap buffs, frenzy effects, combo feedback |
+| 3.8 | **Auto-buy agent** (Agents domain). Purchase log, Human-in-the-loop toggle, Pause button |
+| 3.9 | **Endings and postcards** (Flourishing, Optimizer, Second Place, The Pause) |
+| 3.10 | **Prestige.** Legacy, perk tree, Alignment Head Start, challenge runs |
+| 3.11 | **Archive tab and glossary** |
 
 ## Milestone 4 — Beta / soft launch *(GDD: ~6 weeks)*
 - Balancing with the simulator plus analytics (privacy-respecting)
@@ -112,6 +124,7 @@ Global release on iOS and Android.
 | **Display preferences in PlayerPrefs**, not the save | They belong to the device and must survive resets and prestige |
 | **Two kinds of upgrade.** Hardware upgrades cost **Compute**, unlock at owning 1 / 10 / 25 of a tier and double it (price 10× / 40× / 250× the tier's base cost). Technique upgrades cost **Research** and are the GDD's named techniques | Cookie Clicker-style thresholds give a boost every few minutes. Research-priced techniques give researchers a purpose before breakthroughs exist |
 | **Modifiers stack multiplicatively**; tap shares (Data Pipeline) add up | One rule for upgrades, breakthroughs, buffs and perks. `Modifiers` is rebuilt only when the upgrade set changes |
+| **Design v2 replaces parts of the GDD** ([DESIGN.md](DESIGN.md)): Funding buys hardware; benchmarks per domain make the model jagged; RL focus plus important minigames with diminishing returns; tapping is meta early and late (combos), minigames in the middle; Risk is a separate track; no rival progress bar, rivals appear as events; everything opens gradually with teasers | The user's redesign: a frontier-lab story with strategy, not a Cookie Clicker reskin. Aimed at semi-active players |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD
@@ -132,12 +145,12 @@ Planned content that uses a company's product or trademark gets a generic name. 
 
 ## Open questions
 From the GDD (still open) plus ones found while building:
-- [ ] **Researcher costs** are not in the GDD. Assumed: paid in **Compute**, with placeholder prices. Confirm currency and numbers
+- [x] **Researcher costs**: paid in **Funding** (Design v2). Prices still placeholders
+- [ ] Design v2 open questions: see [DESIGN.md](DESIGN.md#12-open-questions)
 - [ ] **Intelligence scale k** is 3.5 for now (Era 1 ≈ 700 FLOP, Era 2 ≈ 14 MFLOP). Re-tune with breakthroughs
 - [ ] **Perceptron breakthrough "unlocks taps ×2"**: tapping currently works from the start. Is that the intent?
 - [ ] Should the Alignment Gap stay hidden until Interpretability?
 - [ ] How punishing should incidents be?
-- [ ] One rival lab or several with personalities?
 - [ ] Is auto-buy fun or frustrating? (playtest)
 - [ ] Who reviews the breakthrough and incident texts?
 - [ ] Can the Archive mention real models and labs in historical text (e.g. "a 2020 language model" vs. naming it)? Legal check
