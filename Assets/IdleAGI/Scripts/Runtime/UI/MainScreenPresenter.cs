@@ -22,10 +22,11 @@ namespace IdleAGI.Runtime.UI
         private readonly SfxPlayer _sfx;
         private readonly Haptics _haptics;
 
-        private readonly TopBarView _topBar;
+        private readonly HeaderView _header;
         private readonly ModelView _model;
         private readonly IntelligenceView _intelligence;
-        private readonly ShopSheetView _sheet;
+        private readonly UpgradesView _upgrades;
+        private readonly BenchmarksView _benchmarks;
         private readonly TabBarView _tabs;
         private readonly OfflinePopupView _offlinePopup;
         private readonly MenuPopupView _menu;
@@ -44,10 +45,11 @@ namespace IdleAGI.Runtime.UI
             _sfx.Enabled = preferences.Sound;
             _haptics.Enabled = preferences.Haptics;
 
-            _topBar = new TopBarView(root);
+            _header = new HeaderView(root);
             _model = new ModelView(root);
             _intelligence = new IntelligenceView(root);
-            _sheet = new ShopSheetView(root, game.Simulation.Content);
+            _upgrades = new UpgradesView(root, game.Simulation.Content);
+            _benchmarks = new BenchmarksView(root);
             _tabs = new TabBarView(root);
             _offlinePopup = new OfflinePopupView(root);
             _menu = new MenuPopupView(root);
@@ -56,16 +58,17 @@ namespace IdleAGI.Runtime.UI
             _toast = new ToastView(root);
 
             _model.Tapped += OnModelTapped;
-            _sheet.BuyRequested += OnBuyRequested;
-            _sheet.BuyModeChanged += OnBuyModeChanged;
-            _sheet.RowLongPressed += OnRowLongPressed;
-            _sheet.UpgradeRequested += OnUpgradeRequested;
-            _sheet.UpgradeLongPressed += OnUpgradeLongPressed;
-            _sheet.RowLongPressReleased += _tooltip.Hide;
+            _upgrades.BuyRequested += OnBuyRequested;
+            _upgrades.BuyModeChanged += OnBuyModeChanged;
+            _upgrades.RowLongPressed += OnRowLongPressed;
+            _upgrades.UpgradeRequested += OnUpgradeRequested;
+            _upgrades.UpgradeLongPressed += OnUpgradeLongPressed;
+            _upgrades.RowLongPressReleased += _tooltip.Hide;
+            _upgrades.SectionChanged += OnSectionChanged;
             _intelligence.DetailsRequested += OnIntelligenceDetails;
             _intelligence.DetailsReleased += _tooltip.Hide;
             _tabs.TabSelected += OnTabSelected;
-            _topBar.MenuRequested += () => _menu.Show(_preferences);
+            _header.MenuRequested += () => _menu.Show(_preferences);
             _offlinePopup.Collected += OnOfflineCollected;
             _menu.ScientificChanged += OnScientificChanged;
             _menu.SoundChanged += OnSoundChanged;
@@ -76,7 +79,7 @@ namespace IdleAGI.Runtime.UI
             _game.SimulationChanged += AttachToSimulation;
 
             AttachToSimulation();
-            OnTabSelected(ShopTab.Hardware);
+            OnTabSelected(MainTab.Lab);
         }
 
         private GameSimulation Sim => _game.Simulation;
@@ -92,10 +95,23 @@ namespace IdleAGI.Runtime.UI
         public void Refresh()
         {
             bool scientific = _preferences.Scientific;
-            _topBar.Render(Sim, scientific);
-            _model.Render(Sim, scientific);
-            _intelligence.Render(Sim, scientific);
-            _sheet.Render(Sim, _preferences.BuyMode, scientific);
+            _header.Render(Sim);
+            _tabs.SetUpgradesBadge(UpgradeSections.HasAnyAffordable(Sim));
+
+            // Only the visible page is redrawn: hidden pages catch up when their tab opens.
+            switch (_tabs.Current)
+            {
+                case MainTab.Lab:
+                    _model.Render(Sim, scientific);
+                    _intelligence.Render(Sim, scientific);
+                    break;
+                case MainTab.Upgrades:
+                    _upgrades.Render(Sim, _preferences.BuyMode, scientific);
+                    break;
+                case MainTab.Benchmarks:
+                    _benchmarks.Render(Sim, scientific);
+                    break;
+            }
 
             if (_game.PendingOfflineReport.HasValue)
             {
@@ -128,7 +144,7 @@ namespace IdleAGI.Runtime.UI
             Vector2 local = _fx.ToLocal(panelPosition);
             _fx.Burst(local);
             _fx.FloatText(local, "+" + CurrencyFormatter.Format(Currency.Compute, Sim.ComputePerTap, _preferences.Scientific));
-            _topBar.PunchCompute();
+            _intelligence.Punch();
             _sfx.Play(Sfx.Tap);
             _haptics.Play(HapticStrength.Light);
             Refresh();
@@ -142,7 +158,7 @@ namespace IdleAGI.Runtime.UI
 
         private void OnPurchased(GeneratorDefinition generator, int amount)
         {
-            _sheet.Flash(generator);
+            _upgrades.Flash(generator);
             _sfx.Play(Sfx.Purchase);
             _haptics.Play(HapticStrength.Medium);
             Refresh();
@@ -208,11 +224,16 @@ namespace IdleAGI.Runtime.UI
             Refresh();
         }
 
-        private void OnTabSelected(ShopTab tab)
+        private void OnTabSelected(MainTab tab)
         {
             _tooltip.Hide();
             _tabs.Select(tab);
-            _sheet.ShowTab(tab);
+            Refresh();
+        }
+
+        private void OnSectionChanged()
+        {
+            _tooltip.Hide();
             Refresh();
         }
 

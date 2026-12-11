@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
+using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Presentation;
 using IdleAGI.Core.Simulation;
 using UnityEngine.UIElements;
@@ -9,35 +10,39 @@ using UnityEngine.UIElements;
 namespace IdleAGI.Runtime.UI
 {
     /// <summary>
-    /// The bottom sheet: buy-mode toggle plus the active tab's list. Upgrades sit above the
-    /// generators: Compute-priced ones on the Hardware tab, Research-priced ones on the Research tab.
+    /// The Upgrades tab: Compute / Research / Safety sections, buy modes, a wallet line and the list.
+    /// One-time upgrades sit above the generators, cheapest first.
     /// </summary>
-    public sealed class ShopSheetView
+    public sealed class UpgradesView
     {
-        private const string ExpandedClass = "sheet--expanded";
+        private const string SelectedSectionClass = "section--selected";
         private const string SelectedModeClass = "buy-mode--selected";
 
-        private readonly VisualElement _sheet;
-        private readonly Label _title;
-        private readonly Button _expand;
         private readonly ScrollView _list;
         private readonly Label _empty;
+        private readonly Label _walletFunding;
+        private readonly Label _walletCompute;
+        private readonly Label _walletResearch;
         private readonly Dictionary<BuyMode, Button> _modeButtons = new Dictionary<BuyMode, Button>();
+        private readonly Dictionary<UpgradeSection, Button> _sectionButtons = new Dictionary<UpgradeSection, Button>();
+        private readonly Dictionary<UpgradeSection, VisualElement> _sectionBadges = new Dictionary<UpgradeSection, VisualElement>();
         private readonly List<GeneratorRowView> _rows = new List<GeneratorRowView>();
         private readonly List<UpgradeRowView> _upgradeRows = new List<UpgradeRowView>();
-        private ShopTab _tab;
+        private UpgradeSection _section;
 
-        public ShopSheetView(VisualElement root, ContentCatalog content)
+        public UpgradesView(VisualElement root, ContentCatalog content)
         {
-            _sheet = root.Q<VisualElement>("sheet");
-            _title = root.Q<Label>("sheet-title");
-            _expand = root.Q<Button>("sheet-expand");
-            _list = root.Q<ScrollView>("sheet-list");
-            _expand.clicked += ToggleExpanded;
+            _list = root.Q<ScrollView>("upgrades-list");
+            _walletFunding = root.Q<Label>("wallet-funding");
+            _walletCompute = root.Q<Label>("wallet-compute");
+            _walletResearch = root.Q<Label>("wallet-research");
 
             BindMode(root, "buy-one", BuyMode.One);
             BindMode(root, "buy-ten", BuyMode.Ten);
             BindMode(root, "buy-max", BuyMode.Max);
+            BindSection(root, "section-compute", UpgradeSection.Compute);
+            BindSection(root, "section-research", UpgradeSection.Research);
+            BindSection(root, "section-safety", UpgradeSection.Safety);
 
             // Cheapest first, so the next affordable upgrade is always at the top.
             var upgrades = new List<UpgradeDefinition>(content.Upgrades);
@@ -64,8 +69,10 @@ namespace IdleAGI.Runtime.UI
             }
 
             _empty = new Label();
-            _empty.AddToClassList("sheet__empty");
+            _empty.AddToClassList("list__empty");
             _list.Add(_empty);
+
+            ShowSection(UpgradeSection.Compute);
         }
 
         public event Action<GeneratorDefinition> BuyRequested;
@@ -80,6 +87,9 @@ namespace IdleAGI.Runtime.UI
 
         public event Action RowLongPressReleased;
 
+        /// <summary>Raised when the player switches section, so the presenter can hide tooltips.</summary>
+        public event Action SectionChanged;
+
         public void Flash(GeneratorDefinition generator)
         {
             foreach (GeneratorRowView row in _rows)
@@ -91,20 +101,24 @@ namespace IdleAGI.Runtime.UI
             }
         }
 
-        public void ShowTab(ShopTab tab)
+        public void ShowSection(UpgradeSection section)
         {
-            _tab = tab;
-            _title.text = tab.ToString();
+            _section = section;
             _list.scrollOffset = UnityEngine.Vector2.zero;
 
-            GeneratorTrack? track = TrackFor(tab);
-            foreach (GeneratorRowView row in _rows)
+            foreach (KeyValuePair<UpgradeSection, Button> pair in _sectionButtons)
             {
-                row.SetVisible(track.HasValue && row.Generator.Track == track.Value);
+                pair.Value.EnableInClassList(SelectedSectionClass, pair.Key == section);
             }
 
-            _empty.text = ComingSoonText(tab);
-            _empty.style.display = track.HasValue ? DisplayStyle.None : DisplayStyle.Flex;
+            foreach (GeneratorRowView row in _rows)
+            {
+                row.SetVisible(UpgradeSections.SectionOf(row.Generator) == section);
+            }
+
+            bool comingSoon = section == UpgradeSection.Safety;
+            _empty.text = comingSoon ? "Safety research opens in the Assistant Era." : string.Empty;
+            _empty.style.display = comingSoon ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         public void Render(GameSimulation sim, BuyMode mode, bool scientific)
@@ -114,13 +128,18 @@ namespace IdleAGI.Runtime.UI
                 pair.Value.EnableInClassList(SelectedModeClass, pair.Key == mode);
             }
 
-            GeneratorTrack? track = TrackFor(_tab);
-            Currency? upgradeCurrency = UpgradeCurrencyFor(_tab);
+            foreach (KeyValuePair<UpgradeSection, VisualElement> pair in _sectionBadges)
+            {
+                pair.Value.EnableInClassList("hidden", !UpgradeSections.HasAffordable(sim, pair.Key));
+            }
+
+            _walletFunding.text = CurrencyFormatter.Format(Currency.Funding, sim.State.Funding, scientific);
+            _walletCompute.text = CurrencyFormatter.Format(Currency.Compute, sim.State.Compute, scientific);
+            _walletResearch.text = CurrencyFormatter.Format(Currency.Research, sim.State.Research, scientific);
+
             foreach (UpgradeRowView row in _upgradeRows)
             {
-                bool visible = upgradeCurrency.HasValue
-                    && row.Upgrade.CostCurrency == upgradeCurrency.Value
-                    && sim.IsUpgradeAvailable(row.Upgrade);
+                bool visible = UpgradeSections.SectionOf(row.Upgrade) == _section && sim.IsUpgradeAvailable(row.Upgrade);
                 row.SetVisible(visible);
                 if (visible)
                 {
@@ -128,58 +147,12 @@ namespace IdleAGI.Runtime.UI
                 }
             }
 
-            if (!track.HasValue)
-            {
-                return;
-            }
-
             foreach (GeneratorRowView row in _rows)
             {
-                if (row.Generator.Track == track.Value)
+                if (UpgradeSections.SectionOf(row.Generator) == _section)
                 {
                     row.Render(GeneratorRowState.Create(sim, row.Generator, mode, scientific));
                 }
-            }
-        }
-
-        private static GeneratorTrack? TrackFor(ShopTab tab)
-        {
-            switch (tab)
-            {
-                case ShopTab.Hardware:
-                    return GeneratorTrack.Hardware;
-                case ShopTab.Research:
-                    return GeneratorTrack.Researcher;
-                default:
-                    return null;
-            }
-        }
-
-        private static Currency? UpgradeCurrencyFor(ShopTab tab)
-        {
-            switch (tab)
-            {
-                case ShopTab.Hardware:
-                    return Currency.Compute;
-                case ShopTab.Research:
-                    return Currency.Research;
-                default:
-                    return null;
-            }
-        }
-
-        private static string ComingSoonText(ShopTab tab)
-        {
-            switch (tab)
-            {
-                case ShopTab.Safety:
-                    return "Safety research opens in the Assistant Era.";
-                case ShopTab.Lab:
-                    return "Lab upgrades and prestige arrive later.";
-                case ShopTab.Archive:
-                    return "Breakthroughs you discover will be collected here.";
-                default:
-                    return string.Empty;
             }
         }
 
@@ -190,10 +163,16 @@ namespace IdleAGI.Runtime.UI
             _modeButtons.Add(mode, button);
         }
 
-        private void ToggleExpanded()
+        private void BindSection(VisualElement root, string name, UpgradeSection section)
         {
-            _sheet.ToggleInClassList(ExpandedClass);
-            _expand.text = _sheet.ClassListContains(ExpandedClass) ? "LESS" : "MORE";
+            Button button = root.Q<Button>(name);
+            button.clicked += () =>
+            {
+                ShowSection(section);
+                SectionChanged?.Invoke();
+            };
+            _sectionButtons.Add(section, button);
+            _sectionBadges.Add(section, root.Q<VisualElement>("badge-" + name));
         }
     }
 }

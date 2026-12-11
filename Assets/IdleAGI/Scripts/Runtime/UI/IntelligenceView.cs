@@ -11,6 +11,9 @@ namespace IdleAGI.Runtime.UI
     /// </summary>
     public sealed class IntelligenceView
     {
+        private const string PunchClass = "intel__value--punch";
+        private const long PunchMs = 90;
+
         private readonly VisualElement _readout;
         private readonly Label _value;
         private readonly VisualElement _fill;
@@ -29,6 +32,13 @@ namespace IdleAGI.Runtime.UI
         }
 
         public event Action<VisualElement> DetailsRequested;
+
+        /// <summary>Briefly pops the number so each tap visibly feeds the model's Intelligence.</summary>
+        public void Punch()
+        {
+            _value.AddToClassList(PunchClass);
+            _value.schedule.Execute(() => _value.RemoveFromClassList(PunchClass)).ExecuteLater(PunchMs);
+        }
 
         public event Action DetailsReleased;
 

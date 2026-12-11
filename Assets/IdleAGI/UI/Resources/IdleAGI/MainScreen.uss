@@ -57,88 +57,68 @@
 .unity-button:hover:active:enabled { background-color: var(--c-panel); }
 .unity-button:disabled { color: var(--c-disabled); background-color: var(--c-panel); border-color: var(--c-panel-2); }
 
-/* Top bar (51px ~ 8%) */
-.top-bar {
-    height: 51px;
+/* Header (32px): era name and menu */
+.header {
+    height: 32px;
     flex-direction: row;
-    padding: 4px 6px;
+    align-items: center;
+    padding: 0 6px;
     background-color: var(--c-panel);
     border-bottom-width: 2px;
     border-color: var(--c-line);
 }
 
-.stat { flex-grow: 1; flex-basis: 0; }
-.stat__label { font-size: 8px; color: var(--c-muted); -unity-font-style: bold; }
-.stat__value { font-size: 13px; -unity-font-style: bold; }
-.stat__rate { font-size: 9px; color: var(--c-muted); }
-.stat--compute .stat__value { color: var(--c-compute); }
-.stat--research .stat__value { color: var(--c-research); }
-.stat--funding .stat__value { color: var(--c-funding); }
-.stat--compute .stat__value { transition-property: scale; transition-duration: 0.08s; transform-origin: left; }
-.stat--compute .stat__value--punch { scale: 1.12 1.12; }
-.top-bar__menu { justify-content: center; }
+.header__era { flex-grow: 1; font-size: 10px; color: var(--c-muted); }
 .menu-button { font-size: 9px; padding: 2px 6px; }
 
-/* Lab diorama (205px ~ 32%) */
-.lab {
-    height: 205px;
+/* Pages: one per tab, filling the space between header and tab bar */
+.pages { flex-grow: 1; }
+.page { flex-grow: 1; }
+.page__title { font-size: 11px; -unity-font-style: bold; color: var(--c-muted); margin: 10px 8px 4px 8px; letter-spacing: 1px; }
+.page__placeholder { margin: 4px 8px; color: var(--c-disabled); white-space: normal; }
+.page__list { flex-grow: 1; }
+
+.page__header {
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    background-color: #1a1f33;
-    border-bottom-width: 2px;
-    border-color: var(--c-line);
-}
-
-.lab__era { position: absolute; top: 4px; left: 6px; font-size: 10px; color: var(--c-muted); }
-.lab__placeholder { color: var(--c-disabled); }
-
-/* Toast banner at the top of the lab */
-.toast {
-    position: absolute;
-    top: 22px;
-    left: 30px;
-    right: 30px;
-    padding: 6px 8px;
+    height: 30px;
+    padding: 0 6px;
     background-color: var(--c-panel-2);
-    border-width: 2px;
-    border-color: var(--c-compute);
-    color: var(--c-compute);
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    opacity: 0;
-    translate: 0 -8px;
-    transition-property: opacity, translate;
-    transition-duration: 0.25s;
 }
 
-.toast--visible { opacity: 1; translate: 0 0; }
-
-/* Model zone (192px ~ 30%): Intelligence + tap target */
-.model-zone {
-    height: 192px;
-    align-items: center;
-    justify-content: center;
-}
+/* Lab page: Intelligence on top, the model in the middle */
+.page--lab { align-items: center; }
 
 /* Readout: small caption over a big number; hold it for the scaling-law explainer. */
-.intel { align-items: center; margin-bottom: 8px; padding: 0 16px; }
-.intel__label { font-size: 8px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; }
-.intel__value { font-size: 22px; color: var(--c-intelligence); -unity-font-style: bold; margin-top: -2px; }
+.intel { align-items: center; margin-top: 36px; padding: 4px 16px; }
+.intel__label { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; }
+.intel__value {
+    font-size: 32px;
+    color: var(--c-intelligence);
+    -unity-font-style: bold;
+    margin-top: -2px;
+    transition-property: scale;
+    transition-duration: 0.08s;
+}
+
+.intel__value--punch { scale: 1.06 1.06; }
 
 .intel-bar {
-    width: 160px;
+    width: 180px;
     height: 4px;
-    margin-top: 12px;
+    margin-top: 6px;
     background-color: var(--c-panel-2);
 }
 
 .intel-bar__fill { height: 100%; width: 0; background-color: var(--c-intelligence); }
 .intel__next { margin-top: 4px; font-size: 9px; color: var(--c-muted); }
 
+.model-area { flex-grow: 1; align-items: center; justify-content: center; padding-bottom: 40px; }
+
 .model {
-    width: 96px;
-    height: 96px;
-    border-radius: 48px;
+    width: 140px;
+    height: 140px;
+    border-radius: 70px;
     border-width: 4px;
     border-color: var(--c-compute);
     background-color: #3a2f12;
@@ -149,40 +129,52 @@
 }
 
 .model--pressed { scale: 0.92 0.92; }
-.model__label { font-size: 18px; -unity-font-style: bold; color: var(--c-compute); }
-.model__tap { font-size: 9px; color: var(--c-compute); }
+.model__label { font-size: 22px; -unity-font-style: bold; color: var(--c-compute); }
+.model__tap { font-size: 10px; color: var(--c-compute); }
 
-/* Bottom sheet (141px ~ 22%), expands to cover the lab + model zone */
-.sheet {
-    height: 141px;
-    background-color: var(--c-panel);
-    border-top-width: 2px;
-    border-color: var(--c-line);
-}
-
-.sheet--expanded {
+/* Toast banner under the header, over every page */
+.toast {
     position: absolute;
-    top: 51px;
-    left: 0;
-    right: 0;
-    height: 538px;
-}
-
-.sheet__header {
-    flex-direction: row;
-    align-items: center;
-    height: 24px;
-    padding: 0 6px;
+    top: 38px;
+    left: 30px;
+    right: 30px;
+    padding: 6px 8px;
     background-color: var(--c-panel-2);
+    border-width: 2px;
+    border-color: var(--c-compute);
+    color: var(--c-compute);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    opacity: 0;
+    translate: 0 -8px;
+    transition-property: opacity, translate;
+    transition-duration: 0.25s;
 }
 
-.sheet__expand { font-size: 8px; padding: 0 4px; margin-right: 6px; }
-.sheet__title { flex-grow: 1; font-size: 11px; -unity-font-style: bold; }
+.toast--visible { opacity: 1; translate: 0 0; }
+
+/* Upgrades page: section buttons, buy modes, a wallet line, then the list */
+.sections { flex-direction: row; flex-grow: 1; }
+.section { height: 22px; padding: 0 8px; margin-right: 2px; font-size: 10px; }
+.section--selected { background-color: var(--c-intelligence); color: var(--c-bg); border-color: var(--c-intelligence); }
 .buy-modes { flex-direction: row; }
 .buy-mode { width: 34px; height: 18px; padding: 0; margin-left: 2px; }
 .buy-mode--selected { background-color: var(--c-compute); color: var(--c-bg); border-color: var(--c-compute); }
 
-.sheet__list { flex-grow: 1; }
+.wallet {
+    flex-direction: row;
+    height: 20px;
+    align-items: center;
+    padding: 0 8px;
+    border-bottom-width: 1px;
+    border-color: var(--c-panel-2);
+}
+
+.wallet__item { margin-right: 12px; font-size: 10px; -unity-font-style: bold; }
+.wallet__item--funding { color: var(--c-funding); }
+.wallet__item--compute { color: var(--c-compute); }
+.wallet__item--research { color: var(--c-research); }
 
 .row {
     flex-direction: row;
@@ -206,7 +198,34 @@
 .row--upgrade { border-left-width: 3px; border-left-color: var(--c-intelligence); background-color: var(--c-panel-2); }
 .row--upgrade .unity-label.row__effect { color: var(--c-intelligence); }
 
-.sheet__empty { padding: 12px; color: var(--c-muted); -unity-text-align: middle-center; white-space: normal; }
+.list__empty { padding: 12px; color: var(--c-muted); -unity-text-align: middle-center; white-space: normal; }
+
+/* Benchmarks page: resource cards */
+.stat-card {
+    margin: 4px 8px;
+    padding: 6px 8px;
+    background-color: var(--c-panel);
+    border-width: 2px;
+    border-color: var(--c-panel-2);
+}
+
+.stat__label { font-size: 8px; color: var(--c-muted); -unity-font-style: bold; }
+.stat__value { font-size: 16px; -unity-font-style: bold; }
+.stat__rate { font-size: 9px; color: var(--c-muted); }
+.stat--compute .stat__value { color: var(--c-compute); }
+.stat--research .stat__value { color: var(--c-research); }
+.stat--funding .stat__value { color: var(--c-funding); }
+
+/* "Something to buy" dot on tabs and sections */
+.badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--c-ok);
+}
 
 /* Tab bar (51px ~ 8%) */
 .tab-bar {
@@ -224,6 +243,7 @@
     background-color: var(--c-panel);
     color: var(--c-muted);
     font-size: 9px;
+    padding: 0 2px;
 }
 
 .tab--selected { color: var(--c-compute); background-color: var(--c-panel-2); }

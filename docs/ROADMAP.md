@@ -69,8 +69,8 @@ RL and one minigame, buffs and story events.
 | 2.2 | **Upgrades** with long-press explainers, unlock thresholds, save version 2. Also: softer, throttled tap sound | ✅ |
 | 2.3 | **Design v2** ([DESIGN.md](DESIGN.md)): lab story, benchmarks and jagged frontier, RL minigames, Funding, tapping arc, progressive disclosure, new layout | ✅ |
 | 2.4 | **Funding.** New currency; hardware and researchers cost Funding; investor income from Intelligence; save migration (v3); balance sim and report updated | ✅ |
-| 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder | 🔜 |
-| 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts | ⬜ |
+| 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder. Green dot on Upgrades (and its sections) when something is affordable | ✅ |
+| 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts | 🔜 |
 | 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up) | ⬜ |
 | 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos | ⬜ |
 | 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns | ⬜ |
@@ -134,6 +134,7 @@ Global release on iOS and Android.
 | **Design v2 replaces parts of the GDD** ([DESIGN.md](DESIGN.md)): Funding buys hardware; benchmarks per domain make the model jagged; RL focus plus important minigames with diminishing returns; tapping is meta early and late (combos), minigames in the middle; Risk is a separate track; no rival progress bar, rivals appear as events; everything opens gradually with teasers | The user's redesign: a frontier-lab story with strategy, not a Cookie Clicker reskin. Aimed at semi-active players |
 | **Investor income grows exponentially with Intelligence** (`base × 1.4^Intelligence` $/s), and a new lab starts with $15 | Since Intelligence is a log of compute, this is a power of total compute, so money keeps up with the exponential hardware prices. Investors paying for progress also fits the story. Product revenue adds to it with benchmarks |
 | **Compute stays a spendable currency** (hardware upgrades cost Compute; hardware itself costs Funding) | Each currency has its own purchases, so buying hardware and buying upgrades don't compete. RL will spend Compute later |
+| **No currency counters on the Lab tab.** A green dot on the Upgrades tab (and on each section) says when something is affordable; the Upgrades tab has a small wallet line; full numbers live on the Benchmarks tab | Keeps the main screen to Intelligence and the model (Design v2) while the player still knows when to go shopping |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD

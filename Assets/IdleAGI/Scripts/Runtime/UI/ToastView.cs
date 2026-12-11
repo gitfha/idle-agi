@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace IdleAGI.Runtime.UI
 {
     /// <summary>
-    /// One-line banners at the top of the lab ("New era", later: compute milestones).
+    /// Banners under the header, over every page ("New era", later: compute milestones).
     /// Messages queue so none is lost when several arrive at once.
     /// </summary>
     public sealed class ToastView

@@ -4,72 +4,105 @@
     <ui:VisualElement name="screen" class="screen">
         <ui:VisualElement name="app" class="app">
 
-            <!-- Top bar (~8%): the spendable currencies. Moves to the Benchmarks tab in step 2.5. -->
-            <ui:VisualElement name="top-bar" class="top-bar">
-                <ui:VisualElement class="stat stat--funding">
-                    <ui:Label text="FUNDING" class="stat__label" />
-                    <ui:Label name="funding-value" text="$0" class="stat__value" />
-                    <ui:Label name="funding-rate" text="+$0/s" class="stat__rate" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat stat--compute">
-                    <ui:Label text="COMPUTE" class="stat__label" />
-                    <ui:Label name="compute-value" text="0 FLOP" class="stat__value" />
-                    <ui:Label name="compute-rate" text="+0 FLOP/s" class="stat__rate" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat stat--research">
-                    <ui:Label text="RESEARCH" class="stat__label" />
-                    <ui:Label name="research-value" text="0 RP" class="stat__value" />
-                    <ui:Label name="research-rate" text="+0 RP/s" class="stat__rate" />
-                </ui:VisualElement>
-                <ui:VisualElement class="top-bar__menu">
-                    <ui:Button name="menu-button" text="MENU" class="menu-button" />
-                </ui:VisualElement>
+            <!-- Header: era and menu. Kept slim so the Lab tab is all model. -->
+            <ui:VisualElement name="header" class="header">
+                <ui:Label name="era-name" text="Era 0: Perceptron Garage" class="header__era" />
+                <ui:Button name="menu-button" text="MENU" class="menu-button" />
             </ui:VisualElement>
 
-            <!-- Lab diorama (~32%): placeholder until pixel art lands (Milestone 2). -->
-            <ui:VisualElement name="lab" class="lab">
-                <ui:Label name="era-name" text="Era 0: Perceptron Garage" class="lab__era" />
-                <ui:Label text="[ lab diorama ]" class="lab__placeholder" />
-                <ui:Label name="toast" text="" class="toast" />
-            </ui:VisualElement>
+            <!-- One page per tab; only the selected one is shown (Design v2, section 10). -->
+            <ui:VisualElement name="pages" class="pages">
 
-            <!-- Model zone (~30%): Intelligence is the heart of the game, so it sits with the model.
-                 (The Alignment Gap meter joins it in Milestone 3.) -->
-            <ui:VisualElement name="model-zone" class="model-zone">
-                <ui:VisualElement name="intelligence" class="intel">
-                    <ui:Label text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
-                    <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
-                </ui:VisualElement>
-                <ui:VisualElement name="model" class="model">
-                    <ui:Label text="TAP" class="model__label" picking-mode="Ignore" />
-                    <ui:Label name="tap-value" text="+1 FLOP" class="model__tap" picking-mode="Ignore" />
-                </ui:VisualElement>
-                <ui:VisualElement class="intel-bar">
-                    <ui:VisualElement name="intelligence-fill" class="intel-bar__fill" />
-                </ui:VisualElement>
-                <ui:Label name="next-era" text="" class="intel__next" />
-            </ui:VisualElement>
-
-            <!-- Bottom sheet (~22%): active tab's list. Expands over the lab for longer browsing. -->
-            <ui:VisualElement name="sheet" class="sheet">
-                <ui:VisualElement class="sheet__header">
-                    <ui:Button name="sheet-expand" text="MORE" class="sheet__expand" />
-                    <ui:Label name="sheet-title" text="Hardware" class="sheet__title" />
-                    <ui:VisualElement class="buy-modes">
-                        <ui:Button name="buy-one" text="x1" class="buy-mode" />
-                        <ui:Button name="buy-ten" text="x10" class="buy-mode" />
-                        <ui:Button name="buy-max" text="Max" class="buy-mode" />
+                <!-- Lab: only Intelligence and the model. -->
+                <ui:VisualElement name="page-lab" class="page page--lab">
+                    <ui:VisualElement name="intelligence" class="intel">
+                        <ui:Label text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
+                        <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
+                        <ui:VisualElement class="intel-bar" picking-mode="Ignore">
+                            <ui:VisualElement name="intelligence-fill" class="intel-bar__fill" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="next-era" text="" class="intel__next" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="model-area">
+                        <ui:VisualElement name="model" class="model">
+                            <ui:Label text="TAP" class="model__label" picking-mode="Ignore" />
+                            <ui:Label name="tap-value" text="+1 FLOP" class="model__tap" picking-mode="Ignore" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:ScrollView name="sheet-list" class="sheet__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+
+                <!-- Upgrades: Compute / Research / Safety sections. -->
+                <ui:VisualElement name="page-upgrades" class="page hidden">
+                    <ui:VisualElement class="page__header">
+                        <ui:VisualElement class="sections">
+                            <ui:Button name="section-compute" text="Compute" class="section">
+                                <ui:VisualElement name="badge-section-compute" class="badge hidden" picking-mode="Ignore" />
+                            </ui:Button>
+                            <ui:Button name="section-research" text="Research" class="section">
+                                <ui:VisualElement name="badge-section-research" class="badge hidden" picking-mode="Ignore" />
+                            </ui:Button>
+                            <ui:Button name="section-safety" text="Safety" class="section">
+                                <ui:VisualElement name="badge-section-safety" class="badge hidden" picking-mode="Ignore" />
+                            </ui:Button>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="buy-modes">
+                            <ui:Button name="buy-one" text="x1" class="buy-mode" />
+                            <ui:Button name="buy-ten" text="x10" class="buy-mode" />
+                            <ui:Button name="buy-max" text="Max" class="buy-mode" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="wallet">
+                        <ui:Label name="wallet-funding" text="" class="wallet__item wallet__item--funding" />
+                        <ui:Label name="wallet-compute" text="" class="wallet__item wallet__item--compute" />
+                        <ui:Label name="wallet-research" text="" class="wallet__item wallet__item--research" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="upgrades-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
+
+                <!-- Benchmarks: resources now, domain scores and the radar from step 2.7. -->
+                <ui:VisualElement name="page-benchmarks" class="page hidden">
+                    <ui:Label text="Resources" class="page__title" />
+                    <ui:VisualElement class="stat-card stat--funding">
+                        <ui:Label text="FUNDING" class="stat__label" />
+                        <ui:Label name="funding-value" text="$0" class="stat__value" />
+                        <ui:Label name="funding-rate" text="+$0/s" class="stat__rate" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat-card stat--compute">
+                        <ui:Label text="COMPUTE" class="stat__label" />
+                        <ui:Label name="compute-value" text="0 FLOP" class="stat__value" />
+                        <ui:Label name="compute-rate" text="+0 FLOP/s" class="stat__rate" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat-card stat--research">
+                        <ui:Label text="RESEARCH" class="stat__label" />
+                        <ui:Label name="research-value" text="0 RP" class="stat__value" />
+                        <ui:Label name="research-rate" text="+0 RP/s" class="stat__rate" />
+                    </ui:VisualElement>
+                    <ui:Label text="Benchmarks" class="page__title" />
+                    <ui:Label text="Your model's skills in coding, writing, art and more will be measured here." class="page__placeholder" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="page-training" class="page hidden">
+                    <ui:Label text="Training" class="page__title" />
+                    <ui:Label text="Reinforcement learning opens in the Transformer Era: choose what your model gets better at." class="page__placeholder" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="page-archive" class="page hidden">
+                    <ui:Label text="Archive" class="page__title" />
+                    <ui:Label text="Breakthroughs you discover will be collected here." class="page__placeholder" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- Tab bar (~8%). -->
+            <!-- Toast banner, visible over every page. -->
+            <ui:Label name="toast" text="" class="toast" picking-mode="Ignore" />
+
+            <!-- Tab bar. -->
             <ui:VisualElement name="tab-bar" class="tab-bar">
-                <ui:Button name="tab-hardware" text="Hardware" class="tab" />
-                <ui:Button name="tab-research" text="Research" class="tab" />
-                <ui:Button name="tab-safety" text="Safety" class="tab" />
                 <ui:Button name="tab-lab" text="Lab" class="tab" />
+                <ui:Button name="tab-upgrades" text="Upgrades" class="tab">
+                    <ui:VisualElement name="badge-upgrades" class="badge hidden" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="tab-benchmarks" text="Benchmarks" class="tab" />
+                <ui:Button name="tab-training" text="Training" class="tab" />
                 <ui:Button name="tab-archive" text="Archive" class="tab" />
             </ui:VisualElement>
 

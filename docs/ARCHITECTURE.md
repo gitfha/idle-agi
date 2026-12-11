@@ -15,7 +15,7 @@ Assets/IdleAGI/
 │   │   └── State/        GameState: mutable run data, no logic
 │   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves
 │       ├── Feedback/     SfxPlayer + SfxSynth (generated placeholder sounds), Haptics
-│       └── UI/           GameUI (panel host), MainScreenPresenter, one small View per screen zone,
+│       └── UI/           GameUI (panel host), MainScreenPresenter, one small View per tab or zone,
 │                         FxLayer (pooled floating numbers + particles), tooltip, toast
 ├── UI/Resources/IdleAGI/ MainScreen.uxml (layout), MainScreen.uss (styles), RuntimeTheme.tss
 └── Tests/
