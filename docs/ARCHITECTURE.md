@@ -8,10 +8,12 @@ Assets/IdleAGI/
 │   ├── Core/      IdleAGI.Core     Pure C#. NO UnityEngine. All game rules and data.
 │   │   ├── Content/      Static definitions (generators, eras, upgrades, features, domains) + BalanceConfig + catalogs
 │   │   ├── Economy/      Currencies, cost curve
+│   │   ├── Minigames/    Minigame rules and their content (PreferenceGame: pick the better answer)
 │   │   ├── Numbers/      Number formatting
 │   │   ├── Persistence/  SaveData DTO, mapper (validation + migrations), ISaveStore
-│   │   ├── Presentation/ Testable display rules (rows, sections, teasers, domains)
-│   │   ├── Simulation/   GameSimulation (the rules), Modifiers (all multipliers combined), offline progress, tap limiter
+│   │   ├── Presentation/ Testable display rules (rows, sections, teasers, domains, training texts)
+│   │   ├── Simulation/   GameSimulation (the rules, incl. RL and minigame rewards), Modifiers (all multipliers combined),
+│   │   │                 buffs and papers, offline progress, tap limiter
 │   │   └── State/        GameState: mutable run data, no logic
 │   └── Runtime/   IdleAGI.Runtime  Unity glue: bootstrap, frame loop, file saves
 │       ├── Feedback/     SfxPlayer + SfxSynth (generated placeholder sounds), Haptics

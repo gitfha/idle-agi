@@ -11,6 +11,10 @@ namespace IdleAGI.Core.State
     {
         private readonly Dictionary<string, int> _owned = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<string> _upgrades = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, double> _rlCapability = new Dictionary<string, double>(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _rlFocus = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<string, double> _freshness = new Dictionary<string, double>(StringComparer.Ordinal);
+        private readonly Dictionary<string, double> _practice = new Dictionary<string, double>(StringComparer.Ordinal);
 
         public double Compute { get; set; }
 
@@ -28,6 +32,69 @@ namespace IdleAGI.Core.State
         public IReadOnlyDictionary<string, int> Owned => _owned;
 
         public IReadOnlyCollection<string> PurchasedUpgrades => _upgrades;
+
+        /// <summary>All compute spent on RL so far (it also counts in <see cref="LifetimeCompute"/>).</summary>
+        public double RlCompute { get; set; }
+
+        /// <summary>Capability gained from RL compute, per domain id.</summary>
+        public IReadOnlyDictionary<string, double> RlCapability => _rlCapability;
+
+        /// <summary>RL focus weights per domain id; a missing domain has the default weight.</summary>
+        public IReadOnlyDictionary<string, int> RlFocus => _rlFocus;
+
+        /// <summary>Minigame freshness per domain id (1 = full reward); missing means fresh.</summary>
+        public IReadOnlyDictionary<string, double> Freshness => _freshness;
+
+        /// <summary>Capability gained from minigames ("practice"), per domain id.</summary>
+        public IReadOnlyDictionary<string, double> Practice => _practice;
+
+        public double GetPractice(string domainId)
+        {
+            return _practice.TryGetValue(domainId, out double value) ? value : 0d;
+        }
+
+        public void SetPractice(string domainId, double value)
+        {
+            _practice[domainId] = Math.Max(0d, value);
+        }
+
+        public double GetRlCapability(string domainId)
+        {
+            return _rlCapability.TryGetValue(domainId, out double value) ? value : 0d;
+        }
+
+        public void SetRlCapability(string domainId, double value)
+        {
+            _rlCapability[domainId] = Math.Max(0d, value);
+        }
+
+        public int GetRlFocus(string domainId, int defaultWeight)
+        {
+            return _rlFocus.TryGetValue(domainId, out int weight) ? weight : defaultWeight;
+        }
+
+        public void SetRlFocus(string domainId, int weight)
+        {
+            _rlFocus[domainId] = Math.Max(0, weight);
+        }
+
+        public double GetFreshness(string domainId)
+        {
+            return _freshness.TryGetValue(domainId, out double value) ? value : 1d;
+        }
+
+        public void SetFreshness(string domainId, double value)
+        {
+            double clamped = Math.Max(0d, Math.Min(1d, value));
+            if (clamped >= 1d)
+            {
+                _freshness.Remove(domainId);
+            }
+            else
+            {
+                _freshness[domainId] = clamped;
+            }
+        }
 
         /// <summary>Increments whenever the set of upgrades changes, so derived values know to recompute.</summary>
         public int UpgradesVersion { get; private set; }

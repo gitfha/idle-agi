@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
+using IdleAGI.Core.Minigames;
 using IdleAGI.Core.Simulation;
 
 namespace IdleAGI.BalanceSim
@@ -111,9 +112,15 @@ namespace IdleAGI.BalanceSim
         /// <summary>Papers the bot tapped. It catches every paper that appears while it is playing.</summary>
         public int PapersCaught { get; private set; }
 
+        /// <summary>Minigame runs the bot played.</summary>
+        public int MinigamesPlayed { get; private set; }
+
+        private double _nextMinigameAt;
+
         private void PlaySecond(bool tapping)
         {
             _sim.TryCollectPaper();
+            PlayMinigameIfDue();
 
             int taps = tapping ? _profile.TapsPerSecond : 0;
             Bot.BuyGreedy(_sim, taps * _sim.ComputePerTap);
@@ -130,6 +137,24 @@ namespace IdleAGI.BalanceSim
             _sim.Tick(1d);
             _wallSeconds += 1d;
             _activeSeconds += 1d;
+        }
+
+        private void PlayMinigameIfDue()
+        {
+            if (_profile.MinigameIntervalSeconds <= 0d || _activeSeconds < _nextMinigameAt || !_sim.IsFeatureUnlocked(Feature.TrainingTab))
+            {
+                return;
+            }
+
+            foreach (DomainDefinition domain in _sim.Content.Domains)
+            {
+                if (domain.Id == PreferenceContent.DomainId && _sim.IsDomainOpen(domain))
+                {
+                    _sim.ApplyMinigameResult(domain, _profile.MinigameScore);
+                    MinigamesPlayed++;
+                    _nextMinigameAt = _activeSeconds + _profile.MinigameIntervalSeconds;
+                }
+            }
         }
 
         private Sample Snapshot(string label)

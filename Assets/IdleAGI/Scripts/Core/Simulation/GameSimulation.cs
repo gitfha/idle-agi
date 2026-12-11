@@ -106,7 +106,8 @@ namespace IdleAGI.Core.Simulation
         public DomainProgress GetDomainProgress(DomainDefinition domain)
         {
             double threshold = Content.Eras[domain.OpenEra].IntelligenceThreshold;
-            return DomainProgress.Create(domain, Intelligence, threshold, CurrentEra >= domain.OpenEra);
+            double trained = State.GetRlCapability(domain.Id) + State.GetPractice(domain.Id);
+            return DomainProgress.Create(domain, Intelligence, threshold, CurrentEra >= domain.OpenEra, trained);
         }
 
         /// <summary>Base tap value times tap multipliers, plus any share of Compute/s (Data Pipeline).</summary>
@@ -173,9 +174,10 @@ namespace IdleAGI.Core.Simulation
                 return;
             }
 
-            Earn(Currency.Compute, ComputePerSecond * deltaSeconds);
+            EarnHardwareCompute(ComputePerSecond * deltaSeconds);
             Earn(Currency.Research, ResearchPerSecond * deltaSeconds);
             Earn(Currency.Funding, FundingPerSecond * deltaSeconds);
+            RecoverFreshness(deltaSeconds);
             State.PlaySeconds += deltaSeconds;
             _tapLimiter.Advance(deltaSeconds);
             Buffs.Advance(deltaSeconds);
@@ -192,6 +194,105 @@ namespace IdleAGI.Core.Simulation
 
             CurrentPaper = new PaperDrop(Balance.PaperWindowSeconds);
             PaperSpawned?.Invoke();
+        }
+
+        /// <summary>RL runs once the Training tab is open and at least one domain is open to train.</summary>
+        public bool IsRlActive => IsFeatureUnlocked(Feature.TrainingTab) && AnyDomainOpen();
+
+        /// <summary>Share of hardware output going to RL right now (0 before Training opens).</summary>
+        public double RlShare => IsRlActive ? Balance.RlShareOfCompute : 0d;
+
+        public double RlComputePerSecond => ComputePerSecond * RlShare;
+
+        /// <summary>Hardware output that reaches the Compute bank (the rest goes to RL).</summary>
+        public double BankedComputePerSecond => ComputePerSecond - RlComputePerSecond;
+
+        public int GetFocusWeight(DomainDefinition domain)
+        {
+            return State.GetRlFocus(domain.Id, Balance.RlDefaultFocus);
+        }
+
+        public void SetFocusWeight(DomainDefinition domain, int weight)
+        {
+            State.SetRlFocus(domain.Id, Math.Max(0, Math.Min(Balance.RlMaxFocus, weight)));
+        }
+
+        /// <summary>This domain's share of RL among the open domains (0..1). All weights 0 means an even split.</summary>
+        public double GetFocusShare(DomainDefinition domain)
+        {
+            if (!IsDomainOpen(domain))
+            {
+                return 0d;
+            }
+
+            int total = 0;
+            int open = 0;
+            foreach (DomainDefinition other in Content.Domains)
+            {
+                if (IsDomainOpen(other))
+                {
+                    total += GetFocusWeight(other);
+                    open++;
+                }
+            }
+
+            return total > 0 ? GetFocusWeight(domain) / (double)total : 1d / open;
+        }
+
+        private bool AnyDomainOpen()
+        {
+            foreach (DomainDefinition domain in Content.Domains)
+            {
+                if (IsDomainOpen(domain))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool IsDomainOpen(DomainDefinition domain)
+        {
+            return CurrentEra >= domain.OpenEra;
+        }
+
+        /// <summary>Minigame reward multiplier for this domain (1 = fresh, lower right after playing it).</summary>
+        public double GetFreshness(DomainDefinition domain)
+        {
+            return State.GetFreshness(domain.Id);
+        }
+
+        /// <summary>
+        /// The most skill minigames can add to a domain right now: a base plus a share of the skill that
+        /// Intelligence gives it, so practice keeps a domain ahead of the curve but never runs away.
+        /// </summary>
+        public double GetPracticeLimit(DomainDefinition domain)
+        {
+            if (!IsDomainOpen(domain))
+            {
+                return 0d;
+            }
+
+            double threshold = Content.Eras[domain.OpenEra].IntelligenceThreshold;
+            return Balance.PracticeLimitBase + Balance.PracticeLimitShare * Math.Max(0d, Intelligence - threshold) * domain.Aptitude;
+        }
+
+        /// <summary>
+        /// Applies a finished minigame: it closes (gap share x score x freshness) of the gap to the practice
+        /// limit, then freshness drops ("reward hacking": the model learns to game a test it sees too often).
+        /// </summary>
+        public MinigameReward ApplyMinigameResult(DomainDefinition domain, double score)
+        {
+            score = Math.Max(0d, Math.Min(1d, score));
+            double freshness = GetFreshness(domain);
+            double practice = State.GetPractice(domain.Id);
+            double limit = GetPracticeLimit(domain);
+            double gained = Balance.MinigameGapShare * score * freshness * Math.Max(0d, limit - practice);
+            State.SetPractice(domain.Id, practice + gained);
+            State.SetFreshness(domain.Id, freshness * Balance.MinigameFreshnessDecay);
+            CheckBenchmarks();
+            return new MinigameReward(score, freshness, gained, practice + gained, limit);
         }
 
         /// <summary>Taps the current paper. Returns false if there is none.</summary>
@@ -269,10 +370,11 @@ namespace IdleAGI.Core.Simulation
             Buffs.Clear();
             CurrentPaper = null;
             double effective = OfflineProgress.EffectiveSeconds(awaySeconds, Balance);
-            double compute = ComputePerSecond * effective;
+            double compute = ComputePerSecond * effective * (1d - RlShare);
             double research = ResearchPerSecond * effective;
             double funding = FundingPerSecond * effective;
-            Earn(Currency.Compute, compute);
+            EarnHardwareCompute(ComputePerSecond * effective);
+            RecoverFreshness(Math.Max(0d, awaySeconds));
             Earn(Currency.Research, research);
             Earn(Currency.Funding, funding);
             return new OfflineReport(Math.Max(0d, awaySeconds), effective, compute, research, funding);
@@ -486,6 +588,61 @@ namespace IdleAGI.Core.Simulation
             }
 
             return total;
+        }
+
+        // Hardware output: RL takes its share, the rest is banked; all of it counts toward Intelligence.
+        private void EarnHardwareCompute(double amount)
+        {
+            if (amount <= 0d)
+            {
+                return;
+            }
+
+            double rl = amount * RlShare;
+            if (rl > 0d)
+            {
+                AddRlCompute(rl);
+            }
+
+            Earn(Currency.Compute, amount - rl);
+        }
+
+        // RL capability grows by a fixed amount per 10x more RL compute, split by focus between open domains.
+        private void AddRlCompute(double flop)
+        {
+            double before = State.RlCompute;
+            State.RlCompute += flop;
+            State.LifetimeCompute += flop;
+            double reference = Balance.RlReferenceFlop;
+            double gained = Balance.RlCapabilityPerDecade
+                * (Math.Log10(1d + State.RlCompute / reference) - Math.Log10(1d + before / reference));
+
+            foreach (DomainDefinition domain in Content.Domains)
+            {
+                double share = GetFocusShare(domain);
+                if (share > 0d)
+                {
+                    State.SetRlCapability(domain.Id, State.GetRlCapability(domain.Id) + gained * share);
+                }
+            }
+        }
+
+        private void RecoverFreshness(double seconds)
+        {
+            if (State.Freshness.Count == 0)
+            {
+                return;
+            }
+
+            double recovered = seconds / Balance.MinigameRecoverySeconds;
+            foreach (DomainDefinition domain in Content.Domains)
+            {
+                double freshness = State.GetFreshness(domain.Id);
+                if (freshness < 1d)
+                {
+                    State.SetFreshness(domain.Id, freshness + recovered);
+                }
+            }
         }
 
         private double NextPaperInterval()

@@ -119,7 +119,7 @@ namespace IdleAGI.Core.Content
                 new FeatureDefinition(Feature.PaperDrops, FeatureUnlockKind.Era, 1,
                     "Papers are coming out! Tap a floating paper before it is gone."),
                 new FeatureDefinition(Feature.TrainingTab, FeatureUnlockKind.Era, 2,
-                    "Training opens: shape what your model is good at."),
+                    "Training opens: RL now uses part of your compute. Choose a focus, and rate answers to train Writing."),
                 new FeatureDefinition(Feature.ArchiveTab, FeatureUnlockKind.Era, 2,
                     "The Archive opens: your discoveries are kept here."),
                 new FeatureDefinition(Feature.SafetySection, FeatureUnlockKind.Era, 3,

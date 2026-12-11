@@ -79,9 +79,22 @@
                     <ui:ScrollView name="domain-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
+                <!-- Training: RL focus per domain and the minigame that trains Writing. -->
                 <ui:VisualElement name="page-training" class="page hidden">
-                    <ui:Label text="Training" class="page__title" />
-                    <ui:Label text="Reinforcement learning opens in the Transformer Era: choose what your model gets better at." class="page__placeholder" />
+                    <ui:Label text="REINFORCEMENT LEARNING" class="page__title" />
+                    <ui:Label name="rl-share" text="" class="training__share" />
+                    <ui:Label name="rl-explainer" text="" class="training__explainer" />
+                    <ui:VisualElement class="minigame-card">
+                        <ui:VisualElement class="minigame-card__text">
+                            <ui:Label text="Rate the answers" class="minigame-card__title" />
+                            <ui:Label text="Pick the better of two answers. Trains Writing." class="minigame-card__body" />
+                            <ui:Label name="minigame-freshness" text="" class="minigame-card__freshness" />
+                            <ui:Label name="minigame-practice" text="" class="minigame-card__body" />
+                        </ui:VisualElement>
+                        <ui:Button name="minigame-play" text="Play" class="minigame-card__play" />
+                    </ui:VisualElement>
+                    <ui:Label text="FOCUS" class="page__title" />
+                    <ui:ScrollView name="training-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
                 <ui:VisualElement name="page-archive" class="page hidden">
@@ -132,6 +145,22 @@
                     <ui:Label name="offline-compute" text="" class="popup__gain popup__gain--compute" />
                     <ui:Label name="offline-research" text="" class="popup__gain popup__gain--research" />
                     <ui:Button name="offline-collect" text="Collect" class="popup__button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Minigame: pick the better of two answers, a few timed rounds. -->
+            <ui:VisualElement name="minigame-overlay" class="overlay hidden">
+                <ui:VisualElement class="popup minigame">
+                    <ui:Label name="mg-round" text="" class="mg-round" />
+                    <ui:VisualElement class="mg-timer">
+                        <ui:VisualElement name="mg-timer-fill" class="mg-timer__fill" />
+                    </ui:VisualElement>
+                    <ui:Label name="mg-prompt" text="" class="mg-prompt" />
+                    <ui:Button name="mg-left" text="" class="mg-answer" />
+                    <ui:Button name="mg-right" text="" class="mg-answer" />
+                    <ui:Label name="mg-feedback" text="" class="mg-feedback" />
+                    <ui:Label name="mg-result" text="" class="mg-result hidden" />
+                    <ui:Button name="mg-close" text="Done" class="popup__button hidden" />
                 </ui:VisualElement>
             </ui:VisualElement>
 

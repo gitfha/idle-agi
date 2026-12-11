@@ -36,7 +36,7 @@ namespace IdleAGI.Core.Simulation
 
         public bool IsOpen { get; }
 
-        /// <summary>Raw skill: (Intelligence above the opening era's threshold) x aptitude. RL adds to it later.</summary>
+        /// <summary>Raw skill: (Intelligence above the opening era's threshold) x aptitude, plus RL.</summary>
         public double Capability { get; }
 
         /// <summary>Number of benchmarks at 100%.</summary>
@@ -59,9 +59,9 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Effect strength, e.g. 0.67 = +67% revenue or Research.</summary>
         public double EffectBonus => IsOpen ? Level * Domain.EffectPerLevel : 0d;
 
-        public static DomainProgress Create(DomainDefinition domain, double intelligence, double openThreshold, bool isOpen)
+        public static DomainProgress Create(DomainDefinition domain, double intelligence, double openThreshold, bool isOpen, double rlCapability = 0d)
         {
-            double capability = isOpen ? Math.Max(0d, intelligence - openThreshold) * domain.Aptitude : 0d;
+            double capability = isOpen ? Math.Max(0d, intelligence - openThreshold) * domain.Aptitude + Math.Max(0d, rlCapability) : 0d;
             return new DomainProgress(domain, isOpen, capability);
         }
     }

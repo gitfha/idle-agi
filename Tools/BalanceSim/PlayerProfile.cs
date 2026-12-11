@@ -22,6 +22,12 @@ namespace IdleAGI.BalanceSim
 
         public int Days { get; set; }
 
+        /// <summary>Plays the Writing minigame at most this often (seconds of play time); 0 = never.</summary>
+        public double MinigameIntervalSeconds { get; set; }
+
+        /// <summary>Share of minigame rounds the player gets right.</summary>
+        public double MinigameScore { get; set; } = 0.8;
+
         public static IReadOnlyList<PlayerProfile> All()
         {
             return new[]
@@ -29,27 +35,29 @@ namespace IdleAGI.BalanceSim
                 new PlayerProfile
                 {
                     Name = "active",
-                    Description = "One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15",
+                    Description = "One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15, a minigame every 5 min (80% right)",
                     SessionStartHours = new[] { 0.0 },
                     SessionMinutes = 120,
                     TapsPerSecond = 6,
                     TapSecondsPerSession = -1, // special: handled as a tapping duty cycle
                     Days = 1,
+                    MinigameIntervalSeconds = 300,
                 },
                 new PlayerProfile
                 {
                     Name = "engaged",
-                    Description = "10 sessions a day (08:00-21:30), 5 min each, tapping 5/s for 90 s",
+                    Description = "10 sessions a day (08:00-21:30), 5 min each, tapping 5/s for 90 s, one minigame per session (80% right)",
                     SessionStartHours = new[] { 8.0, 9.5, 11.0, 12.5, 14.0, 15.5, 17.0, 18.5, 20.0, 21.5 },
                     SessionMinutes = 5,
                     TapsPerSecond = 5,
                     TapSecondsPerSession = 90,
                     Days = 30,
+                    MinigameIntervalSeconds = 300,
                 },
                 new PlayerProfile
                 {
                     Name = "casual",
-                    Description = "6 sessions a day (08:00-23:00), 3 min each, tapping 3/s for 45 s",
+                    Description = "6 sessions a day (08:00-23:00), 3 min each, tapping 3/s for 45 s, no minigames",
                     SessionStartHours = new[] { 8.0, 11.0, 14.0, 17.0, 20.0, 23.0 },
                     SessionMinutes = 3,
                     TapsPerSecond = 3,

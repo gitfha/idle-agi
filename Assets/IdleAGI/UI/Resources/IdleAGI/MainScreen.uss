@@ -227,6 +227,46 @@
 .stat--research .stat__value { color: var(--c-research); }
 .stat--funding .stat__value { color: var(--c-funding); }
 
+/* Training page */
+.training__share { margin: 0 8px; font-size: 10px; color: var(--c-compute); -unity-font-style: bold; }
+.training__explainer { margin: 2px 8px 4px 8px; font-size: 9px; color: var(--c-muted); white-space: normal; }
+
+.minigame-card {
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 8px;
+    padding: 6px 8px;
+    background-color: var(--c-panel);
+    border-width: 1px;
+    border-color: var(--c-line);
+}
+.minigame-card__text { flex-grow: 1; flex-shrink: 1; }
+.minigame-card__title { font-size: 11px; -unity-font-style: bold; }
+.minigame-card__body { font-size: 9px; color: var(--c-muted); white-space: normal; }
+.minigame-card__freshness { margin-top: 2px; font-size: 9px; color: var(--c-intelligence); white-space: normal; }
+.minigame-card__play { width: 56px; height: 28px; margin-left: 6px; font-size: 11px; -unity-font-style: bold; }
+
+.training-row { flex-direction: row; align-items: center; padding: 4px 8px; border-bottom-width: 1px; border-color: var(--c-panel-2); }
+.training-row__text { flex-grow: 1; flex-shrink: 1; }
+.training-row__title { font-size: 11px; -unity-font-style: bold; }
+.training-row__bonus { font-size: 9px; color: var(--c-muted); }
+.training-row__button { width: 24px; height: 22px; padding: 0; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.training-row__share { width: 64px; font-size: 10px; -unity-text-align: middle-center; color: var(--c-compute); }
+.training-row--locked .training-row__title { color: var(--c-disabled); }
+
+/* Minigame overlay */
+.minigame { width: 300px; }
+.mg-round { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; }
+.mg-timer { height: 4px; margin: 3px 0 8px 0; background-color: var(--c-panel-2); }
+.mg-timer__fill { height: 100%; width: 100%; background-color: var(--c-intelligence); }
+.mg-prompt { font-size: 12px; -unity-font-style: bold; white-space: normal; margin-bottom: 8px; }
+.mg-answer { min-height: 40px; margin: 3px 0; padding: 4px 6px; font-size: 10px; white-space: normal; -unity-text-align: middle-left; }
+.mg-answer--good { border-color: var(--c-ok); color: var(--c-ok); }
+.mg-feedback { min-height: 26px; margin-top: 4px; font-size: 10px; white-space: normal; }
+.mg-feedback--right { color: var(--c-ok); }
+.mg-feedback--wrong { color: var(--c-danger); }
+.mg-result { font-size: 10px; color: var(--c-text); white-space: normal; }
+
 /* Paper drop: a small sheet that drifts across the screen and pulses */
 .paper {
     position: absolute;

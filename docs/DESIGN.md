@@ -72,8 +72,9 @@ Each domain has a ladder of named benchmarks (generic names, e.g. "grade-school 
 appears. That mirrors how real benchmarks get used up, and gives a steady stream of small milestones.
 
 ### RL (post-training)
-- **RL capacity** is a share of your Compute. You split it between domains with an **RL focus** setting.
-  This is the idle part: it runs on its own.
+- **RL capacity** is a share of your Compute (20% of hardware output, automatically, from Era 2). You split
+  it between domains with an **RL focus** setting (0–5 per domain). This is the idle part: it runs on its own.
+  Every 10× more RL compute adds the same skill (+2), like the scaling law for Intelligence.
 - You cannot max everything. "All-in on Coding for a faster takeoff" vs. "Writing and Art for revenue"
   is a real choice.
 - Re-focusing is allowed at any time; scores already gained stay (perhaps with slow decay: **to test**).
@@ -96,6 +97,10 @@ Minigames are **important**: in the mid game they are the strongest way to raise
 over time. In-world this is **reward hacking**: train on the same environment too often and the model
 learns to game it ("Your model found a shortcut. Reward ×0.6"). Fresh environments (other domains,
 waiting, upgrades) restore full value.
+
+**Practice limit** (step 2.9): minigame skill ("practice") is capped at 2 + half of the skill Intelligence gives the
+domain. Each run closes part of the gap to the limit, so practice keeps a domain ahead of the curve but cannot run
+away, and players who never play are not left hopelessly behind.
 
 ## 6. The tapping arc
 
@@ -171,6 +176,7 @@ a silhouette, a one-line hint) shortly before they open.
 - [ ] Exact formula for domain scores (aptitude × Intelligence + RL) and how quickly RL saturates
 - [ ] Should benchmark scores decay without RL? (to test)
 - [ ] Rival events: simple debuff or catch-up mechanic? (to test)
-- [ ] How strong may minigames be relative to idle RL before idle players feel left behind?
+- [ ] How strong may minigames be relative to idle RL before idle players feel left behind? (First answer: the
+  practice limit; by day 30 an engaged player's Writing gives +175% Funding vs. +142% without minigames. Playtest.)
 - [ ] Which extra domains, if any? (Reasoning, Speech, Robotics, Medicine, Games)
 - [x] Early Funding: $15 seed money, then investor income from Intelligence (`$1/s × 1.4^Intelligence`). Funding rounds at milestones may come later

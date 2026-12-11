@@ -3,6 +3,9 @@
 Plays the real `IdleAGI.Core` rules with a greedy bot for three player profiles
 (active 2 h sitting, engaged 10 sessions/day, casual 6 sessions/day, with real offline rules)
 and reports when eras are reached, Intelligence over time and how much income comes from taps.
+The bot catches every paper drop; active and engaged players play the Writing minigame (80% right)
+at most every 5 minutes of play, casual players never. The report ends each profile with the benchmarks,
+split into skill from RL and from practice (minigames).
 
 ```bash
 # All profiles, report to the console

@@ -1,5 +1,6 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
+using IdleAGI.Core.Minigames;
 using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Presentation;
 using IdleAGI.Core.Simulation;
@@ -35,6 +36,10 @@ namespace IdleAGI.Runtime.UI
         private readonly ToastView _toast;
         private readonly PaperView _paper;
         private readonly BuffChipsView _buffChips;
+        private readonly TrainingView _training;
+        private readonly MinigameView _minigame;
+        private readonly System.Collections.Generic.IReadOnlyList<PreferenceItem> _preferenceItems = PreferenceContent.CreateWritingItems();
+        private readonly IRandomSource _minigameRandom = new SystemRandomSource();
 
         private GameSimulation _attached;
         private Vector2 _lastPaperTap;
@@ -61,6 +66,8 @@ namespace IdleAGI.Runtime.UI
             _toast = new ToastView(root);
             _paper = new PaperView(root);
             _buffChips = new BuffChipsView(root);
+            _training = new TrainingView(root, game.Simulation.Content);
+            _minigame = new MinigameView(root);
 
             _model.Tapped += OnModelTapped;
             _paper.Tapped += OnPaperTapped;
@@ -74,6 +81,10 @@ namespace IdleAGI.Runtime.UI
             _upgrades.TeaserTapped += section => ShowTeaserHint(FeatureOf(section));
             _intelligence.DetailsRequested += OnIntelligenceDetails;
             _intelligence.DetailsReleased += _tooltip.Hide;
+            _training.PlayRequested += OnPlayMinigame;
+            _training.FocusChanged += OnFocusChanged;
+            _minigame.Picked += OnMinigamePicked;
+            _minigame.Finished += OnMinigameFinished;
             _tabs.TabSelected += OnTabSelected;
             _tabs.TeaserTapped += tab => ShowTeaserHint(FeatureOf(tab));
             _header.MenuRequested += () => _menu.Show(_preferences);
@@ -103,6 +114,7 @@ namespace IdleAGI.Runtime.UI
             _fx.Update(deltaTime);
             _toast.Update(deltaTime);
             _paper.Update(Sim.CurrentPaper, deltaTime);
+            _minigame.Update(deltaTime);
         }
 
         /// <summary>Redraws all numbers. Called 10x per second and right after player actions.</summary>
@@ -127,6 +139,9 @@ namespace IdleAGI.Runtime.UI
                 case MainTab.Benchmarks:
                     _benchmarks.Render(Sim, scientific);
                     break;
+                case MainTab.Training:
+                    _training.Render(Sim, MinigameDomain);
+                    break;
             }
 
             if (_game.PendingOfflineReport.HasValue)
@@ -147,6 +162,7 @@ namespace IdleAGI.Runtime.UI
                 _attached.PaperSpawned -= OnPaperSpawned;
                 _attached.PaperCollected -= OnPaperCollected;
                 _paper.Hide();
+                _minigame.Hide();
 
                 // A different simulation (e.g. after a reset) may have fewer features open.
                 _upgrades.ShowSection(UpgradeSection.Compute);
@@ -242,6 +258,57 @@ namespace IdleAGI.Runtime.UI
             {
                 _toast.Enqueue(FeatureTeaser.Hint(Sim, definition));
             }
+        }
+
+        private DomainDefinition MinigameDomain
+        {
+            get
+            {
+                foreach (DomainDefinition domain in Sim.Content.Domains)
+                {
+                    if (domain.Id == PreferenceContent.DomainId)
+                    {
+                        return domain;
+                    }
+                }
+
+                return null;
+            }
+        }
+
+        private void OnPlayMinigame()
+        {
+            DomainDefinition domain = MinigameDomain;
+            if (domain == null || !Sim.IsDomainOpen(domain) || _minigame.IsOpen)
+            {
+                return;
+            }
+
+            _minigame.Show(new PreferenceGame(_preferenceItems, _minigameRandom, Sim.Balance.MinigameRounds, Sim.Balance.MinigameSecondsPerRound));
+            _sfx.Play(Sfx.Purchase);
+        }
+
+        private void OnMinigamePicked(bool correct)
+        {
+            _sfx.Play(correct ? Sfx.Purchase : Sfx.Tap);
+            _haptics.Play(correct ? HapticStrength.Light : HapticStrength.Medium);
+        }
+
+        private void OnMinigameFinished(PreferenceGame game)
+        {
+            DomainDefinition domain = MinigameDomain;
+            MinigameReward reward = Sim.ApplyMinigameResult(domain, game.Score);
+            _minigame.ShowResult(TrainingText.Result(game.Correct, game.Rounds, reward, domain));
+            _sfx.Play(Sfx.Upgrade);
+            _haptics.Play(HapticStrength.Heavy);
+            Refresh();
+        }
+
+        private void OnFocusChanged(DomainDefinition domain, int delta)
+        {
+            Sim.SetFocusWeight(domain, Sim.GetFocusWeight(domain) + delta);
+            _sfx.Play(Sfx.Tap);
+            Refresh();
         }
 
         private void OnPaperSpawned()

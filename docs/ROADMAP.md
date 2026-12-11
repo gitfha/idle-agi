@@ -71,6 +71,14 @@ The bot taps every paper while it plays: 45 papers in the active 2 h, ~550 in 30
 Effect is small on purpose for now: Era 2 after 21 min active (23.5 before); later eras unchanged. Papers are a
 "nice surprise", not a requirement; combos and stronger buffs come with the late game (3.7).
 
+### Balance findings (RL and the first minigame, step 2.9)
+RL compute gives each open domain about +4 skill by day 30 at even focus (2 per 10× RL compute, split three ways);
+taking 20% of hardware output for RL barely changes pacing (Era 3 on day 24.4 engaged, 26.5 casual).
+A first, uncapped minigame reward (0.4 skill per run) let the engaged bot (one run per session, always fresh) saturate
+Writing with +95 skill; hence the **practice limit**. Now: active 2 h = 20 runs, +6.0 Writing (limit 7.5);
+engaged 30 days = 298 runs, Writing at its limit (+14.2), Chat product +175% Funding vs. +142% for casual players
+who never play. Minigames give a clear edge without making idle players hopeless; tune after playtests.
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -85,8 +93,8 @@ RL and one minigame, buffs and story events.
 | 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts. Upgrades after 5 taps, Research at Intelligence 8, x10/Max at 10 hardware, Benchmarks in Era 1, Training and Archive in Era 2, Safety in Era 3 | ✅ |
 | 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up). Six domains with 5-rung ladders; capability = (Intelligence above the opening era) × aptitude; toast per saturated benchmark | ✅ |
 | 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos. Papers every 90–240 s from Era 1, 8 s to tap; six outcomes (Scaling Insight, Viral Demo, Clever Trick, Training Frenzy, Lucky Seed, AI Winter); running buffs shown as chips; dev button "Spawn paper" | ✅ |
-| 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns | 🔜 |
-| 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up) | ⬜ |
+| 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns. From Era 2, 20% of hardware output goes to RL (+2 skill per 10× RL compute, split by focus 0–5 per domain); "Rate the answers": 5 rounds of 6 s, 22 items; each run closes 15% × score × freshness of the gap to a practice limit (2 + half the Intelligence skill); freshness ×0.6 per run, full again after 5 min; save version 4 | ✅ |
+| 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up) | 🔜 |
 | 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | ⬜ |
 | 2.12 | **Era transitions.** Lab look, model sprite and unlocks change per era | ⬜ |
 | 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | ⬜ |
@@ -152,6 +160,8 @@ Global release on iOS and Android.
 | **The radar chart is a raw mesh**, not the vector API | The vector API is not in the API version the compile check uses; a mesh works everywhere |
 | **Buffs and papers are not saved** and do not count during offline time | They last seconds; saving them would add save fields for no gameplay gain. Offline progress clears them |
 | **Randomness goes through `IRandomSource`** | Tests and the balance report are repeatable (fixed seed); the game uses a normal random source |
+| **RL takes 20% of hardware output once Training opens**, automatically. All of it still counts toward Intelligence; only the bank gets 80%. RL skill = 2 points per 10× RL compute, split by focus weights (0–5, default 1) between open domains | No extra button to forget; log scaling matches the scaling-law theme, and focus makes the jagged frontier a choice |
+| **Minigame practice is stored apart from RL and capped** by a limit that rises with Intelligence (2 + half the domain's Intelligence skill). Each run closes a share of the gap; freshness (×0.6 per run, +1 per 5 min, per domain) is the reward-hacking rule | Without a cap, players with many short sessions ran away with a domain. With it, practice keeps a domain ahead of the curve and has to be kept up as Intelligence grows |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD

@@ -18,6 +18,24 @@ namespace IdleAGI.Core.Persistence
 
             owned.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
 
+            var rlIds = new SortedSet<string>(StringComparer.Ordinal);
+            rlIds.UnionWith(state.RlCapability.Keys);
+            rlIds.UnionWith(state.RlFocus.Keys);
+            rlIds.UnionWith(state.Freshness.Keys);
+            rlIds.UnionWith(state.Practice.Keys);
+            var rl = new List<RlEntry>(rlIds.Count);
+            foreach (string id in rlIds)
+            {
+                rl.Add(new RlEntry
+                {
+                    Id = id,
+                    Capability = state.GetRlCapability(id),
+                    Practice = state.GetPractice(id),
+                    Focus = state.RlFocus.TryGetValue(id, out int focus) ? focus : -1,
+                    Freshness = state.GetFreshness(id),
+                });
+            }
+
             var upgrades = new List<string>(state.PurchasedUpgrades);
             upgrades.Sort(string.CompareOrdinal);
 
@@ -33,6 +51,8 @@ namespace IdleAGI.Core.Persistence
                 PlaySeconds = state.PlaySeconds,
                 Owned = owned.ToArray(),
                 Upgrades = upgrades.ToArray(),
+                RlCompute = state.RlCompute,
+                Rl = rl.ToArray(),
             };
         }
 
@@ -54,6 +74,7 @@ namespace IdleAGI.Core.Persistence
 
             // Version 1 had no upgrades: its Upgrades field is null or empty, which reads as "none bought".
             // Versions 1-2 had no Funding: it reads as 0, and investor income starts on the next tick.
+            // Versions 1-3 had no RL: RlCompute reads as 0 and Rl as null, i.e. no RL progress yet.
 
             var state = new GameState
             {
@@ -64,6 +85,27 @@ namespace IdleAGI.Core.Persistence
                 TotalTaps = Math.Max(0, data.TotalTaps),
                 PlaySeconds = Sanitize(data.PlaySeconds),
             };
+
+            state.RlCompute = Sanitize(data.RlCompute);
+            if (data.Rl != null)
+            {
+                foreach (RlEntry entry in data.Rl)
+                {
+                    if (entry == null || entry.Id == null || !IsDomain(content, entry.Id))
+                    {
+                        continue;
+                    }
+
+                    state.SetRlCapability(entry.Id, Sanitize(entry.Capability));
+                    state.SetPractice(entry.Id, Sanitize(entry.Practice));
+                    if (entry.Focus >= 0)
+                    {
+                        state.SetRlFocus(entry.Id, entry.Focus);
+                    }
+
+                    state.SetFreshness(entry.Id, double.IsNaN(entry.Freshness) ? 1d : entry.Freshness);
+                }
+            }
 
             // Lifetime can never be below what the player currently holds.
             state.LifetimeCompute = Math.Max(state.LifetimeCompute, state.Compute);
@@ -103,6 +145,19 @@ namespace IdleAGI.Core.Persistence
 
             double seconds = (utcNow.ToUniversalTime().Ticks - data.SavedAtUtcTicks) / (double)TimeSpan.TicksPerSecond;
             return Math.Max(0d, seconds);
+        }
+
+        private static bool IsDomain(ContentCatalog content, string id)
+        {
+            foreach (DomainDefinition domain in content.Domains)
+            {
+                if (domain.Id == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static double Sanitize(double value)

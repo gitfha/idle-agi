@@ -111,16 +111,20 @@ namespace IdleAGI.BalanceSim
                 md.AppendLine();
                 md.AppendLine("Papers caught: " + run.PapersCaught + " (the bot taps every paper that appears while it plays).");
                 md.AppendLine();
+                md.AppendLine("Minigames played: " + run.MinigamesPlayed + ". RL compute: " + NumberFormatter.FormatFlop(run.Simulation.State.RlCompute) + ".");
+                md.AppendLine();
                 md.AppendLine("### Benchmarks at the end");
                 md.AppendLine();
-                md.AppendLine("| Domain | Current benchmark | Level | Effect |");
-                md.AppendLine("|---|---|---|---|");
+                md.AppendLine("| Domain | Current benchmark | Level | From RL | Practice | Effect |");
+                md.AppendLine("|---|---|---|---|---|---|");
                 foreach (DomainDefinition domain in run.Simulation.Content.Domains)
                 {
                     DomainRowState row = DomainRowState.Create(run.Simulation, domain);
                     double level = run.Simulation.GetDomainProgress(domain).Level;
                     md.AppendLine("| " + domain.DisplayName + " | " + row.Benchmark + " | "
-                        + level.ToString("0.0", CultureInfo.InvariantCulture) + " | " + row.Effect + " |");
+                        + level.ToString("0.0", CultureInfo.InvariantCulture) + " | "
+                        + run.Simulation.State.GetRlCapability(domain.Id).ToString("0.0", CultureInfo.InvariantCulture) + " | "
+                        + run.Simulation.State.GetPractice(domain.Id).ToString("0.0", CultureInfo.InvariantCulture) + " | " + row.Effect + " |");
                 }
 
                 md.AppendLine();

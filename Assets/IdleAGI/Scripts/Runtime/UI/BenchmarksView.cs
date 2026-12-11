@@ -55,7 +55,7 @@ namespace IdleAGI.Runtime.UI
             _fundingValue.text = CurrencyFormatter.Format(Currency.Funding, sim.State.Funding, scientific);
             _fundingRate.text = "+" + CurrencyFormatter.FormatRate(Currency.Funding, sim.FundingPerSecond, scientific);
             _computeValue.text = CurrencyFormatter.Format(Currency.Compute, sim.State.Compute, scientific);
-            _computeRate.text = "+" + CurrencyFormatter.FormatRate(Currency.Compute, sim.ComputePerSecond, scientific);
+            _computeRate.text = "+" + CurrencyFormatter.FormatRate(Currency.Compute, sim.BankedComputePerSecond, scientific);
             _researchValue.text = CurrencyFormatter.Format(Currency.Research, sim.State.Research, scientific);
             _researchRate.text = "+" + CurrencyFormatter.FormatRate(Currency.Research, sim.ResearchPerSecond, scientific);
             _fundingSplit.text = "Investors " + CurrencyFormatter.FormatRate(Currency.Funding, sim.InvestorFundingPerSecond, scientific)

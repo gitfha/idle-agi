@@ -10,7 +10,7 @@ namespace IdleAGI.Core.Persistence
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int Version = CurrentVersion;
         public long SavedAtUtcTicks;
@@ -24,8 +24,29 @@ namespace IdleAGI.Core.Persistence
         public double PlaySeconds;
         public OwnedEntry[] Owned = Array.Empty<OwnedEntry>();
 
+        /// <summary>Added in version 4: total compute spent on RL.</summary>
+        public double RlCompute;
+
+        /// <summary>Added in version 4: RL progress, focus and minigame freshness per domain.</summary>
+        public RlEntry[] Rl = Array.Empty<RlEntry>();
+
         /// <summary>Ids of purchased upgrades. Added in version 2; null or missing in version 1 saves.</summary>
         public string[] Upgrades = Array.Empty<string>();
+    }
+
+    [Serializable]
+    public sealed class RlEntry
+    {
+        public string Id;
+        public double Capability;
+
+        /// <summary>Capability from minigames.</summary>
+        public double Practice;
+
+        /// <summary>-1 means "not set" (default focus).</summary>
+        public int Focus = -1;
+
+        public double Freshness = 1;
     }
 
     [Serializable]

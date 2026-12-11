@@ -36,6 +36,47 @@ namespace IdleAGI.Core.Content
         /// <summary>GDD: a paper can be tapped for 8 s before it is gone.</summary>
         public double PaperWindowSeconds { get; set; } = 8;
 
+        /// <summary>Share of hardware output that goes into RL once Training is open (Design v2, section 4).</summary>
+        public double RlShareOfCompute { get; set; } = 0.2;
+
+        /// <summary>
+        /// Capability points RL adds per 10x more total RL compute (above <see cref="RlReferenceFlop"/>),
+        /// split between domains by focus. Tune.
+        /// </summary>
+        public double RlCapabilityPerDecade { get; set; } = 2;
+
+        /// <summary>RL compute below this barely counts, so the first minutes of RL are not a burst. Tune.</summary>
+        public double RlReferenceFlop { get; set; } = 1e6;
+
+        /// <summary>Focus weight a domain starts with (all equal: an even split).</summary>
+        public int RlDefaultFocus { get; set; } = 1;
+
+        /// <summary>Highest focus weight per domain.</summary>
+        public int RlMaxFocus { get; set; } = 5;
+
+        /// <summary>
+        /// Share of the gap to the practice limit a perfect minigame run closes at full freshness. Tune.
+        /// </summary>
+        public double MinigameGapShare { get; set; } = 0.15;
+
+        /// <summary>Practice limit with no Intelligence-based skill yet, so minigames matter as soon as a domain opens.</summary>
+        public double PracticeLimitBase { get; set; } = 2;
+
+        /// <summary>The practice limit grows by this share of the domain's Intelligence-based skill.</summary>
+        public double PracticeLimitShare { get; set; } = 0.5;
+
+        /// <summary>Freshness is multiplied by this after each run ("reward hacking").</summary>
+        public double MinigameFreshnessDecay { get; set; } = 0.6;
+
+        /// <summary>Seconds for freshness to recover from 0 to full.</summary>
+        public double MinigameRecoverySeconds { get; set; } = 300;
+
+        /// <summary>Rounds per minigame run.</summary>
+        public int MinigameRounds { get; set; } = 5;
+
+        /// <summary>Seconds to answer one round before it counts as wrong.</summary>
+        public double MinigameSecondsPerRound { get; set; } = 6;
+
         /// <summary>GDD: tap rate capped at 20/s.</summary>
         public int MaxTapsPerSecond { get; set; } = 20;
 
