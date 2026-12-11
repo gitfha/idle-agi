@@ -7,9 +7,7 @@
             <!-- Header: era and menu. Kept slim so the Lab tab is all model. -->
             <ui:VisualElement name="header" class="header">
                 <ui:Label name="era-name" text="Era 0: Perceptron Garage" class="header__era" />
-                <ui:Button name="inbox-button" text="INBOX" class="inbox-button hidden">
-                    <ui:VisualElement name="badge-inbox" class="badge hidden" picking-mode="Ignore" />
-                </ui:Button>
+                <ui:Button name="inbox-button" text="INBOX" class="inbox-button hidden" />
                 <ui:Button name="menu-button" text="MENU" class="menu-button" />
             </ui:VisualElement>
 

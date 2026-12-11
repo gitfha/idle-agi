@@ -10,14 +10,12 @@ namespace IdleAGI.Runtime.UI
     {
         private readonly Label _eraName;
         private readonly Button _inbox;
-        private readonly VisualElement _inboxBadge;
 
         public HeaderView(VisualElement root)
         {
             _eraName = root.Q<Label>("era-name");
             root.Q<Button>("menu-button").clicked += () => MenuRequested?.Invoke();
             _inbox = root.Q<Button>("inbox-button");
-            _inboxBadge = root.Q<VisualElement>("badge-inbox");
             _inbox.clicked += () => InboxRequested?.Invoke();
         }
 
@@ -39,7 +37,6 @@ namespace IdleAGI.Runtime.UI
             }
 
             _inbox.EnableInClassList("inbox-button--new", pending > 0);
-            _inboxBadge.EnableInClassList("hidden", pending == 0);
         }
     }
 }

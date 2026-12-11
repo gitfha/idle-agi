@@ -69,9 +69,9 @@
 }
 
 .header__era { flex-grow: 1; font-size: 10px; color: var(--c-muted); }
-.menu-button { font-size: 9px; padding: 2px 6px; }
-/* Fixed width: a button with a child (the badge) no longer sizes itself to its text. */
-.inbox-button { width: 54px; font-size: 9px; padding: 2px 0; margin-right: 4px; -unity-text-align: middle-center; }
+.menu-button { height: 22px; font-size: 9px; padding: 0 6px; -unity-text-align: middle-center; }
+/* Fixed size, like the menu button; the count and the green outline say there is something new. */
+.inbox-button { width: 60px; height: 22px; font-size: 9px; padding: 0; margin-right: 4px; -unity-text-align: middle-center; }
 .inbox-button--new { border-color: var(--c-ok); color: var(--c-ok); }
 
 /* Pages: one per tab, filling the space between header and tab bar */
