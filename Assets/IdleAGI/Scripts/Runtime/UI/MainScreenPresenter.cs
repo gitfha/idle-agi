@@ -49,7 +49,7 @@ namespace IdleAGI.Runtime.UI
             _model = new ModelView(root);
             _intelligence = new IntelligenceView(root);
             _upgrades = new UpgradesView(root, game.Simulation.Content);
-            _benchmarks = new BenchmarksView(root);
+            _benchmarks = new BenchmarksView(root, game.Simulation.Content);
             _tabs = new TabBarView(root);
             _offlinePopup = new OfflinePopupView(root);
             _menu = new MenuPopupView(root);
@@ -130,6 +130,7 @@ namespace IdleAGI.Runtime.UI
                 _attached.EraReached -= OnEraReached;
                 _attached.UpgradePurchased -= OnUpgradePurchased;
                 _attached.FeatureUnlocked -= OnFeatureUnlocked;
+                _attached.BenchmarkSaturated -= OnBenchmarkSaturated;
 
                 // A different simulation (e.g. after a reset) may have fewer features open.
                 _upgrades.ShowSection(UpgradeSection.Compute);
@@ -141,6 +142,7 @@ namespace IdleAGI.Runtime.UI
             _attached.EraReached += OnEraReached;
             _attached.UpgradePurchased += OnUpgradePurchased;
             _attached.FeatureUnlocked += OnFeatureUnlocked;
+            _attached.BenchmarkSaturated += OnBenchmarkSaturated;
         }
 
         private void OnModelTapped(Vector2 panelPosition)
@@ -222,6 +224,13 @@ namespace IdleAGI.Runtime.UI
             {
                 _toast.Enqueue(FeatureTeaser.Hint(Sim, definition));
             }
+        }
+
+        private void OnBenchmarkSaturated(DomainDefinition domain, BenchmarkDefinition benchmark)
+        {
+            _toast.Enqueue("Benchmark saturated: " + benchmark.DisplayName + " (" + domain.DisplayName + ")");
+            _sfx.Play(Sfx.Upgrade);
+            _haptics.Play(HapticStrength.Medium);
         }
 
         private void OnFeatureUnlocked(FeatureDefinition feature)

@@ -55,26 +55,28 @@
                     <ui:ScrollView name="upgrades-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
-                <!-- Benchmarks: resources now, domain scores and the radar from step 2.7. -->
+                <!-- Benchmarks: resources, the radar of the model's skills, and each domain's ladder. -->
                 <ui:VisualElement name="page-benchmarks" class="page hidden">
-                    <ui:Label text="Resources" class="page__title" />
-                    <ui:VisualElement class="stat-card stat--funding">
-                        <ui:Label text="FUNDING" class="stat__label" />
-                        <ui:Label name="funding-value" text="$0" class="stat__value" />
-                        <ui:Label name="funding-rate" text="+$0/s" class="stat__rate" />
+                    <ui:VisualElement class="stat-row">
+                        <ui:VisualElement class="stat-card stat--funding">
+                            <ui:Label text="FUNDING" class="stat__label" />
+                            <ui:Label name="funding-value" text="$0" class="stat__value" />
+                            <ui:Label name="funding-rate" text="+$0/s" class="stat__rate" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="stat-card stat--compute">
+                            <ui:Label text="COMPUTE" class="stat__label" />
+                            <ui:Label name="compute-value" text="0 FLOP" class="stat__value" />
+                            <ui:Label name="compute-rate" text="+0 FLOP/s" class="stat__rate" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="stat-card stat--research">
+                            <ui:Label text="RESEARCH" class="stat__label" />
+                            <ui:Label name="research-value" text="0 RP" class="stat__value" />
+                            <ui:Label name="research-rate" text="+0 RP/s" class="stat__rate" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement class="stat-card stat--compute">
-                        <ui:Label text="COMPUTE" class="stat__label" />
-                        <ui:Label name="compute-value" text="0 FLOP" class="stat__value" />
-                        <ui:Label name="compute-rate" text="+0 FLOP/s" class="stat__rate" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat-card stat--research">
-                        <ui:Label text="RESEARCH" class="stat__label" />
-                        <ui:Label name="research-value" text="0 RP" class="stat__value" />
-                        <ui:Label name="research-rate" text="+0 RP/s" class="stat__rate" />
-                    </ui:VisualElement>
-                    <ui:Label text="Benchmarks" class="page__title" />
-                    <ui:Label text="Your model's skills in coding, writing, art and more will be measured here." class="page__placeholder" />
+                    <ui:Label name="funding-split" text="" class="stat__split" />
+                    <ui:VisualElement name="radar" class="radar" />
+                    <ui:ScrollView name="domain-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
                 <ui:VisualElement name="page-training" class="page hidden">

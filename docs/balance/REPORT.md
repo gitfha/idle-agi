@@ -15,7 +15,7 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15.
 | Era | Time since install | Time actually played |
 |---|---|---|
 | Deep Learning Spark (era 1) | 1.3 min | 1.3 min |
-| Transformer Era (era 2) | 26.1 min | 26.1 min |
+| Transformer Era (era 2) | 23.5 min | 23.5 min |
 | Assistant Era (era 3, needs 45) | not reached | |
 | Agent Era (era 4, needs 70) | not reached | |
 | Takeoff (era 5, needs 100) | not reached | |
@@ -29,22 +29,33 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15.
 | Beige Desktop | 15s | 15s |
 | Grad Student | 1.3 min | 1.3 min |
 | Gaming GPU | 1.9 min | 1.9 min |
-| GPU Rig | 8.6 min | 8.6 min |
-| Postdoc | 13.1 min | 13.1 min |
-| Server Rack | 26.6 min | 26.6 min |
-| Tensor Pod | 56.4 min | 56.4 min |
-| Research Engineer | 59 min | 59 min |
+| GPU Rig | 7.8 min | 7.8 min |
+| Postdoc | 11.6 min | 11.6 min |
+| Server Rack | 23.8 min | 23.8 min |
+| Tensor Pod | 45 min | 45 min |
+| Research Engineer | 46 min | 46 min |
 
 ### Progress over time
 
 | When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 min played | 1 min | 9.5 | 0 | 5.3 FLOP | 500.4 FLOP | 71.94% | 8 | $24/s | 0 | 0/26 |
-| 5 min played | 5 min | 14.9 | 1 | 168.5 FLOP | 17.6 kFLOP | 24.81% | 29 | $148.5/s | 4.4 | 6/26 |
-| 15 min played | 15 min | 21.5 | 1 | 7.68 kFLOP | 1.38 MFLOP | 2.52% | 65 | $1.38K/s | 14.4 | 13/26 |
-| 30 min played | 30 min | 25.6 | 2 | 32.6 kFLOP | 20.9 MFLOP | 5.64% | 93 | $5.55K/s | 91.2 | 15/26 |
-| 1 h played | 1 h | 29.5 | 2 | 213 kFLOP | 264 MFLOP | 6.48% | 131 | $20.3K/s | 126 | 20/26 |
-| 2 h played | 2 h | 32.6 | 2 | 729 kFLOP | 2.08 GFLOP | 6.93% | 184 | $58.3K/s | 508.8 | 25/26 |
+| 5 min played | 5 min | 15.0 | 1 | 184.5 FLOP | 18.9 kFLOP | 23.85% | 30 | $189.8/s | 4.8 | 6/26 |
+| 15 min played | 15 min | 22.1 | 1 | 9.38 kFLOP | 2.07 MFLOP | 1.97% | 70 | $2.45K/s | 48 | 14/26 |
+| 30 min played | 30 min | 26.3 | 2 | 67.2 kFLOP | 32.0 MFLOP | 5.27% | 106 | $11.5K/s | 102.9 | 18/26 |
+| 1 h played | 1 h | 30.1 | 2 | 311 kFLOP | 397 MFLOP | 6.62% | 159 | $53.6K/s | 382.4 | 22/26 |
+| 2 h played | 2 h | 33.4 | 2 | 981 kFLOP | 3.40 GFLOP | 7.13% | 228 | $183K/s | 1099.6 | 25/26 |
+
+### Benchmarks at the end
+
+| Domain | Current benchmark | Level | Effect |
+|---|---|---|---|
+| Vision & Art | Image Generation 22% | 3.2 | Image product: +64% Funding |
+| Writing | Essay Writing 0% | 2.0 | Chat product: +80% Funding |
+| Coding | Small Functions 58% | 1.6 | Coding assistant: +39% Research |
+| Maths | Opens in Assistant Era | 0.0 |  |
+| Science | Opens in Assistant Era | 0.0 |  |
+| Agents | Opens in Agent Era | 0.0 |  |
 
 ## Profile: engaged
 
@@ -56,7 +67,7 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15.
 |---|---|---|
 | Deep Learning Spark (era 1) | 1.4 min | 1.4 min |
 | Transformer Era (era 2) | 3 h | 10 min |
-| Assistant Era (era 3) | 27.4 days | 23.1 h |
+| Assistant Era (era 3) | 25.3 days | 21.2 h |
 | Agent Era (era 4, needs 70) | not reached | |
 | Takeoff (era 5, needs 100) | not reached | |
 | Superintelligence (era 6, needs 150) | not reached | |
@@ -73,20 +84,31 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15.
 | GPU Rig | 1.5 h | 5 min |
 | Research Engineer | 3 h | 10 min |
 | Server Rack | 3 h | 10 min |
-| Tensor Pod | 4.5 h | 15 min |
+| Tensor Pod | 3.1 h | 13.1 min |
 
 ### Progress over time
 
 | When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |
 |---|---|---|---|---|---|---|---|---|---|---|
-| end of day 1 | 50 min | 37.2 | 2 | 2.10 MFLOP | 43.8 GFLOP | 0.2% | 302 | $277K/s | 1692 | 26/26 |
-| end of day 2 | 1.7 h | 39.6 | 2 | 2.83 MFLOP | 208 GFLOP | 0.16% | 391 | $615K/s | 2040 | 26/26 |
-| end of day 3 | 2.5 h | 40.6 | 2 | 3.12 MFLOP | 407 GFLOP | 0.15% | 427 | $867K/s | 2214 | 26/26 |
-| end of day 5 | 4.2 h | 41.8 | 2 | 3.47 MFLOP | 851 GFLOP | 0.14% | 470 | $1.26M/s | 2457.6 | 26/26 |
-| end of day 7 | 5.8 h | 42.4 | 2 | 3.71 MFLOP | 1.33 TFLOP | 0.14% | 500 | $1.58M/s | 2562 | 26/26 |
-| end of day 14 | 11.7 h | 43.8 | 2 | 4.12 MFLOP | 3.18 TFLOP | 0.14% | 548 | $2.47M/s | 2840.4 | 26/26 |
-| end of day 21 | 17.5 h | 44.5 | 2 | 4.36 MFLOP | 5.17 TFLOP | 0.14% | 578 | $3.17M/s | 3014.4 | 26/26 |
-| end of day 30 | 25 h | 45.1 | 3 | 4.57 MFLOP | 7.86 TFLOP | 0.14% | 603 | $3.93M/s | 3153.6 | 26/26 |
+| end of day 1 | 50 min | 37.7 | 2 | 2.50 MFLOP | 59.0 GFLOP | 0.19% | 350 | $875K/s | 3026 | 26/26 |
+| end of day 2 | 1.7 h | 39.9 | 2 | 3.21 MFLOP | 250 GFLOP | 0.15% | 439 | $1.92M/s | 3564.8 | 26/26 |
+| end of day 3 | 2.5 h | 40.9 | 2 | 3.54 MFLOP | 475 GFLOP | 0.15% | 476 | $2.72M/s | 4005.5 | 26/26 |
+| end of day 5 | 4.2 h | 42.0 | 2 | 3.89 MFLOP | 974 GFLOP | 0.14% | 523 | $4.02M/s | 4350.6 | 26/26 |
+| end of day 7 | 5.8 h | 42.6 | 2 | 4.09 MFLOP | 1.51 TFLOP | 0.14% | 547 | $5.08M/s | 4734.3 | 26/26 |
+| end of day 14 | 11.7 h | 43.9 | 2 | 4.53 MFLOP | 3.54 TFLOP | 0.14% | 601 | $8.01M/s | 5284.8 | 26/26 |
+| end of day 21 | 17.5 h | 44.7 | 2 | 4.77 MFLOP | 5.72 TFLOP | 0.14% | 631 | $10.3M/s | 5572.1 | 26/26 |
+| end of day 30 | 25 h | 45.3 | 3 | 4.96 MFLOP | 8.66 TFLOP | 0.14% | 655 | $12.9M/s | 5903.5 | 26/26 |
+
+### Benchmarks at the end
+
+| Domain | Current benchmark | Level | Effect |
+|---|---|---|---|
+| Vision & Art | Photorealism 1% | 4.0 | Image product: +80% Funding |
+| Writing | Expert Exams 28% | 3.3 | Chat product: +131% Funding |
+| Coding | Contest Problems 82% | 2.8 | Coding assistant: +70% Research |
+| Maths | Grade-School Maths 4% | 0.0 | Maths assistant: +0% Research |
+| Science | Science Quiz 4% | 0.0 | Science assistant: +0% Research |
+| Agents | Opens in Agent Era | 0.0 |  |
 
 ## Profile: casual
 
@@ -98,7 +120,7 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15.
 |---|---|---|
 | Deep Learning Spark (era 1) | 2.2 min | 2.2 min |
 | Transformer Era (era 2) | 6 h | 6 min |
-| Assistant Era (era 3) | 29.3 days | 8.8 h |
+| Assistant Era (era 3) | 27 days | 8.1 h |
 | Agent Era (era 4, needs 70) | not reached | |
 | Takeoff (era 5, needs 100) | not reached | |
 | Superintelligence (era 6, needs 150) | not reached | |
@@ -121,12 +143,23 @@ One 2-hour sitting, tapping 6/s for the first 10 minutes of every 15.
 
 | When | Played | Intelligence | Era | Compute/s | Total compute | From taps | Hardware owned | Funding/s | Research/s | Upgrades |
 |---|---|---|---|---|---|---|---|---|---|---|
-| end of day 1 | 18 min | 35.6 | 2 | 1.63 MFLOP | 14.7 GFLOP | 0.06% | 246 | $158K/s | 1552.8 | 26/26 |
-| end of day 2 | 36 min | 39.1 | 2 | 2.64 MFLOP | 150 GFLOP | 0.03% | 368 | $520K/s | 2005.2 | 26/26 |
-| end of day 3 | 54 min | 40.3 | 2 | 3.03 MFLOP | 329 GFLOP | 0.03% | 416 | $777K/s | 2179.2 | 26/26 |
-| end of day 5 | 1.5 h | 41.5 | 2 | 3.42 MFLOP | 740 GFLOP | 0.03% | 464 | $1.17M/s | 2422.8 | 26/26 |
-| end of day 7 | 2.1 h | 42.3 | 2 | 3.65 MFLOP | 1.19 TFLOP | 0.03% | 493 | $1.50M/s | 2562 | 26/26 |
-| end of day 14 | 4.2 h | 43.6 | 2 | 4.09 MFLOP | 2.92 TFLOP | 0.03% | 547 | $2.37M/s | 2805.6 | 26/26 |
-| end of day 21 | 6.3 h | 44.4 | 2 | 4.33 MFLOP | 4.79 TFLOP | 0.03% | 573 | $3.06M/s | 3014.4 | 26/26 |
-| end of day 30 | 9 h | 45.0 | 3 | 4.53 MFLOP | 7.33 TFLOP | 0.03% | 601 | $3.80M/s | 3118.8 | 26/26 |
+| end of day 1 | 18 min | 36.3 | 2 | 2.02 MFLOP | 24.2 GFLOP | 0.05% | 292 | $538K/s | 2756.6 | 26/26 |
+| end of day 2 | 36 min | 39.4 | 2 | 3.05 MFLOP | 184 GFLOP | 0.03% | 416 | $1.63M/s | 3650.9 | 26/26 |
+| end of day 3 | 54 min | 40.6 | 2 | 3.41 MFLOP | 389 GFLOP | 0.03% | 463 | $2.44M/s | 4044.1 | 26/26 |
+| end of day 5 | 1.5 h | 41.8 | 2 | 3.83 MFLOP | 850 GFLOP | 0.03% | 512 | $3.73M/s | 4338.1 | 26/26 |
+| end of day 7 | 2.1 h | 42.5 | 2 | 4.04 MFLOP | 1.35 TFLOP | 0.03% | 541 | $4.78M/s | 4609 | 26/26 |
+| end of day 14 | 4.2 h | 43.8 | 2 | 4.48 MFLOP | 3.26 TFLOP | 0.03% | 595 | $7.66M/s | 5217.6 | 26/26 |
+| end of day 21 | 6.3 h | 44.5 | 2 | 4.72 MFLOP | 5.32 TFLOP | 0.03% | 625 | $9.95M/s | 5504.9 | 26/26 |
+| end of day 30 | 9 h | 45.2 | 3 | 4.91 MFLOP | 8.09 TFLOP | 0.03% | 649 | $12.4M/s | 5877.9 | 26/26 |
+
+### Benchmarks at the end
+
+| Domain | Current benchmark | Level | Effect |
+|---|---|---|---|
+| Vision & Art | Photorealism 0% | 4.0 | Image product: +80% Funding |
+| Writing | Expert Exams 28% | 3.3 | Chat product: +131% Funding |
+| Coding | Contest Problems 81% | 2.8 | Coding assistant: +70% Research |
+| Maths | Grade-School Maths 3% | 0.0 | Maths assistant: +0% Research |
+| Science | Science Quiz 2% | 0.0 | Science assistant: +0% Research |
+| Agents | Opens in Agent Era | 0.0 |  |
 

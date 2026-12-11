@@ -13,7 +13,7 @@ namespace IdleAGI.Core.Content
     {
         public static ContentCatalog Create()
         {
-            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures());
+            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures(), CreateDomains());
         }
 
         private static GeneratorDefinition[] CreateGenerators()
@@ -45,6 +45,43 @@ namespace IdleAGI.Core.Content
                 new EraDefinition(5, "Takeoff", 100),
                 new EraDefinition(6, "Superintelligence", 150),
             };
+        }
+
+        /// <summary>
+        /// Benchmark domains (Design v2, section 4), in radar order. Benchmark names are generic on purpose
+        /// (no real benchmark or product names). Ladder steps are shared so domains differ by aptitude.
+        /// Ids are stored in saves once RL exists: never rename them.
+        /// </summary>
+        private static DomainDefinition[] CreateDomains()
+        {
+            return new[]
+            {
+                new DomainDefinition("dom.vision_art", "Vision & Art", "Art", 1, 1.0, DomainEffectKind.FundingBoost, 0.2, "Image product",
+                    Ladder("Digit Recognition", "Object Recognition", "Image Captioning", "Image Generation", "Photorealism")),
+                new DomainDefinition("dom.writing", "Writing", "Writing", 2, 1.2, DomainEffectKind.FundingBoost, 0.4, "Chat product",
+                    Ladder("Sentence Completion", "Reading Comprehension", "Essay Writing", "Expert Exams", "Novel Writing")),
+                new DomainDefinition("dom.coding", "Coding", "Coding", 2, 0.9, DomainEffectKind.ResearchBoost, 0.25, "Coding assistant",
+                    Ladder("Autocomplete", "Small Functions", "Contest Problems", "Real Bug Fixes", "Whole Projects")),
+                new DomainDefinition("dom.maths", "Maths", "Maths", 3, 0.7, DomainEffectKind.ResearchBoost, 0.15, "Maths assistant",
+                    Ladder("Grade-School Maths", "High-School Contests", "Olympiad Problems", "Research Proofs", "Open Problems")),
+                new DomainDefinition("dom.science", "Science", "Science", 3, 0.6, DomainEffectKind.ResearchBoost, 0.15, "Science assistant",
+                    Ladder("Science Quiz", "Graduate Questions", "Lab Protocols", "Paper Replication", "New Discoveries")),
+                new DomainDefinition("dom.agents", "Agents", "Agents", 4, 0.5, DomainEffectKind.FundingBoost, 0.5, "Automation",
+                    Ladder("Web Tasks", "Office Tasks", "Multi-Day Projects", "Run a Business", "Autonomous Research")),
+            };
+        }
+
+        // Capability needed to saturate each rung: 4, 10, 20, 35, 55.
+        private static BenchmarkDefinition[] Ladder(params string[] names)
+        {
+            double[] steps = { 4, 10, 20, 35, 55 };
+            var ladder = new BenchmarkDefinition[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                ladder[i] = new BenchmarkDefinition(names[i], steps[i]);
+            }
+
+            return ladder;
         }
 
         /// <summary>

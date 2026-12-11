@@ -18,6 +18,7 @@ namespace IdleAGI.Core.Simulation
         private Modifiers _modifiers;
         private int _modifiersVersion = -1;
         private readonly HashSet<Feature> _unlockedFeatures = new HashSet<Feature>();
+        private readonly int[] _saturated;
 
         public GameSimulation(ContentCatalog content, BalanceConfig balance, GameState state = null)
         {
@@ -26,6 +27,13 @@ namespace IdleAGI.Core.Simulation
             State = state ?? new GameState { Funding = balance.StartingFunding };
             _tapLimiter = new TapLimiter(balance.MaxTapsPerSecond);
             _highestEra = CurrentEra;
+
+            // Benchmarks already saturated in a loaded save do not announce themselves again.
+            _saturated = new int[Content.Domains.Count];
+            for (int i = 0; i < _saturated.Length; i++)
+            {
+                _saturated[i] = GetDomainProgress(Content.Domains[i]).Saturated;
+            }
 
             // Features already open in a loaded save do not announce themselves again.
             foreach (FeatureDefinition feature in Content.Features)
@@ -46,6 +54,9 @@ namespace IdleAGI.Core.Simulation
         /// <summary>Raised once when a feature of the unlock schedule opens during this session.</summary>
         public event Action<FeatureDefinition> FeatureUnlocked;
 
+        /// <summary>Raised once per benchmark that reaches 100% during this session, in ladder order.</summary>
+        public event Action<DomainDefinition, BenchmarkDefinition> BenchmarkSaturated;
+
         /// <summary>Raised after an upgrade is bought.</summary>
         public event Action<UpgradeDefinition> UpgradePurchased;
 
@@ -57,13 +68,26 @@ namespace IdleAGI.Core.Simulation
 
         public double ComputePerSecond => ProductionPerSecond(Currency.Compute);
 
-        public double ResearchPerSecond => ProductionPerSecond(Currency.Research);
+        /// <summary>Researchers' output times the Research boost from domains (coding assistant, ...).</summary>
+        public double ResearchPerSecond => ProductionPerSecond(Currency.Research) * ResearchMultiplier;
 
-        /// <summary>
-        /// Investor income: base * growth^Intelligence (Design v2, section 3). Product revenue joins
-        /// it once benchmarks exist.
-        /// </summary>
-        public double FundingPerSecond => Balance.InvestorBasePerSecond * Math.Pow(Balance.InvestorGrowthPerIntelligence, Intelligence);
+        /// <summary>Investor income plus product revenue.</summary>
+        public double FundingPerSecond => InvestorFundingPerSecond + ProductFundingPerSecond;
+
+        /// <summary>Investor income: base * growth^Intelligence (Design v2, section 3).</summary>
+        public double InvestorFundingPerSecond => Balance.InvestorBasePerSecond * Math.Pow(Balance.InvestorGrowthPerIntelligence, Intelligence);
+
+        /// <summary>Product revenue: investor income times the sum of product domains' bonuses.</summary>
+        public double ProductFundingPerSecond => InvestorFundingPerSecond * DomainBonus(DomainEffectKind.FundingBoost);
+
+        /// <summary>1 + the sum of Research-boosting domains' bonuses.</summary>
+        public double ResearchMultiplier => 1d + DomainBonus(DomainEffectKind.ResearchBoost);
+
+        public DomainProgress GetDomainProgress(DomainDefinition domain)
+        {
+            double threshold = Content.Eras[domain.OpenEra].IntelligenceThreshold;
+            return DomainProgress.Create(domain, Intelligence, threshold, CurrentEra >= domain.OpenEra);
+        }
 
         /// <summary>Base tap value times tap multipliers, plus any share of Compute/s (Data Pipeline).</summary>
         public double ComputePerTap
@@ -371,6 +395,35 @@ namespace IdleAGI.Core.Simulation
             return total;
         }
 
+        private double DomainBonus(DomainEffectKind kind)
+        {
+            double total = 0d;
+            foreach (DomainDefinition domain in Content.Domains)
+            {
+                if (domain.Effect == kind)
+                {
+                    total += GetDomainProgress(domain).EffectBonus;
+                }
+            }
+
+            return total;
+        }
+
+        private void CheckBenchmarks()
+        {
+            for (int i = 0; i < _saturated.Length; i++)
+            {
+                DomainDefinition domain = Content.Domains[i];
+                int saturated = GetDomainProgress(domain).Saturated;
+                while (_saturated[i] < saturated)
+                {
+                    BenchmarkDefinition benchmark = domain.Benchmarks[_saturated[i]];
+                    _saturated[i]++;
+                    BenchmarkSaturated?.Invoke(domain, benchmark);
+                }
+            }
+        }
+
         private int IndexOf(Feature feature)
         {
             for (int i = 0; i < Content.Features.Count; i++)
@@ -474,6 +527,7 @@ namespace IdleAGI.Core.Simulation
                     State.LifetimeCompute += amount;
                     CheckEraProgress();
                     CheckFeatureUnlocks();
+                    CheckBenchmarks();
                     break;
                 case Currency.Research:
                     State.Research += amount;

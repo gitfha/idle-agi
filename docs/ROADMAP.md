@@ -59,6 +59,13 @@ for regular players, Era 3 around day 27–29). Lower growth slows the active pl
 Funding grows to millions per second by day 30 because the content runs out (same stall as before): more
 tiers, breakthroughs and product revenue will need Funding sinks.
 
+### Balance findings (benchmarks, step 2.7)
+Products add their bonus on top of investor income; Coding, Maths and Science multiply Research.
+Era 2 now comes after 23.5 min for an active player (26 min before), Era 3 around day 25–27 (27–29 before).
+By day 30: Vision & Art saturates 4 of 5 benchmarks (+80% Funding), Writing 3.3 (+131%), Coding 2.8 (+70% Research);
+Maths and Science have barely started (Era 3 arrives late) and Agents is still locked. Without RL every player ends up with
+the same profile; RL (2.9) is what makes it a choice.
+
 ## Milestone 2 — Vertical slice: Eras 0–2, re-planned for Design v2
 **Goal:** the new lab loop is fun for the first few hours: Funding, the new screens, the first benchmarks,
 RL and one minigame, buffs and story events.
@@ -71,8 +78,8 @@ RL and one minigame, buffs and story events.
 | 2.4 | **Funding.** New currency; hardware and researchers cost Funding; investor income from Intelligence; save migration (v3); balance sim and report updated | ✅ |
 | 2.5 | **New screen layout.** Lab tab with only Intelligence and the model; Upgrades tab with Compute / Research / Safety sub-tabs; Benchmarks tab with the resource stats; Training tab placeholder. Green dot on Upgrades (and its sections) when something is affordable | ✅ |
 | 2.6 | **Progressive disclosure.** Unlock schedule in Core; locked tabs and systems shown as teasers; one-time intro toasts. Upgrades after 5 taps, Research at Intelligence 8, x10/Max at 10 hardware, Benchmarks in Era 1, Training and Archive in Era 2, Safety in Era 3 | ✅ |
-| 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up) | 🔜 |
-| 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos | ⬜ |
+| 2.7 | **Benchmarks.** Domains, scores from Intelligence × aptitude + RL, benchmark ladders that saturate, radar chart, first effects (Vision/Art and Writing revenue, Coding speed-up). Six domains with 5-rung ladders; capability = (Intelligence above the opening era) × aptitude; toast per saturated benchmark | ✅ |
+| 2.8 | **Timed buffs and paper drops** (GDD: arXiv drops). Timed modifiers, floating papers with an 8 s window, weighted buff table, AI Winter. Foundation for combos | 🔜 |
 | 2.9 | **RL focus and the first minigame** (Writing: pick the better answer), with reward-hacking diminishing returns | ⬜ |
 | 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up) | ⬜ |
 | 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive | ⬜ |
@@ -136,6 +143,8 @@ Global release on iOS and Android.
 | **Compute stays a spendable currency** (hardware upgrades cost Compute; hardware itself costs Funding) | Each currency has its own purchases, so buying hardware and buying upgrades don't compete. RL will spend Compute later |
 | **No currency counters on the Lab tab.** A green dot on the Upgrades tab (and on each section) says when something is affordable; the Upgrades tab has a small wallet line; full numbers live on the Benchmarks tab | Keeps the main screen to Intelligence and the model (Design v2) while the player still knows when to go shopping |
 | **Unlocks are derived, not saved.** Each feature opens on a condition that only grows (taps, Intelligence, era, hardware owned); only the next locked feature is teased as "???" | Old saves open everything they have earned without a migration, and the player always sees exactly one "what's next" |
+| **Benchmarks are derived from Intelligence** (plus RL later): capability = (Intelligence − opening era threshold) × aptitude; one ladder level per saturated benchmark | No save change; jaggedness comes from aptitudes until RL lets the player shape it. Products scale with investor income, so revenue keeps up with the exponential economy |
+| **The radar chart is a raw mesh**, not the vector API | The vector API is not in the API version the compile check uses; a mesh works everywhere |
 | **The tap sound is quiet and throttled** (one per 60 ms at most) | Playtest feedback: the first tap sound got annoying at speed |
 
 ## Naming rule: replacements for brand names in the GDD

@@ -23,11 +23,13 @@ namespace IdleAGI.Core.Content
         /// <param name="features">
         /// The unlock schedule, in the order features open. Features not listed are open from the start.
         /// </param>
+        /// <param name="domains">Benchmark domains; none if null.</param>
         public ContentCatalog(
             IEnumerable<GeneratorDefinition> generators,
             IEnumerable<EraDefinition> eras,
             IEnumerable<UpgradeDefinition> upgrades,
-            IEnumerable<FeatureDefinition> features)
+            IEnumerable<FeatureDefinition> features,
+            IEnumerable<DomainDefinition> domains = null)
         {
             Generators = generators.ToList().AsReadOnly();
             Eras = eras.OrderBy(e => e.Index).ToList().AsReadOnly();
@@ -96,10 +98,49 @@ namespace IdleAGI.Core.Content
                     throw new ArgumentException("Feature " + feature.Feature + " unlocks at unknown era " + feature.Amount);
                 }
             }
+
+            ValidateDomains(domains);
         }
 
         /// <summary>The unlock schedule, in opening order.</summary>
         public IReadOnlyList<FeatureDefinition> Features { get; }
+
+        /// <summary>Benchmark domains, in radar order.</summary>
+        public IReadOnlyList<DomainDefinition> Domains { get; private set; }
+
+        private void ValidateDomains(IEnumerable<DomainDefinition> domains)
+        {
+            Domains = (domains ?? Array.Empty<DomainDefinition>()).ToList().AsReadOnly();
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (DomainDefinition domain in Domains)
+            {
+                if (!ids.Add(domain.Id) || _generatorsById.ContainsKey(domain.Id) || _upgradesById.ContainsKey(domain.Id))
+                {
+                    throw new ArgumentException("Duplicate id: " + domain.Id);
+                }
+
+                if (domain.OpenEra < 0 || domain.OpenEra >= Eras.Count)
+                {
+                    throw new ArgumentException("Domain " + domain.Id + " opens in unknown era " + domain.OpenEra);
+                }
+
+                if (domain.Aptitude <= 0d || domain.EffectPerLevel < 0d || domain.Benchmarks.Count == 0)
+                {
+                    throw new ArgumentException("Domain " + domain.Id + " needs a positive aptitude and at least one benchmark.");
+                }
+
+                double previous = 0d;
+                foreach (BenchmarkDefinition benchmark in domain.Benchmarks)
+                {
+                    if (benchmark.CapabilityToSaturate <= previous)
+                    {
+                        throw new ArgumentException("Domain " + domain.Id + " needs an ascending benchmark ladder.");
+                    }
+
+                    previous = benchmark.CapabilityToSaturate;
+                }
+            }
+        }
 
         public IReadOnlyList<UpgradeDefinition> Upgrades { get; }
 

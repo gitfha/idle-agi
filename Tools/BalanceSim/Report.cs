@@ -5,6 +5,7 @@ using System.Text;
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Economy;
 using IdleAGI.Core.Numbers;
+using IdleAGI.Core.Presentation;
 
 namespace IdleAGI.BalanceSim
 {
@@ -105,6 +106,19 @@ namespace IdleAGI.BalanceSim
                         + " | " + CurrencyFormatter.FormatRate(Currency.Funding, sample.FundingPerSecond)
                         + " | " + sample.ResearchPerSecond.ToString("0.#", CultureInfo.InvariantCulture)
                         + " | " + sample.UpgradesOwned + "/" + run.Simulation.Content.Upgrades.Count + " |");
+                }
+
+                md.AppendLine();
+                md.AppendLine("### Benchmarks at the end");
+                md.AppendLine();
+                md.AppendLine("| Domain | Current benchmark | Level | Effect |");
+                md.AppendLine("|---|---|---|---|");
+                foreach (DomainDefinition domain in run.Simulation.Content.Domains)
+                {
+                    DomainRowState row = DomainRowState.Create(run.Simulation, domain);
+                    double level = run.Simulation.GetDomainProgress(domain).Level;
+                    md.AppendLine("| " + domain.DisplayName + " | " + row.Benchmark + " | "
+                        + level.ToString("0.0", CultureInfo.InvariantCulture) + " | " + row.Effect + " |");
                 }
 
                 md.AppendLine();
