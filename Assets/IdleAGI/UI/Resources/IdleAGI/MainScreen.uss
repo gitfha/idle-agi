@@ -238,6 +238,7 @@
     padding: 0 2px;
 }
 
+.tab--teased, .section--teased { color: var(--c-disabled); -unity-font-style: bold; }
 .tab--selected { color: var(--c-compute); background-color: var(--c-panel-2); }
 
 /* Effects layer (click-through) */

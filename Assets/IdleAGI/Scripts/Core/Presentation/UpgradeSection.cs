@@ -30,9 +30,37 @@ namespace IdleAGI.Core.Presentation
             return upgrade.CostCurrency == Currency.Research ? UpgradeSection.Research : UpgradeSection.Compute;
         }
 
-        /// <summary>True when at least one item in the section can be bought right now (drives the badge dot).</summary>
+        /// <summary>The unlock-schedule feature that opens a section; null for sections open from the start.</summary>
+        public static Feature? FeatureOf(UpgradeSection section)
+        {
+            switch (section)
+            {
+                case UpgradeSection.Research:
+                    return Feature.ResearchSection;
+                case UpgradeSection.Safety:
+                    return Feature.SafetySection;
+                default:
+                    return null;
+            }
+        }
+
+        public static bool IsOpen(GameSimulation sim, UpgradeSection section)
+        {
+            Feature? feature = FeatureOf(section);
+            return !feature.HasValue || sim.IsFeatureUnlocked(feature.Value);
+        }
+
+        /// <summary>
+        /// True when at least one item in an open section can be bought right now (drives the badge dot).
+        /// Sections that are not open yet never count.
+        /// </summary>
         public static bool HasAffordable(GameSimulation sim, UpgradeSection section)
         {
+            if (!IsOpen(sim, section))
+            {
+                return false;
+            }
+
             foreach (UpgradeDefinition upgrade in sim.Content.Upgrades)
             {
                 if (SectionOf(upgrade) == section && sim.CanBuyUpgrade(upgrade))

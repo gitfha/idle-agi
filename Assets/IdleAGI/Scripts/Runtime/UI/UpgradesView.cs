@@ -26,6 +26,9 @@ namespace IdleAGI.Runtime.UI
         private readonly Dictionary<BuyMode, Button> _modeButtons = new Dictionary<BuyMode, Button>();
         private readonly Dictionary<UpgradeSection, Button> _sectionButtons = new Dictionary<UpgradeSection, Button>();
         private readonly Dictionary<UpgradeSection, VisualElement> _sectionBadges = new Dictionary<UpgradeSection, VisualElement>();
+        private readonly Dictionary<UpgradeSection, string> _sectionTitles = new Dictionary<UpgradeSection, string>();
+        private readonly Dictionary<UpgradeSection, FeatureState> _sectionStates = new Dictionary<UpgradeSection, FeatureState>();
+        private readonly VisualElement _buyModes;
         private readonly List<GeneratorRowView> _rows = new List<GeneratorRowView>();
         private readonly List<UpgradeRowView> _upgradeRows = new List<UpgradeRowView>();
         private UpgradeSection _section;
@@ -33,6 +36,7 @@ namespace IdleAGI.Runtime.UI
         public UpgradesView(VisualElement root, ContentCatalog content)
         {
             _list = root.Q<ScrollView>("upgrades-list");
+            _buyModes = root.Q<VisualElement>(className: "buy-modes");
             _walletFunding = root.Q<Label>("wallet-funding");
             _walletCompute = root.Q<Label>("wallet-compute");
             _walletResearch = root.Q<Label>("wallet-research");
@@ -89,6 +93,31 @@ namespace IdleAGI.Runtime.UI
 
         /// <summary>Raised when the player switches section, so the presenter can hide tooltips.</summary>
         public event Action SectionChanged;
+
+        /// <summary>A "???" section was tapped: the presenter shows when it opens.</summary>
+        public event Action<UpgradeSection> TeaserTapped;
+
+        public UpgradeSection Section => _section;
+
+        /// <summary>Hides, teases or opens a section button.</summary>
+        public void SetSectionState(UpgradeSection section, FeatureState state)
+        {
+            if (_sectionStates.TryGetValue(section, out FeatureState current) && current == state)
+            {
+                return;
+            }
+
+            _sectionStates[section] = state;
+            Button button = _sectionButtons[section];
+            button.style.display = state == FeatureState.Hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            button.EnableInClassList("section--teased", state == FeatureState.Teased);
+            button.text = state == FeatureState.Teased ? FeatureTeaser.Label : _sectionTitles[section];
+        }
+
+        public void SetBulkBuyVisible(bool visible)
+        {
+            _buyModes.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
 
         public void Flash(GeneratorDefinition generator)
         {
@@ -168,10 +197,17 @@ namespace IdleAGI.Runtime.UI
             Button button = root.Q<Button>(name);
             button.clicked += () =>
             {
+                if (_sectionStates.TryGetValue(section, out FeatureState state) && state != FeatureState.Unlocked)
+                {
+                    TeaserTapped?.Invoke(section);
+                    return;
+                }
+
                 ShowSection(section);
                 SectionChanged?.Invoke();
             };
             _sectionButtons.Add(section, button);
+            _sectionTitles.Add(section, button.text);
             _sectionBadges.Add(section, root.Q<VisualElement>("badge-" + name));
         }
     }

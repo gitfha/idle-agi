@@ -65,9 +65,11 @@ namespace IdleAGI.Runtime.UI
             _upgrades.UpgradeLongPressed += OnUpgradeLongPressed;
             _upgrades.RowLongPressReleased += _tooltip.Hide;
             _upgrades.SectionChanged += OnSectionChanged;
+            _upgrades.TeaserTapped += section => ShowTeaserHint(FeatureOf(section));
             _intelligence.DetailsRequested += OnIntelligenceDetails;
             _intelligence.DetailsReleased += _tooltip.Hide;
             _tabs.TabSelected += OnTabSelected;
+            _tabs.TeaserTapped += tab => ShowTeaserHint(FeatureOf(tab));
             _header.MenuRequested += () => _menu.Show(_preferences);
             _offlinePopup.Collected += OnOfflineCollected;
             _menu.ScientificChanged += OnScientificChanged;
@@ -96,7 +98,8 @@ namespace IdleAGI.Runtime.UI
         {
             bool scientific = _preferences.Scientific;
             _header.Render(Sim);
-            _tabs.SetUpgradesBadge(UpgradeSections.HasAnyAffordable(Sim));
+            ApplyFeatureStates();
+            _tabs.SetUpgradesBadge(Sim.IsFeatureUnlocked(Feature.UpgradesTab) && UpgradeSections.HasAnyAffordable(Sim));
 
             // Only the visible page is redrawn: hidden pages catch up when their tab opens.
             switch (_tabs.Current)
@@ -106,7 +109,7 @@ namespace IdleAGI.Runtime.UI
                     _intelligence.Render(Sim, scientific);
                     break;
                 case MainTab.Upgrades:
-                    _upgrades.Render(Sim, _preferences.BuyMode, scientific);
+                    _upgrades.Render(Sim, EffectiveBuyMode, scientific);
                     break;
                 case MainTab.Benchmarks:
                     _benchmarks.Render(Sim, scientific);
@@ -126,12 +129,18 @@ namespace IdleAGI.Runtime.UI
                 _attached.Purchased -= OnPurchased;
                 _attached.EraReached -= OnEraReached;
                 _attached.UpgradePurchased -= OnUpgradePurchased;
+                _attached.FeatureUnlocked -= OnFeatureUnlocked;
+
+                // A different simulation (e.g. after a reset) may have fewer features open.
+                _upgrades.ShowSection(UpgradeSection.Compute);
+                OnTabSelected(MainTab.Lab);
             }
 
             _attached = Sim;
             _attached.Purchased += OnPurchased;
             _attached.EraReached += OnEraReached;
             _attached.UpgradePurchased += OnUpgradePurchased;
+            _attached.FeatureUnlocked += OnFeatureUnlocked;
         }
 
         private void OnModelTapped(Vector2 panelPosition)
@@ -152,7 +161,7 @@ namespace IdleAGI.Runtime.UI
 
         private void OnBuyRequested(GeneratorDefinition generator)
         {
-            int amount = Sim.ResolveBuyAmount(generator, _preferences.BuyMode);
+            int amount = Sim.ResolveBuyAmount(generator, EffectiveBuyMode);
             Sim.TryBuy(generator, amount);
         }
 
@@ -160,6 +169,65 @@ namespace IdleAGI.Runtime.UI
         {
             _upgrades.Flash(generator);
             _sfx.Play(Sfx.Purchase);
+            _haptics.Play(HapticStrength.Medium);
+            Refresh();
+        }
+
+        /// <summary>x10 and Max only once bulk buying has opened.</summary>
+        private BuyMode EffectiveBuyMode => Sim.IsFeatureUnlocked(Feature.BulkBuy) ? _preferences.BuyMode : BuyMode.One;
+
+        private static Feature? FeatureOf(MainTab tab)
+        {
+            switch (tab)
+            {
+                case MainTab.Upgrades:
+                    return Feature.UpgradesTab;
+                case MainTab.Benchmarks:
+                    return Feature.BenchmarksTab;
+                case MainTab.Training:
+                    return Feature.TrainingTab;
+                case MainTab.Archive:
+                    return Feature.ArchiveTab;
+                default:
+                    return null;
+            }
+        }
+
+        private static Feature? FeatureOf(UpgradeSection section)
+        {
+            return UpgradeSections.FeatureOf(section);
+        }
+
+        private FeatureState StateOf(Feature? feature)
+        {
+            return feature.HasValue ? Sim.GetFeatureState(feature.Value) : FeatureState.Unlocked;
+        }
+
+        private void ApplyFeatureStates()
+        {
+            foreach (MainTab tab in new[] { MainTab.Upgrades, MainTab.Benchmarks, MainTab.Training, MainTab.Archive })
+            {
+                _tabs.SetState(tab, StateOf(FeatureOf(tab)));
+            }
+
+            _upgrades.SetSectionState(UpgradeSection.Research, StateOf(FeatureOf(UpgradeSection.Research)));
+            _upgrades.SetSectionState(UpgradeSection.Safety, StateOf(FeatureOf(UpgradeSection.Safety)));
+            _upgrades.SetBulkBuyVisible(Sim.IsFeatureUnlocked(Feature.BulkBuy));
+        }
+
+        private void ShowTeaserHint(Feature? feature)
+        {
+            FeatureDefinition definition = feature.HasValue ? Sim.GetFeatureDefinition(feature.Value) : null;
+            if (definition != null)
+            {
+                _toast.Enqueue(FeatureTeaser.Hint(Sim, definition));
+            }
+        }
+
+        private void OnFeatureUnlocked(FeatureDefinition feature)
+        {
+            _toast.Enqueue(feature.Intro);
+            _sfx.Play(Sfx.Upgrade);
             _haptics.Play(HapticStrength.Medium);
             Refresh();
         }

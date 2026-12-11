@@ -1,5 +1,6 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Presentation;
+using IdleAGI.Core.State;
 using NUnit.Framework;
 
 namespace IdleAGI.Core.Tests
@@ -32,9 +33,19 @@ namespace IdleAGI.Core.Tests
         }
 
         [Test]
-        public void Badge_CountsResearchUpgrades()
+        public void Badge_IgnoresSectionsThatAreNotOpen()
         {
             var sim = TestFactory.CreateSimulation();
+            sim.State.Funding = 1e6; // could afford a Grad Student, but Research is still locked
+
+            Assert.That(UpgradeSections.IsOpen(sim, UpgradeSection.Research), Is.False);
+            Assert.That(UpgradeSections.HasAffordable(sim, UpgradeSection.Research), Is.False);
+        }
+
+        [Test]
+        public void Badge_CountsResearchUpgrades()
+        {
+            var sim = TestFactory.CreateSimulation(new GameState { LifetimeCompute = 1e4 }); // Research section open
             sim.State.Funding = 0;
             sim.State.SetOwned("rs.grad_student", 1);
             sim.State.Research = 15; // Backpropagation

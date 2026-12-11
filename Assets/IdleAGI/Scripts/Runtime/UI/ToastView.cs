@@ -10,6 +10,9 @@ namespace IdleAGI.Runtime.UI
     public sealed class ToastView
     {
         private const float ShowSeconds = 2.6f;
+
+        // Longer messages (feature intros) stay up long enough to read.
+        private const float SecondsPerCharacter = 0.05f;
         private const float GapSeconds = 0.35f;
         private const string VisibleClass = "toast--visible";
 
@@ -53,7 +56,7 @@ namespace IdleAGI.Runtime.UI
             {
                 _toast.text = _queue.Dequeue();
                 _toast.AddToClassList(VisibleClass);
-                _remaining = ShowSeconds;
+                _remaining = System.Math.Max(ShowSeconds, _toast.text.Length * SecondsPerCharacter);
             }
         }
     }

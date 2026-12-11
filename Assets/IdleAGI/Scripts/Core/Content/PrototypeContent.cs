@@ -13,7 +13,7 @@ namespace IdleAGI.Core.Content
     {
         public static ContentCatalog Create()
         {
-            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades());
+            return new ContentCatalog(CreateGenerators(), CreateEras(), CreateUpgrades(), CreateFeatures());
         }
 
         private static GeneratorDefinition[] CreateGenerators()
@@ -44,6 +44,30 @@ namespace IdleAGI.Core.Content
                 new EraDefinition(4, "Agent Era", 70),
                 new EraDefinition(5, "Takeoff", 100),
                 new EraDefinition(6, "Superintelligence", 150),
+            };
+        }
+
+        /// <summary>
+        /// When each system opens (Design v2, section 9), in order. Only the next locked one is teased.
+        /// </summary>
+        private static FeatureDefinition[] CreateFeatures()
+        {
+            return new[]
+            {
+                new FeatureDefinition(Feature.UpgradesTab, FeatureUnlockKind.TotalTaps, 5,
+                    "Investors noticed your model! Spend Funding on hardware in Upgrades."),
+                new FeatureDefinition(Feature.ResearchSection, FeatureUnlockKind.Intelligence, 8,
+                    "Hire researchers in Upgrades: their ideas unlock new techniques."),
+                new FeatureDefinition(Feature.BulkBuy, FeatureUnlockKind.HardwareOwned, 10,
+                    "Buy in bulk: x10 and Max are now available."),
+                new FeatureDefinition(Feature.BenchmarksTab, FeatureUnlockKind.Era, 1,
+                    "Benchmarks open: see all your resources at a glance."),
+                new FeatureDefinition(Feature.TrainingTab, FeatureUnlockKind.Era, 2,
+                    "Training opens: shape what your model is good at."),
+                new FeatureDefinition(Feature.ArchiveTab, FeatureUnlockKind.Era, 2,
+                    "The Archive opens: your discoveries are kept here."),
+                new FeatureDefinition(Feature.SafetySection, FeatureUnlockKind.Era, 3,
+                    "Safety research is now available in Upgrades."),
             };
         }
 

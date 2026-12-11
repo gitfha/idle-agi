@@ -17,6 +17,7 @@ namespace IdleAGI.Core.Simulation
         private int _highestEra;
         private Modifiers _modifiers;
         private int _modifiersVersion = -1;
+        private readonly HashSet<Feature> _unlockedFeatures = new HashSet<Feature>();
 
         public GameSimulation(ContentCatalog content, BalanceConfig balance, GameState state = null)
         {
@@ -25,6 +26,15 @@ namespace IdleAGI.Core.Simulation
             State = state ?? new GameState { Funding = balance.StartingFunding };
             _tapLimiter = new TapLimiter(balance.MaxTapsPerSecond);
             _highestEra = CurrentEra;
+
+            // Features already open in a loaded save do not announce themselves again.
+            foreach (FeatureDefinition feature in Content.Features)
+            {
+                if (IsConditionMet(feature))
+                {
+                    _unlockedFeatures.Add(feature.Feature);
+                }
+            }
         }
 
         /// <summary>Raised after any successful purchase, whoever made it (player now, the model later).</summary>
@@ -32,6 +42,9 @@ namespace IdleAGI.Core.Simulation
 
         /// <summary>Raised once per era entered during this session, in order, even if several are crossed at once.</summary>
         public event Action<int> EraReached;
+
+        /// <summary>Raised once when a feature of the unlock schedule opens during this session.</summary>
+        public event Action<FeatureDefinition> FeatureUnlocked;
 
         /// <summary>Raised after an upgrade is bought.</summary>
         public event Action<UpgradeDefinition> UpgradePurchased;
@@ -130,8 +143,8 @@ namespace IdleAGI.Core.Simulation
                 return false;
             }
 
-            Earn(Currency.Compute, ComputePerTap);
             State.TotalTaps++;
+            Earn(Currency.Compute, ComputePerTap);
             return true;
         }
 
@@ -213,12 +226,54 @@ namespace IdleAGI.Core.Simulation
             Spend(generator.CostCurrency, GetCost(generator, amount));
             State.SetOwned(generator.Id, GetOwned(generator) + amount);
             Purchased?.Invoke(generator, amount);
+            CheckFeatureUnlocks();
             return true;
         }
 
         public double GetOutputPerSecond(GeneratorDefinition generator)
         {
             return OutputPerSecond(generator, Modifiers);
+        }
+
+        /// <summary>Features not in the schedule are open from the start.</summary>
+        public bool IsFeatureUnlocked(Feature feature)
+        {
+            return _unlockedFeatures.Contains(feature) || IndexOf(feature) < 0;
+        }
+
+        /// <summary>
+        /// Hidden, teased or unlocked. Only the first locked feature of the schedule is teased, so the
+        /// player always sees what comes next, and nothing further.
+        /// </summary>
+        public FeatureState GetFeatureState(Feature feature)
+        {
+            if (IsFeatureUnlocked(feature))
+            {
+                return FeatureState.Unlocked;
+            }
+
+            FeatureDefinition next = NextLockedFeature();
+            return next != null && next.Feature == feature ? FeatureState.Teased : FeatureState.Hidden;
+        }
+
+        /// <summary>The first feature of the schedule that is still locked, or null when all are open.</summary>
+        public FeatureDefinition NextLockedFeature()
+        {
+            foreach (FeatureDefinition feature in Content.Features)
+            {
+                if (!_unlockedFeatures.Contains(feature.Feature))
+                {
+                    return feature;
+                }
+            }
+
+            return null;
+        }
+
+        public FeatureDefinition GetFeatureDefinition(Feature feature)
+        {
+            int index = IndexOf(feature);
+            return index < 0 ? null : Content.Features[index];
         }
 
         /// <summary>Whether the upgrade's unlock threshold has been met (it may already be bought).</summary>
@@ -316,6 +371,68 @@ namespace IdleAGI.Core.Simulation
             return total;
         }
 
+        private int IndexOf(Feature feature)
+        {
+            for (int i = 0; i < Content.Features.Count; i++)
+            {
+                if (Content.Features[i].Feature == feature)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private bool IsConditionMet(FeatureDefinition feature)
+        {
+            switch (feature.Kind)
+            {
+                case FeatureUnlockKind.TotalTaps:
+                    return State.TotalTaps >= feature.Amount;
+                case FeatureUnlockKind.Intelligence:
+                    return Intelligence >= feature.Amount;
+                case FeatureUnlockKind.Era:
+                    return CurrentEra >= feature.Amount;
+                case FeatureUnlockKind.HardwareOwned:
+                    return HardwareOwned() >= feature.Amount;
+                default:
+                    return false;
+            }
+        }
+
+        private int HardwareOwned()
+        {
+            int total = 0;
+            foreach (GeneratorDefinition generator in Content.Generators)
+            {
+                if (generator.Track == GeneratorTrack.Hardware)
+                {
+                    total += GetOwned(generator);
+                }
+            }
+
+            return total;
+        }
+
+        // Opens features in schedule order, raising one event each.
+        private void CheckFeatureUnlocks()
+        {
+            if (_unlockedFeatures.Count == Content.Features.Count)
+            {
+                return;
+            }
+
+            foreach (FeatureDefinition feature in Content.Features)
+            {
+                if (!_unlockedFeatures.Contains(feature.Feature) && IsConditionMet(feature))
+                {
+                    _unlockedFeatures.Add(feature.Feature);
+                    FeatureUnlocked?.Invoke(feature);
+                }
+            }
+        }
+
         private double OutputPerSecond(GeneratorDefinition generator, Modifiers mods)
         {
             return generator.BaseOutputPerSecond * GetOwned(generator) * mods.ForGenerator(generator);
@@ -356,6 +473,7 @@ namespace IdleAGI.Core.Simulation
                     State.Compute += amount;
                     State.LifetimeCompute += amount;
                     CheckEraProgress();
+                    CheckFeatureUnlocks();
                     break;
                 case Currency.Research:
                     State.Research += amount;

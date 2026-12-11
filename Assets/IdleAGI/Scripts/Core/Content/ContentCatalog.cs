@@ -16,6 +16,18 @@ namespace IdleAGI.Core.Content
         }
 
         public ContentCatalog(IEnumerable<GeneratorDefinition> generators, IEnumerable<EraDefinition> eras, IEnumerable<UpgradeDefinition> upgrades)
+            : this(generators, eras, upgrades, Array.Empty<FeatureDefinition>())
+        {
+        }
+
+        /// <param name="features">
+        /// The unlock schedule, in the order features open. Features not listed are open from the start.
+        /// </param>
+        public ContentCatalog(
+            IEnumerable<GeneratorDefinition> generators,
+            IEnumerable<EraDefinition> eras,
+            IEnumerable<UpgradeDefinition> upgrades,
+            IEnumerable<FeatureDefinition> features)
         {
             Generators = generators.ToList().AsReadOnly();
             Eras = eras.OrderBy(e => e.Index).ToList().AsReadOnly();
@@ -69,7 +81,25 @@ namespace IdleAGI.Core.Content
                 ValidateUpgrade(upgrade);
                 _upgradesById.Add(upgrade.Id, upgrade);
             }
+
+            Features = features.ToList().AsReadOnly();
+            var seen = new HashSet<Feature>();
+            foreach (FeatureDefinition feature in Features)
+            {
+                if (!seen.Add(feature.Feature))
+                {
+                    throw new ArgumentException("Feature listed twice: " + feature.Feature);
+                }
+
+                if (feature.Kind == FeatureUnlockKind.Era && (feature.Amount < 0 || feature.Amount >= Eras.Count))
+                {
+                    throw new ArgumentException("Feature " + feature.Feature + " unlocks at unknown era " + feature.Amount);
+                }
+            }
         }
+
+        /// <summary>The unlock schedule, in opening order.</summary>
+        public IReadOnlyList<FeatureDefinition> Features { get; }
 
         public IReadOnlyList<UpgradeDefinition> Upgrades { get; }
 
