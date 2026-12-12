@@ -1,6 +1,8 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Simulation;
 using UnityEngine;
+using UnityEngine.Localization;
+using IdleAGI.Core.Presentation;
 
 namespace IdleAGI.Runtime.UI
 {
@@ -15,6 +17,19 @@ namespace IdleAGI.Runtime.UI
         private const string SoundKey = "ui.sound";
         private const string HapticsKey = "ui.haptics";
         private const string RivalModeKey = "dev.rival_mode";
+
+        public string Language
+        {
+            get => PlayerPrefs.GetString("ui.language", "en");
+            set
+            {
+                PlayerPrefs.SetString("ui.language", value);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public GameText ResolveLanguage() =>
+            GameText.Resolve(Language, new LocaleIdentifier(Application.systemLanguage).Code);
 
         public bool Scientific
         {

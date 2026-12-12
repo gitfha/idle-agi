@@ -32,18 +32,18 @@ namespace IdleAGI.Runtime.UI
 
         public event Action Collected;
 
-        public void Show(OfflineReport report, bool scientific)
+        public void Show(OfflineReport report, bool scientific, GameText language)
         {
-            _text.text = "While you were away (" + NumberFormatter.FormatDuration(report.AwaySeconds)
-                + "), your cluster trained for " + NumberFormatter.FormatDuration(report.EffectiveSeconds) + ".";
+            _text.text = language.Pick("While you were away (", "Abwesend (") + NumberFormatter.FormatDuration(report.AwaySeconds)
+                + language.Pick("), your cluster trained for ", "), davon effektiv trainiert ") + NumberFormatter.FormatDuration(report.EffectiveSeconds) + ".";
             _funding.text = "+" + CurrencyFormatter.Format(Currency.Funding, report.FundingGained, scientific);
             _funding.style.display = report.FundingGained > 0d ? DisplayStyle.Flex : DisplayStyle.None;
             _compute.text = "+" + CurrencyFormatter.Format(Currency.Compute, report.ComputeGained, scientific);
             _research.text = "+" + CurrencyFormatter.Format(Currency.Research, report.ResearchGained, scientific);
             _research.style.display = report.ResearchGained > 0d ? DisplayStyle.Flex : DisplayStyle.None;
-            _training.text = NumberFormatter.FormatFlop(report.TrainingCompute, scientific) + " went to RL training.";
+            _training.text = NumberFormatter.FormatFlop(report.TrainingCompute, scientific) + language.Pick(" went to RL training.", " für RL-Training.");
             _training.style.display = report.TrainingCompute > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            _milestone.text = ComputeMilestones.Summary(report.LifetimeBefore, report.LifetimeAfter, scientific);
+            _milestone.text = ComputeMilestones.Summary(report.LifetimeBefore, report.LifetimeAfter, scientific, language);
             _milestone.style.display = _milestone.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _overlay.RemoveFromClassList("hidden");
         }

@@ -17,7 +17,7 @@
                 <!-- Lab: only Intelligence and the model. -->
                 <ui:VisualElement name="page-lab" class="page page--lab">
                     <ui:VisualElement name="intelligence" class="intel">
-                        <ui:Label text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
+                        <ui:Label name="intel-caption" text="INTELLIGENCE" class="intel__label" picking-mode="Ignore" />
                         <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:Label name="lab-hint" class="lab-hint" picking-mode="Ignore" />
@@ -60,17 +60,17 @@
                 <ui:VisualElement name="page-benchmarks" class="page hidden">
                     <ui:VisualElement class="stat-row">
                         <ui:VisualElement class="stat-card stat--funding">
-                            <ui:Label text="FUNDING" class="stat__label" />
+                            <ui:Label name="funding-caption" text="FUNDING" class="stat__label" />
                             <ui:Label name="funding-value" text="$0" class="stat__value" />
                             <ui:Label name="funding-rate" text="+$0/s" class="stat__rate" />
                         </ui:VisualElement>
                         <ui:VisualElement class="stat-card stat--compute">
-                            <ui:Label text="COMPUTE" class="stat__label" />
+                            <ui:Label name="compute-caption" text="COMPUTE" class="stat__label" />
                             <ui:Label name="compute-value" text="0 FLOP" class="stat__value" />
                             <ui:Label name="compute-rate" text="+0 FLOP/s" class="stat__rate" />
                         </ui:VisualElement>
                         <ui:VisualElement class="stat-card stat--research">
-                            <ui:Label text="RESEARCH" class="stat__label" />
+                            <ui:Label name="research-caption" text="RESEARCH" class="stat__label" />
                             <ui:Label name="research-value" text="0 RP" class="stat__value" />
                             <ui:Label name="research-rate" text="+0 RP/s" class="stat__rate" />
                         </ui:VisualElement>
@@ -82,7 +82,7 @@
 
                 <!-- Training: RL focus per domain and the minigame that trains Writing. -->
                 <ui:VisualElement name="page-training" class="page hidden">
-                    <ui:Label text="REINFORCEMENT LEARNING" class="page__title" />
+                    <ui:Label name="training-caption" text="REINFORCEMENT LEARNING" class="page__title" />
                     <ui:Label name="rl-share" text="" class="training__share" />
                     <ui:Label name="rl-explainer" text="" class="training__explainer" />
                     <ui:VisualElement name="activity-tabs" class="archive-tabs" />
@@ -95,7 +95,7 @@
                         </ui:VisualElement>
                         <ui:Button name="minigame-play" text="Play" class="minigame-card__play" />
                     </ui:VisualElement>
-                    <ui:Label text="FOCUS" class="page__title" />
+                    <ui:Label name="focus-caption" text="FOCUS" class="page__title" />
                     <ui:ScrollView name="training-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
@@ -147,7 +147,7 @@
             <!-- Overlays. -->
             <ui:VisualElement name="offline-popup" class="overlay hidden">
                 <ui:VisualElement class="popup">
-                    <ui:Label text="Welcome back" class="popup__title" />
+                    <ui:Label name="offline-caption" text="Welcome back" class="popup__title" />
                     <ui:Label name="offline-text" text="" class="popup__text" />
                     <ui:Label name="offline-funding" text="" class="popup__gain popup__gain--funding" />
                     <ui:Label name="offline-compute" text="" class="popup__gain popup__gain--compute" />
@@ -186,7 +186,7 @@
                     <ui:Label name="eureka-tag" text="" class="eureka__tag" />
                     <ui:Label name="eureka-text" text="" class="story__text" />
                     <ui:Label name="eureka-effect" text="" class="eureka__effect" />
-                    <ui:Label text="Saved to the Archive." class="eureka__note" />
+                    <ui:Label name="archive-note" text="Saved to the Archive." class="eureka__note" />
                     <ui:Button name="eureka-close" text="Continue" class="popup__button" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -204,7 +204,7 @@
             <!-- Rival event announcement. -->
             <ui:VisualElement name="rival-popup" class="overlay hidden">
                 <ui:VisualElement class="popup popup--rival">
-                    <ui:Label text="RIVAL NEWS" class="story__speaker story__speaker--rival" />
+                    <ui:Label name="rival-caption" text="RIVAL NEWS" class="story__speaker story__speaker--rival" />
                     <ui:Label name="rival-title" text="" class="popup__title" />
                     <ui:Label name="rival-body" text="" class="story__text" />
                     <ui:Button name="rival-training" text="Go to Training" class="popup__button" />
@@ -215,12 +215,17 @@
 
             <ui:VisualElement name="menu-popup" class="overlay hidden">
                 <ui:VisualElement class="popup">
-                    <ui:Label text="Menu" class="popup__title" />
+                    <ui:Label name="menu-caption" text="Menu" class="popup__title" />
+                    <ui:VisualElement class="language-row">
+                        <ui:Button name="language-en" text="English" class="language-choice" />
+                        <ui:Button name="language-de" text="Deutsch (Beta)" class="language-choice" />
+                        <ui:Button name="language-auto" text="Auto" class="language-choice" />
+                    </ui:VisualElement>
                     <ui:Toggle name="scientific-toggle" label="Scientific notation" class="popup__toggle" />
                     <ui:Toggle name="sound-toggle" label="Sound" class="popup__toggle" />
                     <ui:Toggle name="haptics-toggle" label="Vibration" class="popup__toggle" />
                     <ui:VisualElement name="dev-tools" class="dev-tools">
-                        <ui:Label text="Developer" class="popup__section" />
+                        <ui:Label name="dev-caption" text="Developer" class="popup__section" />
                         <ui:Button name="dev-compute" text="Compute and Funding x10" class="popup__button popup__button--small" />
                         <ui:Button name="dev-paper" text="Spawn paper" class="popup__button popup__button--small" />
                         <ui:Button name="dev-offline" text="Simulate 1 h away" class="popup__button popup__button--small" />

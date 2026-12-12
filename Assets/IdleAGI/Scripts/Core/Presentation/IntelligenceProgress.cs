@@ -35,8 +35,9 @@ namespace IdleAGI.Core.Presentation
         /// <summary>Long-press text: the scaling law in one line.</summary>
         public string Explainer { get; }
 
-        public static IntelligenceProgress Create(GameSimulation sim, bool scientific)
+        public static IntelligenceProgress Create(GameSimulation sim, bool scientific, GameText text = null)
         {
+            text ??= GameText.English;
             double intelligence = sim.Intelligence;
             string value = (Math.Floor(intelligence * 10d) / 10d).ToString("F1", CultureInfo.InvariantCulture);
 
@@ -49,21 +50,21 @@ namespace IdleAGI.Core.Presentation
                 EraDefinition next = sim.Content.Eras[era + 1];
                 double span = next.IntelligenceThreshold - current.IntelligenceThreshold;
                 progress = (float)Math.Max(0d, Math.Min(1d, (intelligence - current.IntelligenceThreshold) / span));
-                nextEra = "Next: " + next.DisplayName + " at "
+                nextEra = text.Pick("Next: ", "Bald: ") + text.Era(next) + text.Pick(" at ", " ab ")
                     + next.IntelligenceThreshold.ToString("0.#", CultureInfo.InvariantCulture);
             }
             else
             {
                 progress = 1f;
-                nextEra = "Final era reached";
+                nextEra = text.Pick("Final era reached", "Letzte Ära erreicht");
             }
 
             double nextPoint = Math.Floor(intelligence) + 1d;
             double remaining = Math.Max(0d, sim.LifetimeComputeForIntelligence(nextPoint) - sim.State.LifetimeCompute);
-            string nextPointLabel = "Next point: " + CurrencyFormatter.Format(Currency.Compute, remaining, scientific) + " more training";
+            string nextPointLabel = text.Pick("Next point: ", "Nächster Punkt in ") + CurrencyFormatter.Format(Currency.Compute, remaining, scientific) + text.Pick(" more training", "");
             double factor = Math.Pow(10d, 1d / sim.Balance.IntelligenceScale);
-            string explainer = "Every point of Intelligence needs about "
-                + factor.ToString("0.#", CultureInfo.InvariantCulture) + "x more total training compute than the last.";
+            string explainer = text.Pick("Every point of Intelligence needs about ", "Jeder Intelligenzpunkt braucht etwa ")
+                + factor.ToString("0.#", CultureInfo.InvariantCulture) + text.Pick("x more total training compute than the last.", "-mal so viel Rechenarbeit wie der letzte.");
 
             return new IntelligenceProgress(value, progress, nextEra, nextPointLabel, explainer);
         }

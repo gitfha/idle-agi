@@ -46,6 +46,7 @@ namespace IdleAGI.Runtime.UI
         private readonly IRandomSource _minigameRandom = new SystemRandomSource();
 
         private GameSimulation _attached;
+        private GameText _language;
         private double _lastLifetime;
         private Vector2 _lastPaperTap;
 
@@ -78,6 +79,23 @@ namespace IdleAGI.Runtime.UI
             _eureka = new EurekaView(root);
             _archive = new ArchiveView(root);
 
+            void SetLanguage()
+            {
+                _language = preferences.ResolveLanguage();
+                InterfaceLabels.Apply(root, _language);
+                _tabs.UpdateTitles(_language);
+                _upgrades.UpdateTitles(_language);
+                _menu.SelectLanguage(preferences.Language, _language);
+                _menu.SetRivalMode(preferences.RivalMode == RivalMode.CatchUp);
+            }
+
+            SetLanguage();
+            _menu.LanguageChanged += code =>
+            {
+                preferences.Language = code;
+                SetLanguage();
+                Refresh();
+            };
             _model.Tapped += OnModelTapped;
             _paper.Tapped += OnPaperTapped;
             _upgrades.BuyRequested += OnBuyRequested;
@@ -172,7 +190,7 @@ namespace IdleAGI.Runtime.UI
         public void Refresh()
         {
             bool scientific = _preferences.Scientific;
-            _header.Render(Sim);
+            _header.Render(Sim, _language);
             _buffChips.Render(Sim);
             ApplyFeatureStates();
             _tabs.SetUpgradesBadge(Sim.IsFeatureUnlocked(Feature.UpgradesTab) && UpgradeSections.HasAnyAffordable(Sim));
@@ -181,8 +199,8 @@ namespace IdleAGI.Runtime.UI
             switch (_tabs.Current)
             {
                 case MainTab.Lab:
-                    _model.Render(Sim, scientific);
-                    _intelligence.Render(Sim, scientific);
+                    _model.Render(Sim, scientific, _language);
+                    _intelligence.Render(Sim, scientific, _language);
                     break;
                 case MainTab.Upgrades:
                     _upgrades.Render(Sim, EffectiveBuyMode, scientific);
@@ -194,13 +212,13 @@ namespace IdleAGI.Runtime.UI
                     _training.Render(Sim);
                     break;
                 case MainTab.Archive:
-                    _archive.Render(Sim, scientific);
+                    _archive.Render(Sim, scientific, _language);
                     break;
             }
 
             if (_game.PendingOfflineReport.HasValue)
             {
-                _offlinePopup.Show(_game.PendingOfflineReport.Value, scientific);
+                _offlinePopup.Show(_game.PendingOfflineReport.Value, scientific, _language);
             }
         }
 
@@ -215,7 +233,7 @@ namespace IdleAGI.Runtime.UI
                 : _lastLifetime;
             if (lifetime == _lastLifetime) return;
             _lastLifetime = lifetime;
-            string milestone = ComputeMilestones.Summary(baseline, lifetime, _preferences.Scientific);
+            string milestone = ComputeMilestones.Summary(baseline, lifetime, _preferences.Scientific, _language);
             if (milestone.Length > 0) _toast.Enqueue(milestone);
         }
 
@@ -340,7 +358,7 @@ namespace IdleAGI.Runtime.UI
             FeatureDefinition definition = feature.HasValue ? Sim.GetFeatureDefinition(feature.Value) : null;
             if (definition != null)
             {
-                _toast.Enqueue(FeatureTeaser.Hint(Sim, definition));
+                _toast.Enqueue(FeatureTeaser.Hint(Sim, definition, _language));
             }
         }
 
@@ -500,7 +518,7 @@ namespace IdleAGI.Runtime.UI
                 Refresh();
                 return;
             }
-            _toast.Enqueue(feature.Intro);
+            _toast.Enqueue(_language.Get("intro." + feature.Feature, feature.Intro));
             _sfx.Play(Sfx.Upgrade);
             _haptics.Play(HapticStrength.Medium);
             Refresh();
@@ -516,13 +534,13 @@ namespace IdleAGI.Runtime.UI
             _tooltip.Hide();
             if (upgrade.IsBreakthrough)
             {
-                _eureka.Show(Sim.Content, upgrade);
+                _eureka.Show(Sim.Content, upgrade, _language);
                 _sfx.Play(Sfx.EraReached);
                 _haptics.Play(HapticStrength.Heavy);
             }
             else
             {
-                _toast.Enqueue(upgrade.DisplayName + ": " + UpgradeRowState.DescribeEffects(Sim.Content, upgrade));
+                _toast.Enqueue(_language.Get(upgrade.Id, upgrade.DisplayName) + " · " + UpgradeRowState.DescribeEffects(Sim.Content, upgrade, _language));
                 _sfx.Play(Sfx.Upgrade);
                 _haptics.Play(HapticStrength.Medium);
             }
@@ -533,21 +551,21 @@ namespace IdleAGI.Runtime.UI
         private void OnUpgradeLongPressed(UpgradeRowView row)
         {
             UpgradeDefinition upgrade = row.Upgrade;
-            string body = upgrade.Concept + "\n" + UpgradeRowState.DescribeEffects(Sim.Content, upgrade);
+            string body = _language.Get(upgrade.Id + ".text", upgrade.Concept) + "\n" + UpgradeRowState.DescribeEffects(Sim.Content, upgrade, _language);
             double gain = Sim.ComputePerSecondWith(upgrade) - Sim.ComputePerSecond;
             if (gain > 0d)
             {
                 body += " (+" + CurrencyFormatter.FormatRate(Currency.Compute, gain, _preferences.Scientific) + ")";
             }
 
-            _tooltip.Show(row.Root, upgrade.DisplayName, body);
+            _tooltip.Show(row.Root, _language.Get(upgrade.Id, upgrade.DisplayName), body);
         }
 
         private void OnEraReached(int era)
         {
-            string hint = era == 1 ? " · Benchmarks open. Tap floating papers for boosts."
-                : era == 2 ? " · Training open. Choose a focus or play a minigame." : "";
-            _toast.Enqueue("New era: " + Sim.Content.Eras[era].DisplayName + hint);
+            string hint = era == 1 ? _language.Pick(" · Benchmarks open. Tap floating papers for boosts.", " · Tests verfügbar. Tippe auf schwebende Studien für Boni.")
+                : era == 2 ? _language.Pick(" · Training open. Choose a focus or play a minigame.", " · Training verfügbar. Wähle einen Fokus oder spiele ein Minispiel.") : "";
+            _toast.Enqueue(_language.Pick("New era: ", "Neue Ära: ") + _language.Era(Sim.Content.Eras[era]) + hint);
             _sfx.Play(Sfx.EraReached);
             _haptics.Play(HapticStrength.Heavy);
             Refresh();
@@ -563,13 +581,13 @@ namespace IdleAGI.Runtime.UI
             GeneratorDefinition generator = row.Generator;
             double each = generator.BaseOutputPerSecond * Sim.Modifiers.ForGenerator(generator);
             string output = CurrencyFormatter.FormatRate(generator.Produces, each, _preferences.Scientific);
-            _tooltip.Show(row.Root, generator.DisplayName, "\"" + generator.Flavor + "\"\n" + output + " each");
+            _tooltip.Show(row.Root, _language.Get(generator.Id, generator.DisplayName), _language.Get(generator.Id + ".flavor", generator.Flavor) + "\n" + output + _language.Pick(" each", " pro Stück"));
         }
 
         private void OnIntelligenceDetails(VisualElement anchor)
         {
-            IntelligenceProgress progress = IntelligenceProgress.Create(Sim, _preferences.Scientific);
-            _tooltip.Show(anchor, "Intelligence " + progress.Value, progress.NextEraLabel + "\n" + progress.NextPointLabel + "\n" + progress.Explainer);
+            IntelligenceProgress progress = IntelligenceProgress.Create(Sim, _preferences.Scientific, _language);
+            _tooltip.Show(anchor, _language.Pick("Intelligence ", "Intelligenz ") + progress.Value, progress.NextEraLabel + "\n" + progress.NextPointLabel + "\n" + progress.Explainer);
         }
 
         private void OnBuyModeChanged(BuyMode mode)

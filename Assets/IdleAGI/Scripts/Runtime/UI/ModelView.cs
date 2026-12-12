@@ -34,9 +34,9 @@ namespace IdleAGI.Runtime.UI
 
         public event Action<Vector2> Tapped;
 
-        public void Render(GameSimulation sim, bool scientific)
+        public void Render(GameSimulation sim, bool scientific, GameText text)
         {
-            _tapValue.text = "TAP   +" + CurrencyFormatter.Format(Currency.Compute, sim.ComputePerTap, scientific);
+            _tapValue.text = text.Pick("TAP   +", "TIPPEN   +") + CurrencyFormatter.Format(Currency.Compute, sim.ComputePerTap, scientific);
             var next = LabState.Create(sim);
             if (_initialized && (next.Era > _state.Era || next.Discoveries > _state.Discoveries))
                 _eraTime = _clock;

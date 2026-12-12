@@ -41,7 +41,7 @@ Tools/BalanceSim/          Bot plays the real Core rules for 3 player profiles â
    That keeps it deterministic, testable and fast-forwardable (offline progress, balance simulator).
 3. **Definitions are immutable, state is plain data.** `GeneratorDefinition` (what a thing *is*)
    is separate from `GameState` (how many you *own*). Saves only store state, keyed by stable ids.
-4. **Stable ids are forever.** `hw.gaming_gpu` is used in saves and will be used for localization
+4. **Stable ids are forever.** `hw.gaming_gpu` is used in saves and is used for localization
    keys. Renaming a display name is fine; changing an id needs a save migration.
 5. **Tunable numbers live in `BalanceConfig` or content catalogs,** never inline in logic.
 6. **Every Core change comes with tests.** CI runs them on every push.
@@ -81,3 +81,15 @@ Image and layer estimates count two operations per multiply-add. The supercomput
 use the first public TOP500 LINPACK results beyond each threshold in June 1997, June 2008 and
 June 2022 (https://www.top500.org/lists/top500/). The 2020 training estimate comes from
 Brown et al., Appendix D, https://arxiv.org/abs/2005.14165.
+
+## Language selection
+
+The menu stores en, de or auto in the device preference ui.language. English is the default.
+Auto converts the device language with Unity Localization's LocaleIdentifier. The runtime
+compile check has a stand-in for that UPM API. Verify package resolution in Unity.
+
+GameText resolves display strings independently of simulation data. The German preview uses a
+synchronous C# dictionary keyed by content ID with .text or .flavor suffixes for descriptions.
+English strings come from the original catalog. InterfaceLabels updates static controls, while
+views receive the selected GameText for changing content. Keep locked names masked on switches.
+LocalizationTests checks catalog coverage and save round-tripping.

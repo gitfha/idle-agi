@@ -34,15 +34,15 @@ namespace IdleAGI.Runtime.UI
             root.Q<Button>("eureka-close").clicked += Hide;
         }
 
-        public void Show(ContentCatalog content, UpgradeDefinition breakthrough)
+        public void Show(ContentCatalog content, UpgradeDefinition breakthrough, GameText language)
         {
             _emblem.Clear();
             _emblem.Add(PixelIcon.Create(breakthrough.Id));
-            _title.text = breakthrough.DisplayName;
-            _tag.text = BreakthroughText.Tag(breakthrough.Breakthrough);
+            _title.text = language.Get(breakthrough.Id, breakthrough.DisplayName);
+            _tag.text = BreakthroughText.Tag(breakthrough.Breakthrough, language);
             _tag.EnableInClassList("eureka__tag--speculative", breakthrough.Breakthrough.Tag == BreakthroughTag.Speculative);
-            _text.text = breakthrough.Breakthrough.Text;
-            _effect.text = UpgradeRowState.DescribeEffects(content, breakthrough);
+            _text.text = language.Get(breakthrough.Id + ".text", breakthrough.Breakthrough.Text);
+            _effect.text = UpgradeRowState.DescribeEffects(content, breakthrough, language);
             _overlay.RemoveFromClassList("hidden");
 
             // A short pixel-style flash: the headline blinks between two colours a few times.

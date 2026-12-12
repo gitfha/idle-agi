@@ -1,4 +1,5 @@
 using System;
+using IdleAGI.Core.Presentation;
 using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
@@ -11,9 +12,20 @@ namespace IdleAGI.Runtime.UI
         private readonly Toggle _sound;
         private readonly Toggle _haptics;
         private readonly Button _rivalMode;
+        private readonly Button _reset;
+        private GameText _language = GameText.English;
+        private bool _confirmReset;
+        private IVisualElementScheduledItem _resetTimer;
+        private readonly Button _english, _german, _automatic;
 
         public MenuPopupView(VisualElement root)
         {
+            _english = root.Q<Button>("language-en");
+            _german = root.Q<Button>("language-de");
+            _automatic = root.Q<Button>("language-auto");
+            _english.clicked += () => LanguageChanged?.Invoke("en");
+            _german.clicked += () => LanguageChanged?.Invoke("de");
+            _automatic.clicked += () => LanguageChanged?.Invoke("auto");
             _overlay = root.Q<VisualElement>("menu-popup");
             _scientific = root.Q<Toggle>("scientific-toggle");
             _scientific.RegisterValueChangedCallback(evt => ScientificChanged?.Invoke(evt.newValue));
@@ -29,12 +41,23 @@ namespace IdleAGI.Runtime.UI
             root.Q<Button>("dev-rival").clicked += () => DevStartRival?.Invoke();
             _rivalMode = root.Q<Button>("dev-rival-mode");
             _rivalMode.clicked += () => DevToggleRivalMode?.Invoke();
-            Button reset = root.Q<Button>("dev-reset");
-            reset.clicked += () => OnResetClicked(reset);
+            _reset = root.Q<Button>("dev-reset");
+            _reset.clicked += OnResetClicked;
 
 #if !(UNITY_EDITOR || DEVELOPMENT_BUILD)
             root.Q<VisualElement>("dev-tools").style.display = DisplayStyle.None;
 #endif
+        }
+
+        public event Action<string> LanguageChanged;
+
+        public void SelectLanguage(string code, GameText language)
+        {
+            _language = language;
+            CancelReset();
+            _english.EnableInClassList("section--selected", code == "en");
+            _german.EnableInClassList("section--selected", code == "de");
+            _automatic.EnableInClassList("section--selected", code == "auto");
         }
 
         public event Action<bool> ScientificChanged;
@@ -58,7 +81,8 @@ namespace IdleAGI.Runtime.UI
         /// <summary>Shows which rival version runs (both are to be playtested).</summary>
         public void SetRivalMode(bool catchUp)
         {
-            _rivalMode.text = catchUp ? "Rival mode: catch-up" : "Rival mode: debuff";
+            _rivalMode.text = catchUp ? _language.Pick("Rival mode: catch-up", "Wettbewerb · Aufholen")
+                : _language.Pick("Rival mode: debuff", "Wettbewerb · Abzug");
         }
 
         public void Show(UiPreferences preferences)
@@ -71,21 +95,31 @@ namespace IdleAGI.Runtime.UI
 
         public void Hide()
         {
+            CancelReset();
             _overlay.AddToClassList("hidden");
         }
 
         // Two-step confirm so a stray tap cannot wipe progress.
-        private void OnResetClicked(Button reset)
+        private void OnResetClicked()
         {
-            if (reset.text == "Tap again to reset")
+            if (_confirmReset)
             {
-                reset.text = "Reset save";
+                CancelReset();
                 DevReset?.Invoke();
                 return;
             }
 
-            reset.text = "Tap again to reset";
-            reset.schedule.Execute(() => reset.text = "Reset save").ExecuteLater(3000);
+            _confirmReset = true;
+            _reset.text = _language.Pick("Tap again to reset", "Zum Löschen erneut tippen");
+            _resetTimer = _reset.schedule.Execute(CancelReset).StartingIn(3000);
+        }
+
+        private void CancelReset()
+        {
+            _resetTimer?.Pause();
+            _resetTimer = null;
+            _confirmReset = false;
+            _reset.text = _language.Pick("Reset save", "Spielstand löschen");
         }
     }
 }

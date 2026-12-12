@@ -9,21 +9,22 @@ namespace IdleAGI.Core.Presentation
     {
         public const string Label = "???";
 
-        public static string Hint(GameSimulation sim, FeatureDefinition feature)
+        public static string Hint(GameSimulation sim, FeatureDefinition feature, GameText text = null)
         {
+            text ??= GameText.English;
             string amount = feature.Amount.ToString("0", CultureInfo.InvariantCulture);
             switch (feature.Kind)
             {
                 case FeatureUnlockKind.TotalTaps:
-                    return "Tap the model to get started.";
+                    return text.Pick("Tap the model to get started.", "Tippe auf das Modell, um zu starten.");
                 case FeatureUnlockKind.Intelligence:
-                    return "Opens at Intelligence " + amount + ".";
+                    return text.Pick("Opens at Intelligence ", "Ab Intelligenz ") + amount + ".";
                 case FeatureUnlockKind.Era:
-                    return "Opens in " + sim.Content.Eras[(int)feature.Amount].DisplayName + ".";
+                    return text.Pick("Opens in ", "Verfügbar ab ") + text.Era(sim.Content.Eras[(int)feature.Amount]) + ".";
                 case FeatureUnlockKind.HardwareOwned:
-                    return "Opens when you own " + amount + " hardware.";
+                    return text.Pick("Opens when you own " + amount + " hardware.", "Kaufe insgesamt " + amount + " Geräte.");
                 case FeatureUnlockKind.BreakthroughsOwned:
-                    return "Opens with your first breakthrough (Research section).";
+                    return text.Pick("Opens with your first breakthrough (Research section).", "Ab deinem ersten Durchbruch in der Forschung.");
                 default:
                     return string.Empty;
             }

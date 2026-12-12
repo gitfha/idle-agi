@@ -34,16 +34,17 @@ namespace IdleAGI.Core.Presentation
 
         public bool CanBuy { get; }
 
-        public static UpgradeRowState Create(GameSimulation sim, UpgradeDefinition upgrade, bool scientific)
+        public static UpgradeRowState Create(GameSimulation sim, UpgradeDefinition upgrade, bool scientific, GameText text = null)
         {
+            text ??= GameText.English;
             string cost = CurrencyFormatter.Format(upgrade.CostCurrency, upgrade.Cost, scientific);
             return new UpgradeRowState(
-                upgrade.DisplayName,
-                DescribeEffects(sim.Content, upgrade),
+                text.Get(upgrade.Id, upgrade.DisplayName),
+                DescribeEffects(sim.Content, upgrade, text),
                 cost,
                 sim.CanBuyUpgrade(upgrade),
-                upgrade.IsBreakthrough ? BreakthroughText.Kicker + " · " + BreakthroughText.Tag(upgrade.Breakthrough) : string.Empty,
-                (upgrade.IsBreakthrough ? "Discover\n" : "Upgrade\n") + cost);
+                upgrade.IsBreakthrough ? text.Pick(BreakthroughText.Kicker, "DURCHBRUCH") + " · " + BreakthroughText.Tag(upgrade.Breakthrough, text) : string.Empty,
+                (upgrade.IsBreakthrough ? text.Pick("Discover\n", "Entdecken\n") : "Upgrade\n") + cost);
         }
 
         /// <summary>
@@ -64,8 +65,9 @@ namespace IdleAGI.Core.Presentation
         }
 
         /// <summary>One line for all effects. Generator multipliers with the same factor are merged.</summary>
-        public static string DescribeEffects(ContentCatalog content, UpgradeDefinition upgrade)
+        public static string DescribeEffects(ContentCatalog content, UpgradeDefinition upgrade, GameText text = null)
         {
+            text ??= GameText.English;
             var parts = new List<string>();
             var names = new List<string>();
             double groupValue = 0d;
@@ -74,7 +76,7 @@ namespace IdleAGI.Core.Presentation
             {
                 if (names.Count > 0)
                 {
-                    parts.Add(JoinNames(names) + " " + Times(groupValue));
+                    parts.Add(JoinNames(names, text) + " " + Times(groupValue));
                     names.Clear();
                 }
             }
@@ -89,32 +91,32 @@ namespace IdleAGI.Core.Presentation
                     }
 
                     groupValue = effect.Value;
-                    names.Add(content.TryGetGenerator(effect.GeneratorId, out GeneratorDefinition g) ? g.DisplayName : effect.GeneratorId);
+                    names.Add(content.TryGetGenerator(effect.GeneratorId, out GeneratorDefinition g) ? text.Get(g.Id, g.DisplayName) : effect.GeneratorId);
                     continue;
                 }
 
                 FlushGroup();
-                parts.Add(Describe(effect));
+                parts.Add(Describe(effect, text));
             }
 
             FlushGroup();
             return string.Join(", ", parts);
         }
 
-        private static string Describe(UpgradeEffect effect)
+        private static string Describe(UpgradeEffect effect, GameText text)
         {
             switch (effect.Kind)
             {
                 case UpgradeEffectKind.TrackMultiplier:
-                    return (effect.Track == GeneratorTrack.Hardware ? "All hardware " : "All researchers ") + Times(effect.Value);
+                    return (effect.Track == GeneratorTrack.Hardware ? text.Pick("All hardware ", "Gesamte Hardware ") : text.Pick("All researchers ", "Forschungsteam ")) + Times(effect.Value);
                 case UpgradeEffectKind.TapMultiplier:
-                    return "Taps " + Times(effect.Value);
+                    return text.Pick("Taps ", "Tippen ") + Times(effect.Value);
                 case UpgradeEffectKind.TapShareOfComputePerSecond:
-                    return "Taps also give " + (effect.Value * 100d).ToString("0.#", CultureInfo.InvariantCulture) + "% of Compute/s";
+                    return text.Pick("Taps also give ", "Tippen bringt zusätzlich ") + (effect.Value * 100d).ToString("0.#", CultureInfo.InvariantCulture) + text.Pick("% of Compute/s", "% der FLOP/s");
                 case UpgradeEffectKind.IntelligenceMultiplier:
-                    return "Intelligence " + Times(effect.Value);
+                    return text.Pick("Intelligence ", "Intelligenz ") + Times(effect.Value);
                 case UpgradeEffectKind.PaperFrequency:
-                    return "Papers " + Times(effect.Value) + " as often";
+                    return text.Pick("Papers ", "Studien ") + Times(effect.Value) + text.Pick(" as often", " so häufig");
                 default:
                     return string.Empty;
             }
@@ -125,14 +127,14 @@ namespace IdleAGI.Core.Presentation
             return "×" + value.ToString("0.##", CultureInfo.InvariantCulture);
         }
 
-        private static string JoinNames(List<string> names)
+        private static string JoinNames(List<string> names, GameText text)
         {
             if (names.Count == 1)
             {
                 return names[0];
             }
 
-            return string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
+            return string.Join(", ", names.GetRange(0, names.Count - 1)) + text.Pick(" and ", " und ") + names[names.Count - 1];
         }
     }
 }

@@ -480,3 +480,6 @@
 .mg-options--pixels .mg-answer { width: 118px; height: 108px; align-items: center; justify-content: center; }
 .mg-options--pixels .mg-answer--good .mg-cell--lit { background-color: var(--c-ok); }
 .minigame-card__play { height: 38px; }
+
+.language-row { flex-direction: row; margin-bottom: 6px; }
+.language-choice { flex-grow: 1; height: 32px; margin-right: 2px; -unity-text-align: middle-center; }

@@ -47,20 +47,21 @@ namespace IdleAGI.Core.Presentation
 
         public int BuyAmount { get; }
 
-        public static GeneratorRowState Create(GameSimulation sim, GeneratorDefinition generator, BuyMode mode, bool scientific)
+        public static GeneratorRowState Create(GameSimulation sim, GeneratorDefinition generator, BuyMode mode, bool scientific, GameText text = null)
         {
+            text ??= GameText.English;
             if (!sim.IsUnlocked(generator))
             {
-                string eraName = sim.Content.Eras[generator.Era].DisplayName;
-                return new GeneratorRowState(true, "???", "Unlocks in " + eraName, string.Empty, string.Empty, false, 0);
+                string eraName = text.Era(sim.Content.Eras[generator.Era]);
+                return new GeneratorRowState(true, "???", text.Pick("Unlocks in ", "Verfügbar ab ") + eraName, string.Empty, string.Empty, false, 0);
             }
 
             int owned = sim.GetOwned(generator);
             int amount = sim.ResolveBuyAmount(generator, mode);
             string each = CurrencyFormatter.FormatRate(generator.Produces, generator.BaseOutputPerSecond * sim.Modifiers.ForGenerator(generator), scientific);
             string detail = owned > 0
-                ? "Owned " + owned + " · " + CurrencyFormatter.FormatRate(generator.Produces, sim.GetOutputPerSecond(generator), scientific)
-                : each + " each";
+                ? text.Pick("Owned ", "Bestand ") + owned + " · " + CurrencyFormatter.FormatRate(generator.Produces, sim.GetOutputPerSecond(generator), scientific)
+                : each + text.Pick(" each", " pro Stück");
 
             // Gross output includes active buffs. Training allocation affects the bank, not gross output.
             double gain = amount * generator.BaseOutputPerSecond * sim.Modifiers.ForGenerator(generator);
@@ -78,9 +79,9 @@ namespace IdleAGI.Core.Presentation
 
             return new GeneratorRowState(
                 false,
-                generator.DisplayName,
+                text.Get(generator.Id, generator.DisplayName),
                 detail,
-                "Buy " + amount,
+                text.Pick("Buy ", "Kauf ×") + amount,
                 CurrencyFormatter.Format(generator.CostCurrency, cost, scientific),
                 sim.CanBuy(generator, amount),
                 amount, preview);

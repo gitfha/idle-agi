@@ -5,6 +5,21 @@ namespace IdleAGI.Core.Presentation
 {
     public static class LabGlossary
     {
+        public static IReadOnlyList<(string Term, string Topic, string Meaning)> GermanEntries { get; } = Array.AsReadOnly(new[]
+        {
+            ("FLOP", "RECHNEN", "Eine Rechenoperation mit Gleitkommazahlen, etwa eine Multiplikation. FLOP/s zeigt, wie viele davon deine Hardware pro Sekunde schafft."),
+            ("Rechenarbeit insgesamt", "LABOR", "Hier zählt alles, auch was du ausgegeben oder fürs Training verwendet hast. Deine Intelligenz und deine Meilensteine bleiben dir erhalten."),
+            ("Intelligenz", "LABOR", "Der Fortschritt deines Modells steigt mit der gesamten Rechenarbeit. Jeder Punkt kostet mehr als der vorige. Manche Durchbrüche vervielfachen die Intelligenz."),
+            ("Budget", "AUSBAU", "Mit steigender Intelligenz investieren Geldgeber mehr. Produkte bringen zusätzliche Einnahmen. Damit kaufst du Hardware und stellst Personal ein."),
+            ("Forschungspunkte", "AUSBAU", "Dein Forschungsteam sammelt RP. Unter Ausbau kannst du damit Techniken und Durchbrüche freischalten."),
+            ("Durchbruch", "ARCHIV", "Eine Entdeckung verbessert dein Labor. REAL steht für veröffentlichte Forschung, SPEKULATIV für mögliche künftige Entwicklungen."),
+            ("Benchmark", "TESTS", "Ein Test für eine bestimmte Fähigkeit. Sobald dein Modell die Höchstpunktzahl erreicht, kommt der nächste Test in diesem Bereich."),
+            ("Bestärkendes Lernen", "TRAINING", "RL nutzt einen Teil der Hardwareleistung für einzelne Fähigkeiten. Diese Arbeit zählt zur Intelligenz. Durch Tippen erzeugte FLOP landen direkt im Vorrat."),
+            ("Fokus", "TRAINING", "Das Gewicht eines Bereichs bestimmt seinen Anteil am RL-Training. Erhöhst du ein Gewicht, bleibt weniger für die anderen Bereiche."),
+            ("Erholung", "ÜBUNG", "Wiederholte Runden bringen weniger Übungspunkte. Nach einer Pause lohnt es sich wieder, auch wenn das Spiel geschlossen war."),
+            ("Gegenstart", "KONKURRENZ", "Bezahle für ein sofortiges Ende des Wettbewerbs. Gezieltes Training verkürzt den Nachteil kostenlos. Für einen höheren Wert als die Konkurrenz gibt es einen Bonus.")
+        });
+
         public static IReadOnlyList<(string Term, string Topic, string Meaning)> Entries { get; } = Array.AsReadOnly(new[]
         {
             ("FLOP", "COMPUTE", "One floating-point operation, such as multiplying two decimal numbers. FLOP/s tells you how many operations your hardware performs each second."),

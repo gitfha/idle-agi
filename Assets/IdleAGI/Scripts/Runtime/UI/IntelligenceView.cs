@@ -40,13 +40,13 @@ namespace IdleAGI.Runtime.UI
 
         public event Action DetailsReleased;
 
-        public void Render(GameSimulation sim, bool scientific)
+        public void Render(GameSimulation sim, bool scientific, GameText text)
         {
-            IntelligenceProgress progress = IntelligenceProgress.Create(sim, scientific);
+            IntelligenceProgress progress = IntelligenceProgress.Create(sim, scientific, text);
             _value.text = progress.Value;
             _hint.text = progress.EraProgress >= 0.85f && sim.CurrentEra + 1 < sim.Content.Eras.Count
                 ? progress.NextEraLabel
-                : sim.State.TotalTaps < 10 ? "Hold Intelligence for details" : string.Empty;
+                : sim.State.TotalTaps < 10 ? text.Pick("Hold Intelligence for details", "Für Details Intelligenz gedrückt halten") : string.Empty;
         }
     }
 }

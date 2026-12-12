@@ -111,7 +111,7 @@ namespace IdleAGI.Runtime.UI
             Button button = _sectionButtons[section];
             button.style.display = state == FeatureState.Hidden ? DisplayStyle.None : DisplayStyle.Flex;
             button.EnableInClassList("section--teased", state == FeatureState.Teased);
-            button.text = state == FeatureState.Teased ? FeatureTeaser.Label : _sectionTitles[section];
+            button.text = state == FeatureState.Teased ? FeatureTeaser.Label : _language.Get(button.name, _sectionTitles[section]);
         }
 
         public void SetBulkBuyVisible(bool visible)
@@ -172,7 +172,7 @@ namespace IdleAGI.Runtime.UI
                 row.SetVisible(visible);
                 if (visible)
                 {
-                    row.Render(UpgradeRowState.Create(sim, row.Upgrade, scientific));
+                    row.Render(UpgradeRowState.Create(sim, row.Upgrade, scientific, _language));
                 }
             }
 
@@ -180,8 +180,20 @@ namespace IdleAGI.Runtime.UI
             {
                 if (UpgradeSections.SectionOf(row.Generator) == _section)
                 {
-                    row.Render(GeneratorRowState.Create(sim, row.Generator, mode, scientific));
+                    row.Render(GeneratorRowState.Create(sim, row.Generator, mode, scientific, _language));
                 }
+            }
+        }
+
+        private GameText _language = GameText.English;
+
+        public void UpdateTitles(GameText text)
+        {
+            _language = text;
+            foreach (var pair in _sectionButtons)
+            {
+                if (_sectionStates.TryGetValue(pair.Key, out FeatureState state) && state == FeatureState.Teased) continue;
+                pair.Value.text = text.Get(pair.Value.name, _sectionTitles[pair.Key]);
             }
         }
 

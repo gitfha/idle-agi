@@ -63,12 +63,24 @@ namespace IdleAGI.Runtime.UI
             Button button = _buttons[tab];
             button.style.display = state == FeatureState.Hidden ? DisplayStyle.None : DisplayStyle.Flex;
             button.EnableInClassList(TeasedClass, state == FeatureState.Teased);
-            button.text = state == FeatureState.Teased ? FeatureTeaser.Label : _titles[tab];
+            button.text = state == FeatureState.Teased ? FeatureTeaser.Label : _language.Get(button.name, _titles[tab]);
         }
 
         public void SetUpgradesBadge(bool visible)
         {
             _upgradesBadge.EnableInClassList("hidden", !visible);
+        }
+
+        private GameText _language = GameText.English;
+
+        public void UpdateTitles(GameText text)
+        {
+            _language = text;
+            foreach (var pair in _buttons)
+            {
+                if (_states.TryGetValue(pair.Key, out FeatureState state) && state == FeatureState.Teased) continue;
+                pair.Value.text = text.Get(pair.Value.name, _titles[pair.Key]);
+            }
         }
 
         private void Bind(VisualElement root, MainTab tab, string buttonName, string pageName)

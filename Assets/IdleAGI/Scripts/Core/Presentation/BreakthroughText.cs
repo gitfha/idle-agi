@@ -37,19 +37,21 @@ namespace IdleAGI.Core.Presentation
         public const string Kicker = "BREAKTHROUGH";
 
         /// <summary>"REAL · 1958" or "SPECULATIVE": the game is always honest about which is which (GDD).</summary>
-        public static string Tag(BreakthroughCard card)
+        public static string Tag(BreakthroughCard card, GameText language = null)
         {
+            language ??= GameText.English;
             if (card.Tag == BreakthroughTag.Speculative)
             {
-                return "SPECULATIVE";
+                return language.Pick("SPECULATIVE", "SPEKULATIV");
             }
 
             return string.IsNullOrEmpty(card.Year) ? "REAL" : "REAL · " + card.Year;
         }
 
         /// <summary>"4 of 12 breakthroughs discovered".</summary>
-        public static string Progress(GameSimulation sim)
+        public static string Progress(GameSimulation sim, GameText language = null)
         {
+            if (language == GameText.German) return sim.BreakthroughsOwned() + " von " + Count(sim.Content) + " Durchbrüchen entdeckt";
             return sim.BreakthroughsOwned() + " of " + Count(sim.Content) + " breakthroughs discovered";
         }
 
@@ -57,8 +59,9 @@ namespace IdleAGI.Core.Presentation
         /// Archive entries in catalog order: discovered cards in full; undiscovered ones of eras already reached as
         /// "???"; later eras are left out so the Archive never spoils what is coming.
         /// </summary>
-        public static List<ArchiveEntryState> Entries(GameSimulation sim)
+        public static List<ArchiveEntryState> Entries(GameSimulation sim, GameText language = null)
         {
+            language ??= GameText.English;
             var entries = new List<ArchiveEntryState>();
             foreach (UpgradeDefinition upgrade in sim.Content.Upgrades)
             {
@@ -70,11 +73,11 @@ namespace IdleAGI.Core.Presentation
                 BreakthroughCard card = upgrade.Breakthrough;
                 if (sim.State.HasUpgrade(upgrade.Id))
                 {
-                    entries.Add(new ArchiveEntryState(true, upgrade.DisplayName, Tag(card), card.Text, UpgradeRowState.DescribeEffects(sim.Content, upgrade), upgrade.Id));
+                    entries.Add(new ArchiveEntryState(true, language.Get(upgrade.Id, upgrade.DisplayName), Tag(card, language), language.Get(upgrade.Id + ".text", card.Text), UpgradeRowState.DescribeEffects(sim.Content, upgrade, language), upgrade.Id));
                 }
                 else if (card.Era <= sim.CurrentEra)
                 {
-                    entries.Add(new ArchiveEntryState(false, FeatureTeaser.Label, sim.Content.Eras[card.Era].DisplayName, "Not discovered yet. Breakthroughs are in the Research section of Upgrades.", string.Empty));
+                    entries.Add(new ArchiveEntryState(false, FeatureTeaser.Label, language.Era(sim.Content.Eras[card.Era]), language.Pick("Not discovered yet. Breakthroughs are in the Research section of Upgrades.", "Noch nicht entdeckt. Durchbrüche findest du unter Ausbau im Bereich Forschung."), string.Empty));
                 }
             }
 

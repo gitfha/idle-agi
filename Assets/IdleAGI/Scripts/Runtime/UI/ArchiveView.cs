@@ -15,6 +15,7 @@ namespace IdleAGI.Runtime.UI
         private Page _page;
         private GameSimulation _sim;
         private bool _scientific;
+        private GameText _language;
         private int _version = -1;
         private int _era;
         private VisualElement _fill;
@@ -43,15 +44,16 @@ namespace IdleAGI.Runtime.UI
             _list.scrollOffset = UnityEngine.Vector2.zero;
             for (int i = 0; i < _buttons.Length; i++)
                 _buttons[i].EnableInClassList("section--selected", i == (int)page);
-            if (_sim != null) Render(_sim, _scientific);
+            if (_sim != null) Render(_sim, _scientific, _language);
         }
 
-        public void Render(GameSimulation sim, bool scientific)
+        public void Render(GameSimulation sim, bool scientific, GameText language)
         {
             double total = sim.State.LifetimeCompute;
             int version = _page == Page.Milestones ? ComputeMilestones.Count(total)
                 : _page == Page.Discoveries ? sim.State.UpgradesVersion : 0;
-            bool rebuild = _sim != sim || _version != version || _era != sim.CurrentEra || scientific != _scientific;
+            bool rebuild = language != _language || _sim != sim || _version != version || _era != sim.CurrentEra || scientific != _scientific;
+            _language = language;
             _sim = sim;
             _scientific = scientific;
             if (rebuild)
@@ -62,21 +64,21 @@ namespace IdleAGI.Runtime.UI
                 _fill = null;
                 if (_page == Page.Discoveries)
                 {
-                    _progress.text = BreakthroughText.Progress(sim);
-                    foreach (var entry in BreakthroughText.Entries(sim)) _list.Add(CreateCard(entry));
+                    _progress.text = BreakthroughText.Progress(sim, language);
+                    foreach (var entry in BreakthroughText.Entries(sim, language)) _list.Add(CreateCard(entry));
                 }
                 else if (_page == Page.Glossary)
                 {
-                    _progress.text = "Lab terms and how they work";
-                    foreach (var item in LabGlossary.Entries)
+                    _progress.text = language.Pick("Lab terms and how they work", "Begriffe aus dem Labor");
+                    foreach (var item in language.IsGerman ? LabGlossary.GermanEntries : LabGlossary.Entries)
                         _list.Add(CreateCard(new ArchiveEntryState(true, item.Term, item.Topic, item.Meaning, ""), false));
                 }
                 else BuildMilestones(version);
             }
 
             if (_page != Page.Milestones) return;
-            _progress.text = version + " of " + ComputeMilestones.All.Count + " reached   ·   "
-                + NumberFormatter.FormatFlop(total, scientific) + " lifetime";
+            _progress.text = version + language.Pick(" of ", " von ") + ComputeMilestones.All.Count + language.Pick(" reached   ·   ", " erreicht   ·   ")
+                + NumberFormatter.FormatFlop(total, scientific) + language.Pick(" lifetime", " insgesamt");
             if (_fill != null)
                 _fill.style.width = Length.Percent((float)(100 * total / ComputeMilestones.All[version].Threshold));
         }
@@ -85,10 +87,10 @@ namespace IdleAGI.Runtime.UI
         {
             for (int i = System.Math.Min(reached, ComputeMilestones.All.Count - 1); i >= 0; i--)
             {
-                var item = ComputeMilestones.All[i];
+                var item = ComputeMilestones.Localized(i, _language);
                 bool next = i == reached;
                 string amount = NumberFormatter.FormatFlop(item.Threshold, _scientific);
-                var card = CreateCard(new ArchiveEntryState(true, item.Title, next ? "NEXT" : "REACHED",
+                var card = CreateCard(new ArchiveEntryState(true, item.Title, next ? _language.Pick("NEXT", "ZIEL") : _language.Pick("REACHED", "ERREICHT"),
                     item.Comparison, amount, "milestone"), true);
                 if (next)
                 {

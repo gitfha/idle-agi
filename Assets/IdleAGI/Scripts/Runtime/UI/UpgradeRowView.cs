@@ -68,6 +68,9 @@ namespace IdleAGI.Runtime.UI
         public void Render(UpgradeRowState state)
         {
             if (_hasRendered
+                && state.BuyLabel == _lastState.BuyLabel
+                && state.Title == _lastState.Title
+                && state.Kicker == _lastState.Kicker
                 && state.CanBuy == _lastState.CanBuy
                 && state.CostLabel == _lastState.CostLabel
                 && state.Effect == _lastState.Effect)

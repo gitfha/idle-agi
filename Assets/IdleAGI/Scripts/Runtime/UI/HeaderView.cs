@@ -23,14 +23,14 @@ namespace IdleAGI.Runtime.UI
 
         public event Action InboxRequested;
 
-        public void Render(GameSimulation sim)
+        public void Render(GameSimulation sim, GameText text)
         {
             int era = sim.CurrentEra;
-            _eraName.text = "Era " + era + ": " + sim.Content.Eras[era].DisplayName;
+            _eraName.text = text.Pick("Era ", "Ära ") + era + " · " + text.Era(sim.Content.Eras[era]);
 
             int pending = sim.PendingStoryCount;
             _inbox.EnableInClassList("hidden", sim.State.SeenStory.Count == 0);
-            string label = StoryText.InboxLabel(pending);
+            string label = text.Pick(StoryText.InboxLabel(pending), pending > 0 ? "POST " + pending : "POST");
             if (_inbox.text != label)
             {
                 _inbox.text = label;
