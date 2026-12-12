@@ -93,13 +93,17 @@
 .page--lab { align-items: center; }
 
 /* Readout: small caption over a big number; hold it for the scaling-law explainer. */
-.intel { align-items: center; margin-top: 9px; padding: 4px 16px; }
-.intel__label { font-size: 9px; color: var(--c-muted); -unity-font-style: bold; letter-spacing: 1px; }
+.intel { align-items: center; margin-top: 5px; padding: 4px 16px; }
+.intel__label { font-size: 11px; color: #e6cdff; -unity-font-style: bold; letter-spacing: 1px; }
+.intel-digits { width: 192px; height: 36px; position: absolute; left: 0; top: 0; }
 .intel__value {
+    width: 192px;
+    height: 36px;
+    -unity-text-align: middle-center;
     font-size: 32px;
     color: var(--c-intelligence);
     -unity-font-style: bold;
-    margin-top: -2px;
+    margin-top: 4px;
     transition-property: scale;
     transition-duration: 0.08s;
 }
@@ -108,13 +112,14 @@
 
 
 .lab-art { position: absolute; width: 360px; height: 556px; left: 0; top: 0; }
-.lab-hint { position: absolute; top: 76px; color: var(--c-muted); font-size: 10px; }
+.lab-hint { position: absolute; top: 71px; color: var(--c-muted); font-size: 10px; }
 .model-area { position: absolute; left: 90px; top: 194px; width: 180px; height: 188px; }
 .model { flex-grow: 1; align-items: center; justify-content: flex-end; }
 .model__tap {
     padding: 4px 10px;
-    background-color: #10152a;
-    border-bottom-width: 2px;
+    background-color: #0c1022;
+    border-width: 1px;
+    border-bottom-width: 3px;
     border-color: var(--c-compute);
     font-size: 11px;
     -unity-font-style: bold;
@@ -444,6 +449,7 @@
 /* These selectors also override the built-in .unity-button and .unity-label defaults. */
 .pixel-icon { width: 32px; height: 32px; flex-shrink: 0; margin-right: 7px; }
 .unity-button.tab { padding: 20px 0 0 0; -unity-text-align: middle-center; align-items: center; }
+.era-icon { width: 16px; height: 16px; margin-right: 5px; }
 .tab-icon { position: absolute; top: 5px; width: 16px; height: 16px; margin-right: 0; }
 .tab--teased .tab-icon { display: none; }
 .unity-button.tab--teased { padding-top: 0; }

@@ -5,17 +5,22 @@ namespace IdleAGI.Core.Presentation
 {
     public enum LabFocus { Balanced, Art, Writing, Coding }
 
+    [System.Flags]
+    public enum LabEquipment { None = 0, Calculator = 1, Desktop = 2, Perceptron = 4, Gpu = 8, Rig = 16, Rack = 32, Pod = 64 }
+
     public readonly struct LabState
     {
-        private LabState(int era, int hardware, int staff, int discoveries, LabFocus focus)
+        private LabState(int era, int hardware, int staff, int discoveries, LabFocus focus, LabEquipment equipment)
         {
             Era = era;
             Hardware = hardware;
             Staff = staff;
             Discoveries = discoveries;
             Focus = focus;
+            Equipment = equipment;
         }
 
+        public LabEquipment Equipment { get; }
         public int Era { get; }
         public int Hardware { get; }
         public int Staff { get; }
@@ -51,7 +56,15 @@ namespace IdleAGI.Core.Presentation
                 }
             }
 
-            return new LabState(sim.CurrentEra, hardware, staff, sim.BreakthroughsOwned(), focus);
+            LabEquipment equipment = LabEquipment.None;
+            if (sim.State.GetOwned("hw.pocket_calculator") > 0) equipment |= LabEquipment.Calculator;
+            if (sim.State.GetOwned("hw.beige_desktop") > 0) equipment |= LabEquipment.Desktop;
+            if (sim.State.GetOwned("hw.gaming_gpu") > 0) equipment |= LabEquipment.Gpu;
+            if (sim.State.GetOwned("hw.gpu_rig") > 0) equipment |= LabEquipment.Rig;
+            if (sim.State.GetOwned("hw.server_rack") > 0) equipment |= LabEquipment.Rack;
+            if (sim.State.GetOwned("hw.tpu_pod") > 0) equipment |= LabEquipment.Pod;
+            if (sim.State.HasUpgrade("bt.perceptron")) equipment |= LabEquipment.Perceptron;
+            return new LabState(sim.CurrentEra, hardware, staff, sim.BreakthroughsOwned(), focus, equipment);
         }
     }
 }

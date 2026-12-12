@@ -60,7 +60,7 @@ namespace IdleAGI.Runtime.UI
             if (_clock < _nextFrame) return;
             _nextFrame = _clock + 1d / 12;
             _scene.Draw(_state.Era, _state.Hardware, _state.Staff, _state.Discoveries, _state.Focus,
-                _clock, _clock - _tapTime, _clock - _eraTime);
+                _clock, _clock - _tapTime, _clock - _eraTime, _state.Equipment);
             _texture.SetPixelData(_scene.Pixels, 0);
             _texture.Apply(false, false);
             if (_tapValue.panel != null) RuntimePanelUtils.SetTextureDirty(_tapValue.panel, _texture);

@@ -170,7 +170,11 @@ namespace IdleAGI.Runtime.UI
             OnTabSelected(MainTab.Lab);
         }
 
-        public void Dispose() => _model.Dispose();
+        public void Dispose()
+        {
+            _model.Dispose();
+            _intelligence.Dispose();
+        }
 
         private GameSimulation Sim => _game.Simulation;
 

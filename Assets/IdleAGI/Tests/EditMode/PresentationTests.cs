@@ -19,6 +19,7 @@ namespace IdleAGI.Core.Tests
             sim.Grant(Currency.Research, 5);
             Assert.That(sim.TryBuyUpgrade(sim.Content.GetUpgrade("bt.perceptron")), Is.True);
             var lab = LabState.Create(sim);
+            Assert.That(lab.Equipment, Is.EqualTo(LabEquipment.Calculator | LabEquipment.Desktop | LabEquipment.Perceptron));
             Assert.That(lab.Era, Is.Zero);
             Assert.That(lab.Hardware, Is.EqualTo(5));
             Assert.That(lab.Staff, Is.EqualTo(1));
@@ -28,6 +29,23 @@ namespace IdleAGI.Core.Tests
             var entries = BreakthroughText.Entries(sim);
             Assert.That(entries[0].IconId, Is.EqualTo("bt.perceptron"));
             Assert.That(entries[1].IconId, Is.Null);
+        }
+
+        [Test]
+        public void LabShowsSpecificHardwareFromExistingSaves()
+        {
+            var sim = TestFactory.CreateSimulation();
+            Assert.That(LabState.Create(sim).Equipment, Is.EqualTo(LabEquipment.None));
+            sim.State.SetOwned("hw.pocket_calculator", 100);
+            Assert.That(LabState.Create(sim).Equipment, Is.EqualTo(LabEquipment.Calculator));
+            sim.State.SetOwned("hw.gaming_gpu", 1);
+            sim.State.SetOwned("hw.gpu_rig", 1);
+            sim.State.SetOwned("hw.server_rack", 1);
+            sim.State.SetOwned("hw.tpu_pod", 1);
+            var save = IdleAGI.Core.Persistence.SaveMapper.ToSaveData(sim.State, System.DateTime.UtcNow);
+            var loaded = TestFactory.CreateSimulation(IdleAGI.Core.Persistence.SaveMapper.FromSaveData(save, sim.Content));
+            Assert.That(LabState.Create(loaded).Equipment, Is.EqualTo(LabEquipment.Calculator | LabEquipment.Gpu
+                | LabEquipment.Rig | LabEquipment.Rack | LabEquipment.Pod));
         }
 
         [Test]

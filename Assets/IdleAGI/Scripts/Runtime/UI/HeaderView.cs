@@ -10,6 +10,8 @@ namespace IdleAGI.Runtime.UI
     {
         private readonly Label _eraName;
         private readonly Button _inbox;
+        private Image _badge;
+        private int _lastEra = -1;
 
         public HeaderView(VisualElement root)
         {
@@ -26,6 +28,14 @@ namespace IdleAGI.Runtime.UI
         public void Render(GameSimulation sim, GameText text)
         {
             int era = sim.CurrentEra;
+            if (era != _lastEra)
+            {
+                _lastEra = era;
+                _badge?.RemoveFromHierarchy();
+                _badge = PixelIcon.Create(era == 0 ? "garage" : era == 1 ? "studio" : "facility");
+                _badge.AddToClassList("era-icon");
+                _eraName.parent.Insert(0, _badge);
+            }
             _eraName.text = text.Pick("Era ", "Ära ") + era + " · " + text.Era(sim.Content.Eras[era]);
 
             int pending = sim.PendingStoryCount;

@@ -19,7 +19,8 @@
     <Compile Include="../BalanceSim/Bot.cs" />
     <Compile Include="BotTests.cs" />
     <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/UI/PixelArt.cs" />
-    <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/UI/LabScene.cs" />
+    <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/UI/LabScene*.cs" />
+    <Compile Include="../../Assets/IdleAGI/Scripts/Runtime/UI/LabDigits.cs" />
     <Compile Include="LabSceneTests.cs" />
   </ItemGroup>
 

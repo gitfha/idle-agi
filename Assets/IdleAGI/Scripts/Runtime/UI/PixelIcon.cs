@@ -65,6 +65,31 @@ namespace IdleAGI.Runtime.UI
                     Box(3, 11, 11, 5, id == "rs.grad_student" ? Sky : id == "rs.postdoc" ? Lilac : Mint);
                     Box(7, 11, 3, 3, Paper);
                     break;
+                case "garage":
+                    Box(2, 7, 12, 7, Gold);
+                    Box(4, 8, 8, 6, Ink);
+                    for (int j = 0; j < 3; j++) Box(5, 9 + j * 2, 6, 1, Mint);
+                    Line(0, 7, 7, 1, Paper);
+                    Line(8, 1, 15, 7, Paper);
+                    break;
+                case "studio":
+                    Box(1, 6, 5, 8, Lilac);
+                    Box(7, 2, 7, 12, Lilac);
+                    Box(10, 0, 1, 2, Paper);
+                    for (int j = 0; j < 3; j++)
+                    {
+                        Box(8, 4 + 3 * j, 2, 2, Ink);
+                        Box(11, 4 + 3 * j, 2, 2, Gold);
+                    }
+                    break;
+                case "facility":
+                    for (int j = 0; j < 3; j++)
+                    {
+                        Box(1, 1 + j * 5, 14, 4, Sky);
+                        Box(3, 2 + j * 5, 7, 2, Ink);
+                        Box(12, 2 + j * 5, 2, 2, Paper);
+                    }
+                    break;
                 case "Lab":
                 case "bt.perceptron":
                     Line(1, 2, 8, 8, Mint);

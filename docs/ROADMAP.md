@@ -4,9 +4,10 @@ A little model wakes up in a garage. Over a few weeks, the player grows attached
 shapes its strengths and decides how much autonomy to give it. The final scene should
 show what those choices meant for the model, the lab and the world outside.
 
-**Next up — 2.5a, the Lab art pass.** Start with the garage on a portrait phone.
-Make buying a first computer, hiring a first researcher and discovering the Perceptron
-visibly change the room. Keep the model's face and tap position recognizable throughout.
+**Next up — 2.5b, character and feedback.** Build on the new rooms with working, resting and
+discovery reactions. Check 2.5a on Android in parallel. From a new save, compare the notebook,
+calculator, first desktop, first hire and framed Perceptron. Check the Intelligence digits and
+long press, the model tap area and era changes on a portrait screen.
 
 [Design v2](DESIGN.md) defines the game and takes precedence over the
 [original design document](GameDesignDocument.pdf) where they differ.
@@ -32,9 +33,10 @@ Letters distinguish the new **Milestone 2.5** from the original **step 2.5** (th
 
 **Goal** — A new player understands the first purchase, sees the lab grow and has a reason to return tomorrow.
 
-- [ ] **2.5a · Lab art.** Establish the palette, pixel typography, icons and visual hierarchy in the garage.
-  Test a before-and-after purchase on the same screen. Then extend the style to the startup office
-  and research facility. Keep Intelligence legible and the five-tab navigation familiar.
+- [x] **2.5a · Lab art.** Establish the palette, pixel typography, icons and visual hierarchy in the garage.
+  The garage, sunset office and server hall share pixel digits, era badges and a fixed tap position.
+  Purchases change the workstation based on owned items. Scene renders and automated checks
+  complete. Unity layout and Android playtest pending under 2.5g.
 - [ ] **2.5b · Character and feedback.** Animate researchers working and taking breaks, equipment
   arriving and the model reacting to taps, waiting and discoveries. Give breakthroughs and era changes
   distinct celebrations. Add time-of-day lighting and occasional weather where they help the scene.
