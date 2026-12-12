@@ -2,8 +2,7 @@
     "name": "IdleAGI.Runtime",
     "rootNamespace": "IdleAGI.Runtime",
     "references": [
-        "IdleAGI.Core",
-        "Unity.Localization"
+        "IdleAGI.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

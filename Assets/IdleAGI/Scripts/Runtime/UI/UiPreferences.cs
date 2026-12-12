@@ -1,7 +1,6 @@
 using IdleAGI.Core.Content;
 using IdleAGI.Core.Simulation;
 using UnityEngine;
-using UnityEngine.Localization;
 using IdleAGI.Core.Presentation;
 
 namespace IdleAGI.Runtime.UI
@@ -29,7 +28,7 @@ namespace IdleAGI.Runtime.UI
         }
 
         public GameText ResolveLanguage() =>
-            GameText.Resolve(Language, new LocaleIdentifier(Application.systemLanguage).Code);
+            GameText.Resolve(Language, Application.systemLanguage == SystemLanguage.German ? "de" : "en");
 
         public bool Scientific
         {

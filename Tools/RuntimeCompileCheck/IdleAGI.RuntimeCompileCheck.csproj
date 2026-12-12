@@ -22,7 +22,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/IdleAGI/Scripts/**/*.cs" />
-    <Compile Include="Stubs/LocaleIdentifier.cs" />
     <Compile Include="Stubs/AndroidOnlyApi.cs" Condition="'$(UnityAndroid)' == 'true'" />
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
   </ItemGroup>

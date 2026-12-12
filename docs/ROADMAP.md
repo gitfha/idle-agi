@@ -127,11 +127,11 @@ RL and one minigame, buffs and story events.
 | 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive. 12 breakthroughs (4 per era, Eras 0–2), each needing the one before it in its era; they sit at the top of the Research section. Effects: hardware, researcher and tap multipliers, Intelligence ×1.05–1.1, papers twice as often. Buying one shows a "Eureka!" card; the Archive tab opens with the first and lists discovered cards ("???" for undiscovered ones of eras reached; later eras hidden) | ✅ |
 | 2.12 | **Era transitions.** Animated pixel rooms and evolving model for Eras 0–2, using the existing unlock schedule. Device review pending | ✅ |
 | 2.13 | **Real-world milestone toasts** and Archive progress for ten lifetime compute comparisons. Offline report includes the highest crossing and separates RL from banked compute | ✅ |
-| 2.14 | **Localization foundation.** Unity Localization for device language, stable content keys, English and German preview. Menu, Lab, shop, Archive and offline summaries switch live | ✅ |
+| 2.14 | **Localization foundation.** Built-in device language detection, stable content keys, English and German preview. Menu, Lab, shop, Archive and offline summaries switch live | ✅ |
 | 2.15 | **Final art and audio layer 1** for Eras 0–2 | 🔜 |
 
 ### Localization follow-up
-Check the first Unity package import and German text fit at 360×640. Translate remaining Training,
+Check German text fit at 360×640. Translate remaining Training,
 benchmark, story, rival and paper text, feedback messages and number formatting before dropping the
 Beta label. Keep English as the fallback.
 

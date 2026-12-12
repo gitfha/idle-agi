@@ -85,8 +85,8 @@ Brown et al., Appendix D, https://arxiv.org/abs/2005.14165.
 ## Language selection
 
 The menu stores en, de or auto in the device preference ui.language. English is the default.
-Auto converts the device language with Unity Localization's LocaleIdentifier. The runtime
-compile check has a stand-in for that UPM API. Verify package resolution in Unity.
+Auto uses Unity's built-in Application.systemLanguage. German devices select German,
+and all other devices use English. The game needs no external localization package.
 
 GameText resolves display strings independently of simulation data. The German preview uses a
 synchronous C# dictionary keyed by content ID with .text or .flavor suffixes for descriptions.
