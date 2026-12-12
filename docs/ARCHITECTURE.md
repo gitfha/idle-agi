@@ -55,7 +55,7 @@ Tools/BalanceSim/          Bot plays the real Core rules for 3 player profiles â
 - Text and state rules that can be tested (what a row says, when it is locked) live in `Core/Presentation`.
 - **Feedback follows simulation events**, not button clicks: `GameSimulation.Purchased` and
   `EraReached` trigger effects, sound and haptics, so purchases made by the model itself (auto-buy,
-  Milestone 3) get the same feedback. Tap feedback is the exception: it needs the finger position.
+  Milestone 4) get the same feedback. Tap feedback is the exception: it needs the finger position.
 - Effects are pooled. Nothing is allocated per tap.
 
 ## Running the tests
