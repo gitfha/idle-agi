@@ -59,6 +59,33 @@ namespace IdleAGI.Core.Tests
             Assert.That(scene.Pixels.All(color => color >> 24 == 255), Is.True);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void FullStaffLeavesModelAndFramedDiscoveryClear(int era)
+        {
+            var scene = new LabScene();
+            const LabEquipment gear = LabEquipment.Desktop | LabEquipment.Perceptron | LabEquipment.Gpu | LabEquipment.Rig;
+            void Draw(int staff) => scene.Draw(era, 30, staff, 4, LabFocus.Balanced, 2, 2, 2, gear);
+            Draw(0);
+            var empty = (uint[])scene.Pixels.Clone();
+            Draw(25);
+            bool Changed(int x, int y, int width, int height)
+            {
+                for (int j = y; j < y + height; j++)
+                for (int i = x; i < x + width; i++)
+                {
+                    int offset = (scene.Height - 1 - j) * scene.Width + i;
+                    if (scene.Pixels[offset] != empty[offset]) return true;
+                }
+                return false;
+            }
+            Assert.That(Changed(45, 97, 90, 94), Is.False, "Tap area");
+            Assert.That(Changed(67, 241, 46, 31), Is.False, "Perceptron frame");
+            Assert.That(Changed(0, 282, 34, 7), Is.True, "Left chair on floor");
+            Assert.That(Changed(146, 282, 34, 7), Is.True, "Right chair on floor");
+        }
+
         [Test]
         public void EquipmentFocusAndTapChangeTheSameFrame()
         {

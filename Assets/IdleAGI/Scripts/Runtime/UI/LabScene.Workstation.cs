@@ -81,9 +81,21 @@ namespace IdleAGI.Runtime.UI
                 Disc(x + 12, 206, 3, Steel);
                 Box(x + 3, 218, 3, 1, Mint);
             }
-            if (fans == 0) Plant(165, 219);
-            if (fans < 2)
+            if (staff >= 5)
             {
+                // A flat tablet sits in front of the GPU bays at the second seat.
+                Box(126, 221, 29, 11, Ink);
+                Box(127, 222, 27, 8, Steel);
+                Box(128, 223, 25, 6, 0x123644);
+                for (int i = 0; i < 6; i++)
+                {
+                    int h = 1 + (i * 3 + frame / 8) % 5;
+                    Box(130 + i * 3, 229 - h, 2, h, Mint);
+                }
+            }
+            else if (fans < 2)
+            {
+                if (_era == 0 && fans == 0) Plant(165, 220);
                 Disc(140, 222, 5, White);
                 Disc(140, 222, 3, Ink);
                 Box(126, 216, 13, 12, 0xe6b388);
@@ -99,37 +111,55 @@ namespace IdleAGI.Runtime.UI
                 int phase = (frame + i * 17) % 48;
                 Dot(75 + i * 7 % 30, 213 - phase, Mix(_accent, Ink, phase / 48d));
             }
-            if (staff > 0) Person(19, 222, frame, 0xbe5260, 0x47263c);
-            if (staff >= 5) Person(147, 226, frame + 3, 0x4373ae, 0x231e3e);
-            if (staff >= 20) Person(120, 242, frame + 7, 0x34716c, 0x78434a);
+            // One researcher per workstation. Extra hires share the same two shifts.
+            if (staff > 0) Person(17, false, frame, 0xbe5260, 0x47263c);
+            if (staff >= 5) Person(162, true, frame + 3, 0x4373ae, 0x231e3e);
         }
 
-        private void Person(int x, int y, int frame, int coat, int hair)
+        private void Person(int x, bool faceLeft, int frame, int coat, int hair)
         {
-            int bob = frame / 7 % 2, h = y - 10 + bob;
-            int skin = 0xf6a572;
-            Box(x - 7, y, 16, 19, Ink);
-            Box(x - 6, y, 14, 16, coat);
-            Box(x + 4, y + 3, 7, 6, coat);
-            Box(x + 9, y + 4 - bob, 6, 4, skin);
-            Box(x + 10, y + 3 - bob, 5, 1, White);
+            // Mirror each rectangle around the seat so both hands reach the desktop.
+            void Part(int offset, int y, int width, int height, int color) =>
+                Box(x + (faceLeft ? 1 - offset - width : offset), y, width, height, color);
+
+            int bob = frame / 7 % 2, h = 212 + bob;
+            const int Skin = 0xf6a572;
+            // Shoes, bent knees and the chair pedestal share the floor's perspective.
+            Box(x - 16, 286, 33, 3, Ink);
+            Part(1, 245, 13, 9, Ink);
+            Part(8, 252, 7, 23, Ink);
+            Part(10, 254, 4, 17, 0x333354);
+            Part(8, 274, 11, 5, Ink);
+            Part(9, 277, 10, 1, 0x847893);
+            Part(-5, 253, 5, 29, Ink);
+            Part(-4, 258, 2, 22, 0x524769);
+            Part(-13, 280, 24, 4, Ink);
+            Part(-12, 280, 22, 1, 0x66527a);
+            Part(-13, 283, 5, 4, Ink);
+            Part(7, 283, 5, 4, Ink);
+
+            Part(-8, 222, 17, 24, Ink);
+            Part(-7, 222, 15, 20, coat);
+            Part(4, 224, 8, 7, coat);
+            Part(10, 225 - bob, 6, 4, Skin);
+            Part(11, 224 - bob, 5, 1, White);
             Disc(x, h, 11, Ink);
             Disc(x, h, 10, hair);
-            Box(x + 1, h - 4, 9, 12, skin);
-            Box(x + 4, h + 8, 5, 1, 0xc4655b);
-            Box(x + 6, h - 3, 6, 6, Ink);
-            Box(x + 7, h - 2, 4, 3, Mint);
-            Box(x + 1, h - 2, 6, 2, Ink);
-            Box(x, h, 3, 4, skin);
-            Box(x - 6, h - 7, 14, 3, hair);
-            Box(x - 7, h - 8, 10, 1, 0xab6361);
-            Box(x - 9, h - 6, 3, 5, 0x87505b);
-            Box(x - 7, y - 1, 12, 3, Mix(coat, White, 0.25));
-            Box(x - 12, y + 6, 18, 17, Ink);
-            Box(x - 10, y + 7, 14, 12, 0x483855);
-            Box(x - 9, y + 8, 12, 1, 0x806380);
-            Box(x - 5, y + 22, 4, 8, Ink);
-            Box(x - 10, y + 29, 14, 2, Ink);
+            Part(1, h - 4, 9, 12, Skin);
+            Part(4, h + 8, 5, 1, 0xc4655b);
+            Part(6, h - 3, 6, 6, Ink);
+            Part(7, h - 2, 4, 3, Mint);
+            Part(1, h - 2, 6, 2, Ink);
+            Part(0, h, 3, 4, Skin);
+            Part(-6, h - 7, 14, 3, hair);
+            Part(-7, h - 8, 10, 1, 0xab6361);
+            Part(-9, h - 6, 3, 5, 0x87505b);
+            Part(-7, 221, 12, 3, Mix(coat, White, 0.25));
+            Part(-12, 230, 18, 24, Ink);
+            Part(-10, 232, 14, 17, 0x483855);
+            Part(-9, 233, 12, 1, 0x806380);
+            Part(-11, 250, 22, 5, Ink);
+            Part(-10, 251, 20, 2, 0x483855);
         }
     }
 }

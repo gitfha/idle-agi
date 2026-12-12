@@ -57,26 +57,27 @@
 .unity-button:hover:active:enabled { background-color: var(--c-panel); }
 .unity-button:disabled { color: var(--c-disabled); background-color: var(--c-panel); border-color: var(--c-panel-2); }
 
-/* Header (32px): era name and menu */
-.header {
+/* Keep the middle of the screen free for Intelligence. */
+.menu-era { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.menu-era__name { color: var(--c-muted); }
+.unity-button.inbox-button, .unity-button.menu-button {
+    position: absolute;
+    top: 2px;
     height: 32px;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 6px;
-    background-color: var(--c-panel);
-    border-bottom-width: 2px;
-    border-color: var(--c-line);
+    padding: 0;
+    font-size: 10px;
+    color: var(--c-muted);
+    background-color: transparent;
+    border-width: 0;
+    -unity-text-align: middle-center;
 }
+.unity-button.menu-button { right: 4px; width: 52px; }
+.unity-button.inbox-button { left: 4px; width: 66px; }
+.unity-button.inbox-button--new { color: var(--c-ok); -unity-font-style: bold; }
 
-.header__era { flex-grow: 1; font-size: 10px; color: var(--c-muted); }
-.menu-button { height: 26px; font-size: 9px; padding: 0 6px; -unity-text-align: middle-center; }
-/* Fixed size, like the menu button; the count and the green outline say there is something new. */
-.inbox-button { width: 60px; height: 26px; font-size: 9px; padding: 0; margin-right: 4px; -unity-text-align: middle-center; }
-.inbox-button--new { border-color: var(--c-ok); color: var(--c-ok); }
-
-/* Pages: one per tab, filling the space between header and tab bar */
+/* The Lab fits under the actions. Other pages reserve space for them. */
 .pages { flex-grow: 1; }
-.page { flex-grow: 1; }
+.page { flex-grow: 1; margin-top: 34px; }
 .page__title { font-size: 11px; -unity-font-style: bold; color: var(--c-muted); margin: 10px 8px 4px 8px; letter-spacing: 1px; }
 .page__placeholder { margin: 4px 8px; color: var(--c-disabled); white-space: normal; }
 .page__list { flex-grow: 1; }
@@ -90,7 +91,7 @@
 }
 
 /* Lab page: Intelligence on top, the model in the middle */
-.page--lab { align-items: center; }
+.page--lab { align-items: center; margin-top: 0; }
 
 /* Readout: small caption over a big number; hold it for the scaling-law explainer. */
 .intel { align-items: center; margin-top: 5px; padding: 4px 16px; }
@@ -111,22 +112,11 @@
 .intel__value--punch { scale: 1.06 1.06; }
 
 
-.lab-art { position: absolute; width: 360px; height: 556px; left: 0; top: 0; }
+.lab-art { position: absolute; width: 360px; height: 588px; left: 0; top: 0; }
 .lab-hint { position: absolute; top: 71px; color: var(--c-muted); font-size: 10px; }
 .model-area { position: absolute; left: 90px; top: 194px; width: 180px; height: 188px; }
-.model { flex-grow: 1; align-items: center; justify-content: flex-end; }
-.model__tap {
-    padding: 4px 10px;
-    background-color: #0c1022;
-    border-width: 1px;
-    border-bottom-width: 3px;
-    border-color: var(--c-compute);
-    font-size: 11px;
-    -unity-font-style: bold;
-    color: var(--c-compute);
-}
 
-/* Toast banner under the header, over every page */
+/* Toast banner above the active page */
 .toast {
     position: absolute;
     top: 38px;

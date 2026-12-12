@@ -138,7 +138,7 @@ away, and players who never play are not left hopelessly behind.
     With RL running, directing at least 60% of training to the challenged domain runs the penalty
     timer at 4× speed (3 min 45 s for a full event). Only beating the score grants the Funding bonus.
 - **Story beats**: short messages from the board, investors, regulators and your safety team, many with a
-  choice. They wait in an **Inbox** in the header until answered. Examples: "Your model passed the bar exam. The board wants a product launch." "Safety team
+  choice. They wait in an **Inbox** in the top left corner until answered. Examples: "Your model passed the bar exam. The board wants a product launch." "Safety team
   requests two weeks for evals." Choices give buffs, debuffs, Funding or Risk changes.
 
 ## 9. Progressive disclosure

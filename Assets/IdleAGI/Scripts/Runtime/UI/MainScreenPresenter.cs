@@ -203,7 +203,7 @@ namespace IdleAGI.Runtime.UI
             switch (_tabs.Current)
             {
                 case MainTab.Lab:
-                    _model.Render(Sim, scientific, _language);
+                    _model.Render(Sim);
                     _intelligence.Render(Sim, scientific, _language);
                     break;
                 case MainTab.Upgrades:

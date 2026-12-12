@@ -216,8 +216,9 @@ namespace IdleAGI.Runtime.UI
             Box(0, 169, 180, 4, Ink);
             Box(0, 173, 180, 1, 0xc36cb6);
             Box(0, 195, 180, 22, 0x1e1e3e);
-            Plant(13, 194);
-            Plant(166, 192);
+            // The pot rests on the horizontal sill, clear of the equipment below.
+            Box(149, 169, 31, 1, Violet);
+            Plant(164, 169);
             Box(0, 117, 41, 47, Ink);
             Box(0, 119, 39, 43, 0xc1acbf);
             for (int i = 0; i < 3; i++)
@@ -305,6 +306,10 @@ namespace IdleAGI.Runtime.UI
                 }
             }
             else Rack(130, 242, 48, 40, 4);
+            // Recessed plinth and floor under the desk, including the chair contact line.
+            Box(0, 278, Width, 4, Ink);
+            Gradient(0, 282, Width, Height - 282, Mix(surface, Ink, 0.62), Ink);
+            Box(0, 282, Width, 1, Mix(edge, Ink, 0.72));
             // Stepped glass emitter with a metallic rim.
             Box(57, 224, 66, 6, Ink);
             Box(60, 218, 60, 9, Ink);

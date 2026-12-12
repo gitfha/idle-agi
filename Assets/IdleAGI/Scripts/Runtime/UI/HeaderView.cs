@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace IdleAGI.Runtime.UI
 {
-    /// <summary>The slim bar at the top: current era, the inbox (once the first message arrived) and the menu button.</summary>
+    /// <summary>Corner actions and the current era inside the menu.</summary>
     public sealed class HeaderView
     {
         private readonly Label _eraName;

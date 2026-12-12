@@ -15,7 +15,7 @@ namespace IdleAGI.Runtime.UI
         private int _era = -1;
         private int _accent;
 
-        public LabScene() : base(180, 278)
+        public LabScene() : base(180, 294)
         {
             _backdrop = new uint[Pixels.Length];
             _previous = new uint[Pixels.Length];

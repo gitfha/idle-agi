@@ -35,6 +35,7 @@ Letters distinguish the new **Milestone 2.5** from the original **step 2.5** (th
 
 - [x] **2.5a · Lab art.** Establish the palette, pixel typography, icons and visual hierarchy in the garage.
   The garage, sunset office and server hall share pixel digits, era badges and a fixed tap position.
+  The era badge lives in Menu. The Lab keeps the model clear of persistent tap labels.
   Purchases change the workstation based on owned items. Scene renders and automated checks
   complete. Unity layout and Android playtest pending under 2.5g.
 - [ ] **2.5b · Character and feedback.** Animate researchers working and taking breaks, equipment

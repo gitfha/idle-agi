@@ -4,13 +4,6 @@
     <ui:VisualElement name="screen" class="screen">
         <ui:VisualElement name="app" class="app">
 
-            <!-- Header: era and menu. Kept slim so the Lab tab is all model. -->
-            <ui:VisualElement name="header" class="header">
-                <ui:Label name="era-name" text="Era 0: Perceptron Garage" class="header__era" />
-                <ui:Button name="inbox-button" text="INBOX" class="inbox-button hidden" />
-                <ui:Button name="menu-button" text="MENU" class="menu-button" />
-            </ui:VisualElement>
-
             <!-- One page per tab; only the selected one is shown (Design v2, section 10). -->
             <ui:VisualElement name="pages" class="pages">
 
@@ -21,11 +14,7 @@
                         <ui:Label name="intelligence-value" text="0.0" class="intel__value" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:Label name="lab-hint" class="lab-hint" picking-mode="Ignore" />
-                    <ui:VisualElement class="model-area" picking-mode="Ignore">
-                        <ui:VisualElement name="model" class="model">
-                            <ui:Label name="tap-value" text="+1 FLOP" class="model__tap" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+                    <ui:VisualElement name="model" class="model-area" />
                 </ui:VisualElement>
 
                 <!-- Upgrades: Compute / Research / Safety sections. -->
@@ -110,6 +99,10 @@
                     <ui:ScrollView name="archive-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
             </ui:VisualElement>
+
+            <!-- Corner actions stay above the artwork without covering the readout. -->
+            <ui:Button name="inbox-button" text="INBOX" class="inbox-button hidden" />
+            <ui:Button name="menu-button" text="MENU" class="menu-button" />
 
             <!-- Running buffs, just above the tab bar, on every page. -->
             <ui:VisualElement name="buff-chips" class="buff-chips" picking-mode="Ignore" />
@@ -216,6 +209,9 @@
             <ui:VisualElement name="menu-popup" class="overlay hidden">
                 <ui:VisualElement class="popup">
                     <ui:Label name="menu-caption" text="Menu" class="popup__title" />
+                    <ui:VisualElement class="menu-era">
+                        <ui:Label name="era-name" class="menu-era__name" />
+                    </ui:VisualElement>
                     <ui:VisualElement class="language-row">
                         <ui:Button name="language-en" text="English" class="language-choice" />
                         <ui:Button name="language-de" text="Deutsch (Beta)" class="language-choice" />

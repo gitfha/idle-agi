@@ -1,6 +1,4 @@
 using System;
-using IdleAGI.Core.Economy;
-using IdleAGI.Core.Numbers;
 using IdleAGI.Core.Presentation;
 using IdleAGI.Core.Simulation;
 using UnityEngine;
@@ -11,7 +9,7 @@ namespace IdleAGI.Runtime.UI
     /// <summary>The Lab is a single low-resolution illustration behind the existing tap target.</summary>
     public sealed class ModelView
     {
-        private readonly Label _tapValue;
+        private readonly Image _art;
         private readonly LabScene _scene = new LabScene();
         private readonly Texture2D _texture;
         private LabState _state;
@@ -25,18 +23,16 @@ namespace IdleAGI.Runtime.UI
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
             };
-            var art = new Image { image = _texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
-            art.AddToClassList("lab-art");
-            root.Q<VisualElement>("page-lab").Insert(0, art);
-            _tapValue = root.Q<Label>("tap-value");
+            _art = new Image { image = _texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+            _art.AddToClassList("lab-art");
+            root.Q<VisualElement>("page-lab").Insert(0, _art);
             root.Q<VisualElement>("model").RegisterCallback<PointerDownEvent>(OnPointerDown);
         }
 
         public event Action<Vector2> Tapped;
 
-        public void Render(GameSimulation sim, bool scientific, GameText text)
+        public void Render(GameSimulation sim)
         {
-            _tapValue.text = text.Pick("TAP   +", "TIPPEN   +") + CurrencyFormatter.Format(Currency.Compute, sim.ComputePerTap, scientific);
             var next = LabState.Create(sim);
             if (_initialized && (next.Era > _state.Era || next.Discoveries > _state.Discoveries))
                 _eraTime = _clock;
@@ -63,7 +59,7 @@ namespace IdleAGI.Runtime.UI
                 _clock, _clock - _tapTime, _clock - _eraTime, _state.Equipment);
             _texture.SetPixelData(_scene.Pixels, 0);
             _texture.Apply(false, false);
-            if (_tapValue.panel != null) RuntimePanelUtils.SetTextureDirty(_tapValue.panel, _texture);
+            if (_art.panel != null) RuntimePanelUtils.SetTextureDirty(_art.panel, _texture);
         }
 
         public void Dispose() => UnityEngine.Object.Destroy(_texture);
