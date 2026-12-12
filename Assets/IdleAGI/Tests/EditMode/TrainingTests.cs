@@ -189,7 +189,13 @@ namespace IdleAGI.Core.Tests
             sim.ApplyMinigameResult(writing, 1);
             double perSecond = sim.ComputePerSecond;
 
+            double before = sim.State.LifetimeCompute;
             OfflineReport report = sim.ApplyOfflineProgress(600);
+
+            Assert.That(report.TrainingCompute, Is.EqualTo(perSecond * report.EffectiveSeconds * 0.2).Within(1e-6));
+            Assert.That(report.LifetimeBefore, Is.EqualTo(before));
+            Assert.That(report.LifetimeAfter, Is.EqualTo(sim.State.LifetimeCompute));
+            Assert.That(report.LifetimeAfter - before, Is.EqualTo(report.ComputeGained + report.TrainingCompute).Within(1e-5));
 
             Assert.That(sim.GetFreshness(writing), Is.EqualTo(1d));
             Assert.That(sim.State.RlCompute, Is.GreaterThan(0d));

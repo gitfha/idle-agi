@@ -70,3 +70,14 @@ Tools/BalanceSim/          Bot plays the real Core rules for 3 player profiles â
 2. It loads `save.json` (or the `.bak`), rebuilds `GameState`, and applies offline progress.
 3. Each frame: `Simulation.Tick(dt)`, with dt clamped to 1 s. It autosaves every 30 s and on
    pause and quit. On resume, the time away is credited through the offline rules.
+
+## Compute comparisons
+
+The Archive derives milestones from lifetime FLOP, so old saves need no migration. The presenter
+starts at the loaded total. Offline reports capture the totals before and after the grant, including
+RL. The popup summarizes multiple crossings and the Archive retains every reached comparison.
+
+Image and layer estimates count two operations per multiply-add. The supercomputer comparisons
+use the first public TOP500 LINPACK results beyond each threshold in June 1997, June 2008 and
+June 2022 (https://www.top500.org/lists/top500/). The 2020 training estimate comes from
+Brown et al., Appendix D, https://arxiv.org/abs/2005.14165.

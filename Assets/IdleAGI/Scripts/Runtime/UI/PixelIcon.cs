@@ -13,6 +13,15 @@ namespace IdleAGI.Runtime.UI
         {
             switch (id)
             {
+                case "milestone":
+                    Box(4, 2, 8, 6, Gold);
+                    Box(2, 3, 2, 4, Gold);
+                    Box(12, 3, 2, 4, Gold);
+                    Box(5, 8, 6, 2, Gold);
+                    Box(7, 10, 2, 3, Paper);
+                    Box(4, 13, 8, 2, Gold);
+                    Box(5, 3, 1, 4, Paper);
+                    break;
                 case "hw.pocket_calculator":
                     Box(3, 1, 10, 14, Gold);
                     Box(4, 2, 8, 4, Ink);

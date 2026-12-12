@@ -462,3 +462,13 @@
 .archive-card--locked { border-left-color: var(--c-line); }
 .archive-card__text, .archive-card__effect { white-space: normal; font-size: 11px; }
 .archive-card__tag { font-size: 9px; }
+
+.archive-tabs { flex-direction: row; margin: 6px 6px 5px 6px; }
+.archive-tab { flex-grow: 1; flex-basis: 0; height: 34px; margin: 0 2px; padding: 0; -unity-text-align: middle-center; }
+.archive-tab.section--selected { background-color: var(--c-intelligence); color: var(--c-bg); }
+.archive-card { flex-shrink: 0; }
+.archive-card--next { border-left-color: var(--c-intelligence); }
+.archive-track { height: 5px; background-color: var(--c-line); margin-top: 6px; }
+.archive-fill { height: 5px; background-color: var(--c-intelligence); }
+.offline-training { margin-top: 4px; color: var(--c-intelligence); }
+.offline-milestone { margin-top: 6px; padding: 6px; background-color: var(--c-panel-2); color: var(--c-compute); }

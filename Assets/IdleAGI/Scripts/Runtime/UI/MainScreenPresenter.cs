@@ -46,6 +46,7 @@ namespace IdleAGI.Runtime.UI
         private readonly IRandomSource _minigameRandom = new SystemRandomSource();
 
         private GameSimulation _attached;
+        private double _lastLifetime;
         private Vector2 _lastPaperTap;
 
         public MainScreenPresenter(GameBootstrap game, VisualElement root, UiPreferences preferences, SfxPlayer sfx, Haptics haptics)
@@ -160,6 +161,7 @@ namespace IdleAGI.Runtime.UI
             if (_tabs.Current == MainTab.Lab) _model.Tick(deltaTime);
             if (_tabs.Current == MainTab.Benchmarks) _benchmarks.Tick(deltaTime);
             _fx.Update(deltaTime);
+            CheckMilestones();
             _toast.Update(deltaTime);
             _paper.Update(Sim.CurrentPaper, deltaTime);
             _minigame.Update(deltaTime);
@@ -191,7 +193,7 @@ namespace IdleAGI.Runtime.UI
                     _training.Render(Sim, MinigameDomain);
                     break;
                 case MainTab.Archive:
-                    _archive.Render(Sim);
+                    _archive.Render(Sim, scientific);
                     break;
             }
 
@@ -201,8 +203,24 @@ namespace IdleAGI.Runtime.UI
             }
         }
 
+        // Offline progress raises events that refresh the UI before the report exists.
+        // Check once after the simulation has finished, outside those event handlers.
+        private void CheckMilestones()
+        {
+            double lifetime = Sim.State.LifetimeCompute;
+            // The return popup covers offline crossings. Active gains since then still count.
+            double baseline = _game.PendingOfflineReport.HasValue
+                ? System.Math.Max(_lastLifetime, _game.PendingOfflineReport.Value.LifetimeAfter)
+                : _lastLifetime;
+            if (lifetime == _lastLifetime) return;
+            _lastLifetime = lifetime;
+            string milestone = ComputeMilestones.Summary(baseline, lifetime, _preferences.Scientific);
+            if (milestone.Length > 0) _toast.Enqueue(milestone);
+        }
+
         private void AttachToSimulation()
         {
+            _lastLifetime = Sim.State.LifetimeCompute;
             if (_attached != null)
             {
                 _attached.Purchased -= OnPurchased;
@@ -225,6 +243,8 @@ namespace IdleAGI.Runtime.UI
                 _upgrades.ShowSection(UpgradeSection.Compute);
                 OnTabSelected(MainTab.Lab);
                 _benchmarks.ResetHistory();
+                _toast.Clear();
+                _archive.Reset();
             }
 
             _attached = Sim;
@@ -590,6 +610,7 @@ namespace IdleAGI.Runtime.UI
 
         private void OnOfflineCollected()
         {
+            CheckMilestones();
             _game.PendingOfflineReport = null;
             _offlinePopup.Hide();
         }

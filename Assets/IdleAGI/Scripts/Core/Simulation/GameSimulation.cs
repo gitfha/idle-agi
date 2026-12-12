@@ -375,16 +375,19 @@ namespace IdleAGI.Core.Simulation
             Buffs.Clear();
             CurrentPaper = null;
             double effective = OfflineProgress.EffectiveSeconds(awaySeconds, Balance);
-            double compute = ComputePerSecond * effective * (1d - RlShare);
+            double before = State.LifetimeCompute;
+            double gross = ComputePerSecond * effective;
+            double training = gross * RlShare;
             double research = ResearchPerSecond * effective;
             // Rival events are news while you play: they neither count down nor lower income offline.
             double funding = FundingWithoutRival * effective;
-            EarnHardwareCompute(ComputePerSecond * effective);
+            EarnHardwareCompute(gross);
             RecoverFreshness(Math.Max(0d, awaySeconds));
             AdvanceRival(Math.Max(0d, awaySeconds), false);
             Earn(Currency.Research, research);
             Earn(Currency.Funding, funding);
-            return new OfflineReport(Math.Max(0d, awaySeconds), effective, compute, research, funding);
+            return new OfflineReport(Math.Max(0d, awaySeconds), effective, gross - training, research, funding,
+                training, before, State.LifetimeCompute);
         }
 
         /// <summary>

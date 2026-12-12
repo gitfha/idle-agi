@@ -126,8 +126,8 @@ RL and one minigame, buffs and story events.
 | 2.10 | **Story beats and rival events.** Event system with choices; try both rival versions (simple debuff vs. catch-up). 8 story beats (Eras 0–2) wait in an Inbox in the header; each choice gives Funding, Research, Compute, a buff or a cost. Rival events from Era 2 every 20–40 min of play; debuff (−20% Funding, 5 min) or catch-up (−25% until a domain beats the rival's announced score, max 15 min; beating it gives Funding ×2 for 60 s; or pay a counter-launch). Dev menu: switch the rival version, start a rival event. Save version 5 | ✅ |
 | 2.11 | **Breakthroughs.** Per-era tech tree bought with Research, "Eureka!" card (REAL/SPECULATIVE), saved to the Archive. 12 breakthroughs (4 per era, Eras 0–2), each needing the one before it in its era; they sit at the top of the Research section. Effects: hardware, researcher and tap multipliers, Intelligence ×1.05–1.1, papers twice as often. Buying one shows a "Eureka!" card; the Archive tab opens with the first and lists discovered cards ("???" for undiscovered ones of eras reached; later eras hidden) | ✅ |
 | 2.12 | **Era transitions.** Animated pixel rooms and evolving model for Eras 0–2, using the existing unlock schedule. Device review pending | ✅ |
-| 2.13 | **Real-world milestone toasts** ("more compute than a famous 2020 training run") | 🔜 |
-| 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | ⬜ |
+| 2.13 | **Real-world milestone toasts** and Archive progress for ten lifetime compute comparisons. Offline report includes the highest crossing and separates RL from banked compute | ✅ |
+| 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | 🔜 |
 | 2.15 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
 
 ## Milestone 3 — Alpha: the whole game
@@ -143,7 +143,7 @@ RL and one minigame, buffs and story events.
 | 3.8 | **Auto-buy agent** (Agents domain). Purchase log, Human-in-the-loop toggle, Pause button |
 | 3.9 | **Endings and postcards** (Flourishing, Optimizer, Second Place, The Pause) |
 | 3.10 | **Prestige.** Legacy, perk tree, Alignment Head Start, challenge runs |
-| 3.11 | **Archive tab and glossary** |
+| 3.11 | **Archive tab and glossary** ✅ Initial eleven terms in the vertical slice. Expand as new systems open |
 
 ## Milestone 4 — Beta / soft launch *(GDD: ~6 weeks)*
 - Balancing with the simulator plus analytics (privacy-respecting)

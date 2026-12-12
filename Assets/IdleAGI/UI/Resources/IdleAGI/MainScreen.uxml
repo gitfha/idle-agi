@@ -98,9 +98,13 @@
                     <ui:ScrollView name="training-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
 
-                <!-- Archive: the breakthrough cards discovered so far. -->
+                <!-- Archive -->
                 <ui:VisualElement name="page-archive" class="page hidden">
-                    <ui:Label text="ARCHIVE" class="page__title" />
+                    <ui:VisualElement class="archive-tabs">
+                        <ui:Button name="archive-cards" text="Discoveries" class="archive-tab" />
+                        <ui:Button name="archive-milestones" text="Milestones" class="archive-tab" />
+                        <ui:Button name="archive-glossary" text="Glossary" class="archive-tab" />
+                    </ui:VisualElement>
                     <ui:Label name="archive-progress" text="" class="archive__progress" />
                     <ui:ScrollView name="archive-list" class="page__list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
                 </ui:VisualElement>
@@ -147,6 +151,8 @@
                     <ui:Label name="offline-funding" text="" class="popup__gain popup__gain--funding" />
                     <ui:Label name="offline-compute" text="" class="popup__gain popup__gain--compute" />
                     <ui:Label name="offline-research" text="" class="popup__gain popup__gain--research" />
+                    <ui:Label name="offline-training" class="popup__text offline-training" />
+                    <ui:Label name="offline-milestone" class="popup__text offline-milestone" />
                     <ui:Button name="offline-collect" text="Collect" class="popup__button" />
                 </ui:VisualElement>
             </ui:VisualElement>
