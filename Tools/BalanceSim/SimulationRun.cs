@@ -220,14 +220,15 @@ namespace IdleAGI.BalanceSim
                 return;
             }
 
-            foreach (DomainDefinition domain in _sim.Content.Domains)
+            for (int i = 0; i < TrainingActivity.All.Count; i++)
             {
-                if (domain.Id == PreferenceContent.DomainId && _sim.IsDomainOpen(domain))
-                {
-                    _sim.ApplyMinigameResult(domain, _profile.MinigameScore);
-                    MinigamesPlayed++;
-                    _nextMinigameAt = _activeSeconds + _profile.MinigameIntervalSeconds;
-                }
+                var activity = TrainingActivity.All[(MinigamesPlayed + i) % TrainingActivity.All.Count];
+                var domain = activity.OpenDomain(_sim);
+                if (domain == null) continue;
+                _sim.ApplyMinigameResult(domain, _profile.MinigameScore);
+                MinigamesPlayed++;
+                _nextMinigameAt = _activeSeconds + _profile.MinigameIntervalSeconds;
+                break;
             }
         }
 

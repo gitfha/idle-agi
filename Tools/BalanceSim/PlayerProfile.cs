@@ -22,7 +22,7 @@ namespace IdleAGI.BalanceSim
 
         public int Days { get; set; }
 
-        /// <summary>Plays the Writing minigame at most this often (seconds of play time); 0 = never.</summary>
+        /// <summary>Plays one training activity at most this often (seconds of play time); 0 = never.</summary>
         public double MinigameIntervalSeconds { get; set; }
 
         /// <summary>Share of minigame rounds the player gets right.</summary>

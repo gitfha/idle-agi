@@ -42,7 +42,7 @@ namespace IdleAGI.Runtime.UI
         private readonly RivalPopupView _rivalPopup;
         private readonly EurekaView _eureka;
         private readonly ArchiveView _archive;
-        private readonly System.Collections.Generic.IReadOnlyList<PreferenceItem> _preferenceItems = PreferenceContent.CreateWritingItems();
+        private DomainDefinition _playingDomain;
         private readonly IRandomSource _minigameRandom = new SystemRandomSource();
 
         private GameSimulation _attached;
@@ -90,6 +90,7 @@ namespace IdleAGI.Runtime.UI
             _upgrades.TeaserTapped += section => ShowTeaserHint(FeatureOf(section));
             _intelligence.DetailsRequested += OnIntelligenceDetails;
             _intelligence.DetailsReleased += _tooltip.Hide;
+            _training.ActivityChanged += Refresh;
             _training.PlayRequested += OnPlayMinigame;
             _training.FocusChanged += OnFocusChanged;
             _minigame.Picked += OnMinigamePicked;
@@ -190,7 +191,7 @@ namespace IdleAGI.Runtime.UI
                     _benchmarks.Render(Sim, scientific);
                     break;
                 case MainTab.Training:
-                    _training.Render(Sim, MinigameDomain);
+                    _training.Render(Sim);
                     break;
                 case MainTab.Archive:
                     _archive.Render(Sim, scientific);
@@ -343,31 +344,14 @@ namespace IdleAGI.Runtime.UI
             }
         }
 
-        private DomainDefinition MinigameDomain
+        private void OnPlayMinigame(TrainingActivity activity)
         {
-            get
-            {
-                foreach (DomainDefinition domain in Sim.Content.Domains)
-                {
-                    if (domain.Id == PreferenceContent.DomainId)
-                    {
-                        return domain;
-                    }
-                }
+            if (_minigame.IsOpen) return;
+            _playingDomain = activity.OpenDomain(Sim);
+            if (_playingDomain == null) return;
 
-                return null;
-            }
-        }
-
-        private void OnPlayMinigame()
-        {
-            DomainDefinition domain = MinigameDomain;
-            if (domain == null || !Sim.IsDomainOpen(domain) || _minigame.IsOpen)
-            {
-                return;
-            }
-
-            _minigame.Show(new PreferenceGame(_preferenceItems, _minigameRandom, Sim.Balance.MinigameRounds, Sim.Balance.MinigameSecondsPerRound));
+            var game = new PreferenceGame(activity.Items, _minigameRandom, Sim.Balance.MinigameRounds, Sim.Balance.MinigameSecondsPerRound);
+            _minigame.Show(game, activity.Title);
             _sfx.Play(Sfx.Purchase);
         }
 
@@ -379,7 +363,7 @@ namespace IdleAGI.Runtime.UI
 
         private void OnMinigameFinished(PreferenceGame game)
         {
-            DomainDefinition domain = MinigameDomain;
+            DomainDefinition domain = _playingDomain;
             MinigameReward reward = Sim.ApplyMinigameResult(domain, game.Score);
             _minigame.ShowResult(TrainingText.Result(game.Correct, game.Rounds, reward, domain));
             _sfx.Play(Sfx.Upgrade);
@@ -562,7 +546,7 @@ namespace IdleAGI.Runtime.UI
         private void OnEraReached(int era)
         {
             string hint = era == 1 ? " · Benchmarks open. Tap floating papers for boosts."
-                : era == 2 ? " · Training open. Choose a focus for your RL compute." : "";
+                : era == 2 ? " · Training open. Choose a focus or play a minigame." : "";
             _toast.Enqueue("New era: " + Sim.Content.Eras[era].DisplayName + hint);
             _sfx.Play(Sfx.EraReached);
             _haptics.Play(HapticStrength.Heavy);

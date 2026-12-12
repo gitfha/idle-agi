@@ -130,11 +130,18 @@ RL and one minigame, buffs and story events.
 | 2.14 | **Localization foundation.** Unity Localization package; content ids double as string keys; English + German | 🔜 |
 | 2.15 | **Final art and audio layer 1** for Eras 0–2 | ⬜ |
 
+### Training activities for the first three domains
+Writing, Coding and Vision & Art each have a five-round activity. The bot now rotates through
+them at the same frequency as before. Era 3 stays at 36 h engaged and two days casual.
+The extra Coding practice brings Protein Folding forward from day 13.3 to 12.5 engaged.
+In this run the engaged bot beat zero rival scores. It trains the contested domain but cycles
+minigames in fixed order. Playtest whether targeted practice makes beating a rival feasible.
+
 ## Milestone 3 — Alpha: the whole game
 | # | Step |
 |---|------|
 | 3.1 | Eras 3–6 content: hardware, researchers, upgrades, breakthroughs, benchmark ladders; Maths, Science and Agents domains |
-| 3.2 | **Minigames for every domain** and their balance against idle RL |
+| 3.2 | **Minigames for every domain**. Writing, Coding and Art playable. Maths, Science and Agents remain, plus balance against idle RL |
 | 3.3 | **Risk and Alignment track.** Hidden until interpretability; green/amber/red |
 | 3.4 | **Safety sub-tab.** Projects, evals and the Safety allocation |
 | 3.5 | **Incidents.** Timed rolls on amber/red, pay-or-ignore choices, capped at ~2 min of lost income |

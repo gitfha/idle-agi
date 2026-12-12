@@ -235,6 +235,71 @@ namespace IdleAGI.Core.Tests
             Assert.That(loaded.GetFreshness("dom.writing"), Is.EqualTo(1d));
         }
 
+        [TestCase(0, "dom.writing")]
+        [TestCase(1, "dom.coding")]
+        [TestCase(2, "dom.vision_art")]
+        public void ActivityRequiresTrainingAndRewardsOnlyItsDomain(int index, string id)
+        {
+            var activity = TrainingActivity.All[index];
+            Assert.That(activity.OpenDomain(SimAtIntelligence(15)), Is.Null);
+            var sim = SimAtIntelligence(26);
+            var domain = activity.OpenDomain(sim);
+            Assert.That(domain.Id, Is.EqualTo(id));
+            var game = new PreferenceGame(activity.Items, new SystemRandomSource(13), sim.Balance.MinigameRounds);
+            var seen = new HashSet<PreferenceItem>();
+            while (!game.IsFinished)
+            {
+                Assert.That(seen.Add(game.Current), Is.True);
+                Assert.That(game.LeftAnswer, Is.Not.EqualTo(game.RightAnswer));
+                game.Answer(game.GoodIsLeft);
+            }
+
+            Assert.That(game.Correct, Is.EqualTo(sim.Balance.MinigameRounds));
+            sim.ApplyMinigameResult(domain, game.Score);
+            foreach (var other in sim.Content.Domains)
+            {
+                if (other.Id == id)
+                {
+                    Assert.That(sim.State.GetPractice(id), Is.GreaterThan(0));
+                    Assert.That(sim.GetFreshness(other), Is.LessThan(1));
+                }
+                else
+                {
+                    Assert.That(sim.State.GetPractice(other.Id), Is.Zero);
+                    Assert.That(sim.GetFreshness(other), Is.EqualTo(1));
+                }
+            }
+        }
+
+        [Test]
+        public void PixelPuzzlesHaveDistinctAnswersAndPreserveShape()
+        {
+            foreach (var item in PixelPuzzles.Create())
+            {
+                string sample = item.ReferencePixels;
+                Assert.That(sample.Length, Is.EqualTo(49));
+                Assert.That(item.Good, Is.Not.EqualTo(item.Bad));
+                Assert.That(item.Good, Is.Not.EqualTo(sample));
+                Assert.That(item.Good.Split('#').Length, Is.EqualTo(item.Bad.Split('#').Length));
+                bool turn = item.Prompt.StartsWith("Turn", StringComparison.Ordinal);
+                string pixels = item.Good;
+                for (int i = 0; i < (turn ? 3 : 1); i++) pixels = PixelPuzzles.Transform(pixels, turn);
+                Assert.That(pixels, Is.EqualTo(sample));
+            }
+        }
+
+        [Test]
+        public void PixelTransformsMoveTopLeftToTopRightAndDifferOnBottomLeft()
+        {
+            string sample = "A" + new string('.', 41) + "B......";
+            var mirror = PixelPuzzles.Transform(sample, false);
+            var turn = PixelPuzzles.Transform(sample, true);
+            Assert.That(mirror[6], Is.EqualTo('A'));
+            Assert.That(turn[6], Is.EqualTo('A'));
+            Assert.That(mirror[48], Is.EqualTo('B'));
+            Assert.That(turn[0], Is.EqualTo('B'));
+        }
+
         [Test]
         public void PreferenceGame_ScoresCorrectPicksAndTimeouts()
         {

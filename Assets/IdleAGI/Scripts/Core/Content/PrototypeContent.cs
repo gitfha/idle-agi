@@ -189,7 +189,7 @@ namespace IdleAGI.Core.Content
                 new FeatureDefinition(Feature.PaperDrops, FeatureUnlockKind.Era, 1,
                     "Papers are coming out! Tap a floating paper before it is gone."),
                 new FeatureDefinition(Feature.TrainingTab, FeatureUnlockKind.Era, 2,
-                    "Training opens: RL now uses part of your compute. Choose a focus, and rate answers to train Writing."),
+                    "Training opens: RL now uses part of your compute. Choose a focus or practice Writing, Coding and Art."),
                 new FeatureDefinition(Feature.SafetySection, FeatureUnlockKind.Era, 3,
                     "Safety research is now available in Upgrades."),
             };

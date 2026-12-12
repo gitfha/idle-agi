@@ -8,7 +8,7 @@ Assets/IdleAGI/
 │   ├── Core/      IdleAGI.Core     Pure C#. NO UnityEngine. All game rules and data.
 │   │   ├── Content/      Static definitions (generators, eras, upgrades, features, domains) + BalanceConfig + catalogs
 │   │   ├── Economy/      Currencies, cost curve
-│   │   ├── Minigames/    Minigame rules and their content (PreferenceGame: pick the better answer)
+│   │   ├── Minigames/    TrainingActivity catalog, timed two-choice PreferenceGame, pixel transforms and prompts
 │   │   ├── Numbers/      Number formatting
 │   │   ├── Persistence/  SaveData DTO, mapper (validation + migrations), ISaveStore
 │   │   ├── Presentation/ Testable display rules (rows, sections, teasers, domains, training texts,

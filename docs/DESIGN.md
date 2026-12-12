@@ -87,9 +87,9 @@ Minigames are **important**: in the mid game they are the strongest way to raise
 | Domain | Minigame idea | Real concept it teaches |
 |---|---|---|
 | Writing | Pick the better of two answers | Preference learning (RLHF) |
-| Coding | Spot the bug / order the blocks | Code RL with unit tests |
+| Coding | Pick the line that passes both tests | Code RL with unit tests |
 | Maths | Quick pattern or arithmetic puzzle | Verifiable rewards |
-| Vision / Art | Match or sort images | Labelled data, contrastive learning |
+| Vision / Art | Match a mirrored or rotated pixel sprite | Labelled data, contrastive learning |
 | Science | Pick the experiment that tests a hypothesis | Hypothesis search |
 | Agents | Plan a short route through steps | Multi-step tool use |
 

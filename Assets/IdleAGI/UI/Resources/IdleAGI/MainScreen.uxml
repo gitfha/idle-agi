@@ -85,10 +85,11 @@
                     <ui:Label text="REINFORCEMENT LEARNING" class="page__title" />
                     <ui:Label name="rl-share" text="" class="training__share" />
                     <ui:Label name="rl-explainer" text="" class="training__explainer" />
+                    <ui:VisualElement name="activity-tabs" class="archive-tabs" />
                     <ui:VisualElement class="minigame-card">
                         <ui:VisualElement class="minigame-card__text">
-                            <ui:Label text="Rate the answers" class="minigame-card__title" />
-                            <ui:Label text="Pick the better of two answers. Trains Writing." class="minigame-card__body" />
+                            <ui:Label name="activity-title" class="minigame-card__title" />
+                            <ui:Label name="activity-instructions" class="minigame-card__body" />
                             <ui:Label name="minigame-freshness" text="" class="minigame-card__freshness" />
                             <ui:Label name="minigame-practice" text="" class="minigame-card__body" />
                         </ui:VisualElement>
@@ -165,8 +166,11 @@
                         <ui:VisualElement name="mg-timer-fill" class="mg-timer__fill" />
                     </ui:VisualElement>
                     <ui:Label name="mg-prompt" text="" class="mg-prompt" />
-                    <ui:Button name="mg-left" text="" class="mg-answer" />
-                    <ui:Button name="mg-right" text="" class="mg-answer" />
+                    <ui:VisualElement name="mg-sample" class="mg-grid hidden" picking-mode="Ignore" />
+                    <ui:VisualElement name="mg-options">
+                        <ui:Button name="mg-left" text="" class="mg-answer" />
+                        <ui:Button name="mg-right" text="" class="mg-answer" />
+                    </ui:VisualElement>
                     <ui:Label name="mg-feedback" text="" class="mg-feedback" />
                     <ui:Label name="mg-result" text="" class="mg-result hidden" />
                     <ui:Button name="mg-close" text="Done" class="popup__button hidden" />

@@ -472,3 +472,11 @@
 .archive-fill { height: 5px; background-color: var(--c-intelligence); }
 .offline-training { margin-top: 4px; color: var(--c-intelligence); }
 .offline-milestone { margin-top: 6px; padding: 6px; background-color: var(--c-panel-2); color: var(--c-compute); }
+
+.mg-grid { flex-shrink: 0; margin-bottom: 4px; width: 84px; height: 84px; flex-direction: row; flex-wrap: wrap; align-self: center; }
+.mg-cell { flex-shrink: 0; width: 12px; height: 12px; background-color: var(--c-bg); }
+.mg-cell--lit { background-color: var(--c-research); }
+.mg-options--pixels { flex-direction: row; justify-content: space-around; }
+.mg-options--pixels .mg-answer { width: 118px; height: 108px; align-items: center; justify-content: center; }
+.mg-options--pixels .mg-answer--good .mg-cell--lit { background-color: var(--c-ok); }
+.minigame-card__play { height: 38px; }

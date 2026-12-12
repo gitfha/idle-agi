@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace IdleAGI.Runtime.UI
 {
     /// <summary>
-    /// The "pick the better answer" overlay. Runs a <see cref="PreferenceGame"/>: after each pick it
+    /// Shared two-choice training overlay. Runs a <see cref="PreferenceGame"/>: after each pick it
     /// briefly marks the better answer (with the lesson after a miss), then moves on. The round clock
     /// stops during that pause. Raises <see cref="Finished"/> once, with the game, when the last round ends.
     /// </summary>
@@ -25,6 +25,11 @@ namespace IdleAGI.Runtime.UI
         private readonly Button _close;
 
         private PreferenceGame _game;
+        private string _title;
+        private readonly VisualElement _options;
+        private readonly VisualElement _sample;
+        private readonly VisualElement _first;
+        private readonly VisualElement _second;
         private float _pause;
         private bool _finishedRaised;
 
@@ -36,6 +41,23 @@ namespace IdleAGI.Runtime.UI
             _prompt = root.Q<Label>("mg-prompt");
             _left = root.Q<Button>("mg-left");
             _right = root.Q<Button>("mg-right");
+            _options = root.Q<VisualElement>("mg-options");
+            _sample = root.Q<VisualElement>("mg-sample");
+            _first = new VisualElement();
+            _second = new VisualElement();
+            _left.Add(_first);
+            _right.Add(_second);
+            foreach (var grid in new[] { _sample, _first, _second })
+            {
+                grid.AddToClassList("mg-grid");
+                grid.pickingMode = PickingMode.Ignore;
+                for (int i = 0; i < PixelPuzzles.Size * PixelPuzzles.Size; i++)
+                {
+                    var cell = new VisualElement { pickingMode = PickingMode.Ignore };
+                    cell.AddToClassList("mg-cell");
+                    grid.Add(cell);
+                }
+            }
             _feedback = root.Q<Label>("mg-feedback");
             _result = root.Q<Label>("mg-result");
             _close = root.Q<Button>("mg-close");
@@ -51,8 +73,9 @@ namespace IdleAGI.Runtime.UI
 
         public bool IsOpen => _game != null;
 
-        public void Show(PreferenceGame game)
+        public void Show(PreferenceGame game, string title)
         {
+            _title = title;
             _game = game;
             _pause = 0f;
             _finishedRaised = false;
@@ -97,10 +120,12 @@ namespace IdleAGI.Runtime.UI
             }
 
             bool goodIsLeft = _game.GoodIsLeft;
+            string lesson = _game.Current.Lesson;
             if (_game.Tick(deltaTime))
             {
                 MarkAnswers(goodIsLeft);
-                ShowFeedback(false, "Too slow!", null);
+                _timerFill.style.width = Length.Percent(0f);
+                ShowFeedback(false, "Time’s up.", lesson);
                 Picked?.Invoke(false);
                 return;
             }
@@ -119,7 +144,7 @@ namespace IdleAGI.Runtime.UI
             string lesson = _game.Current.Lesson;
             bool correct = _game.Answer(left);
             MarkAnswers(goodIsLeft);
-            ShowFeedback(correct, correct ? "Good pick!" : "The other one was better.", correct ? null : lesson);
+            ShowFeedback(correct, correct ? "Good pick!" : "Missed.", correct ? null : lesson);
             Picked?.Invoke(correct);
         }
 
@@ -137,6 +162,14 @@ namespace IdleAGI.Runtime.UI
             _right.EnableInClassList("mg-answer--good", !goodIsLeft);
         }
 
+        private static void Paint(VisualElement grid, string pixels)
+        {
+            grid.EnableInClassList("hidden", pixels == null);
+            if (pixels == null) return;
+            for (int i = 0; i < pixels.Length; i++)
+                grid[i].EnableInClassList("mg-cell--lit", pixels[i] == '#');
+        }
+
         private void ShowRound()
         {
             _left.RemoveFromClassList("mg-answer--good");
@@ -149,7 +182,8 @@ namespace IdleAGI.Runtime.UI
             {
                 _finishedRaised = true;
                 _round.text = "Done";
-                _prompt.text = "You rated " + _game.Rounds + " answers.";
+                _prompt.text = _title + " complete!";
+                _sample.AddToClassList("hidden");
                 _left.AddToClassList("hidden");
                 _right.AddToClassList("hidden");
                 _timerFill.style.width = Length.Percent(0f);
@@ -158,10 +192,15 @@ namespace IdleAGI.Runtime.UI
                 return;
             }
 
-            _round.text = IdleAGI.Core.Presentation.TrainingText.Round(_game.RoundIndex, _game.Rounds);
+            _round.text = _title + "   ·   " + IdleAGI.Core.Presentation.TrainingText.Round(_game.RoundIndex, _game.Rounds);
             _prompt.text = _game.Current.Prompt;
-            _left.text = _game.LeftAnswer;
-            _right.text = _game.RightAnswer;
+            bool visual = _game.Current.ReferencePixels != null;
+            _options.EnableInClassList("mg-options--pixels", visual);
+            _left.text = visual ? string.Empty : _game.LeftAnswer;
+            _right.text = visual ? string.Empty : _game.RightAnswer;
+            Paint(_sample, _game.Current.ReferencePixels);
+            Paint(_first, visual ? _game.LeftAnswer : null);
+            Paint(_second, visual ? _game.RightAnswer : null);
             _timerFill.style.width = Length.Percent(100f);
         }
     }
